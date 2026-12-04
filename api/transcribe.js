@@ -49,10 +49,10 @@ const ALLOWED_ORIGINS = (
 
 // Current production Gemini models supporting audio input & structured output.
 const DEFAULT_MODELS = [
-  'gemini-2.0-flash',
   'gemini-2.5-flash',
-  'gemini-1.5-flash',
   'gemini-2.5-flash-lite',
+  'gemini-2.0-flash',
+  'gemini-1.5-flash',
 ];
 const CANDIDATE_MODELS = process.env.GEMINI_MODELS
   ? process.env.GEMINI_MODELS.split(',')
@@ -476,45 +476,65 @@ async function transcribeWithFallback(client, { base64, mimeType, prompt }, dead
   return { text: '', lastError, timedOut, model: null };
 }
 
-async function transliterateSegmentsWithGemini(client, segments, langName) {
+async function refineWhisperSegmentsWithGemini(
+  client,
+  segments,
+  langName,
+  isRomanized,
+  audioBase64,
+  mimeType,
+) {
   if (!segments || segments.length === 0) return segments;
-  try {
-    const lines = segments.map((s) => s.text);
-    const prompt = `Transliterate the following spoken lines of ${langName} / Indic dialogue into natural Romanized script (English/Latin letters, Tanglish / Hinglish colloquial style for social media Reels and Shorts).
-Do not translate the meaning. Strictly transliterate the pronunciation into clear English letters.
-Maintain capitalization, commas, and punctuation.
-Input lines:
-${JSON.stringify(lines)}
+  const scriptInstruction = isRomanized
+    ? `Output natural, colloquial Romanized script (English/Latin letters, e.g. Tanglish / Hinglish) for social media Reels and Shorts. Never output native Indic characters.`
+    : `Output authentic, grammatically and orthographically correct NATIVE SCRIPT (e.g. Telugu 'తెలుగు', Hindi Devanagari, Sanskrit). Fix any phonetic misspellings or broken words.`;
 
-Return ONLY a JSON array of strings with the exact same number of lines:
-["transliterated line 1", "transliterated line 2"]`;
+  const anchorLines = segments.map((s) => ({
+    start: s.start,
+    end: s.end,
+    draft: s.text,
+  }));
+
+  try {
+    const prompt = `You are a master ${langName} / Sanskrit / English subtitle editor.
+Whisper ASR produced these rough acoustic segments and timestamps, but Whisper often makes severe spelling/grammar mistakes on Indic languages and cannot Romanize.
+Listen to the attached audio and use the rough timestamps as acoustic anchors to produce clean, 100% grammatically accurate subtitles.
+
+RULES:
+- ${scriptInstruction}
+- Keep the exact start/end timing alignment with the real spoken audio (do not skip any spoken lines, chants, or slokas).
+- Group into 2 to 5 words per segment (1.0s to 3.5s max).
+- Provide a "words" array with start and end times (in seconds) for every word.
+
+Whisper draft anchors:
+${JSON.stringify(anchorLines)}
+
+Return ONLY a JSON array of segments:
+[
+  {
+    "start_time": 0.0,
+    "end_time": 1.4,
+    "text": "...",
+    "words": [{ "word": "...", "start": 0.0, "end": 0.4 }]
+  }
+]`;
+
+    const parts = audioBase64
+      ? [{ inlineData: { mimeType, data: audioBase64 } }, { text: prompt }]
+      : [{ text: prompt }];
 
     const res = await client.models.generateContent({
       model: 'gemini-2.5-flash',
-      contents: prompt,
-      config: { responseMimeType: 'application/json' },
+      contents: [{ role: 'user', parts }],
+      config: { responseMimeType: 'application/json', temperature: 0 },
     });
 
-    const parsed = JSON.parse(res.text.trim());
-    if (Array.isArray(parsed) && parsed.length === segments.length) {
-      return segments.map((seg, i) => {
-        const translit = String(parsed[i] || seg.text).trim();
-        let words = seg.words;
-        if (words && words.length > 0) {
-          const wTokens = translit.split(/\s+/).filter(Boolean);
-          if (wTokens.length === words.length) {
-            words = words.map((w, idx) => ({ ...w, word: wTokens[idx] }));
-          }
-        }
-        return {
-          ...seg,
-          text: translit,
-          words,
-        };
-      });
+    const parsed = parseSegmentsFromResponse(res?.text || '');
+    if (parsed.length > 0) {
+      return parsed;
     }
   } catch (err) {
-    console.warn('[transcribe] Transliteration error:', err?.message || err);
+    console.warn('[transcribe] Whisper+Gemini refinement fallback:', err?.message || err);
   }
   return segments;
 }
@@ -621,16 +641,20 @@ export default async function handler(req, res) {
             language: whisperLang,
           });
 
-          // If Romanized (Tanglish/Hinglish) was requested, transliterate Whisper's native Indic text into Latin alphabet
-          if (isRomanized && whisperSegments && whisperSegments.length > 0) {
+          // For Indic/non-English audio or Romanized output, refine Whisper's draft against the real audio
+          // using Gemini 2.5 Flash so spelling/grammar blunders are fixed and Romanization is accurate.
+          if ((isRomanized || spokenLanguage !== 'en') && whisperSegments && whisperSegments.length > 0) {
             try {
-              whisperSegments = await transliterateSegmentsWithGemini(
+              whisperSegments = await refineWhisperSegmentsWithGemini(
                 new GoogleGenAI({ apiKey }),
                 whisperSegments,
                 langName,
+                isRomanized,
+                buffer.toString('base64'),
+                mimeType,
               );
-            } catch (translitErr) {
-              console.warn('[transcribe] Romanization transliteration fallback:', translitErr?.message || translitErr);
+            } catch (refineErr) {
+              console.warn('[transcribe] Whisper+Gemini refinement fallback:', refineErr?.message || refineErr);
             }
           }
 

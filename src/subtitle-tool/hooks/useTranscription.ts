@@ -68,16 +68,15 @@ export function useTranscription({
           const res = await refineSegmentsFromAudioWithMetrics(audioBlob, segs);
           finalSegs = res.segments;
           if (res.metrics.sampleCount > 0) {
-            const leadOffset = res.metrics.measuredSyncOffset || -0.08;
+            // refineSegmentsFromAudioWithMetrics already snapped word timestamps onto physical
+            // acoustic onsets, so do NOT subtract medianLagSec a second time via syncOffset.
+            // Apply only a gentle, consistent -50ms perceptual lead for crisp visual pop.
             console.info(
-              `[useTranscription] Acoustic analysis: aligned ${res.metrics.sampleCount} words (median onset lag = ${(res.metrics.medianLagSec * 1000).toFixed(0)}ms). Calibrating speech lead syncOffset = ${leadOffset}s.`,
+              `[useTranscription] Acoustic analysis: aligned ${res.metrics.sampleCount} words (median onset lag = ${(res.metrics.medianLagSec * 1000).toFixed(0)}ms). Setting perceptual lead syncOffset = -0.05s.`,
             );
-            if (onMeasuredSyncOffset) {
-              onMeasuredSyncOffset(leadOffset);
-            }
+            onMeasuredSyncOffset?.(-0.05);
           } else {
-            // Apply standard default speech calibration offset (-80ms) for unaligned words
-            onMeasuredSyncOffset?.(-0.08);
+            onMeasuredSyncOffset?.(-0.05);
           }
         } catch (alignErr) {
           console.warn('[useTranscription] Acoustic alignment fallback:', alignErr);

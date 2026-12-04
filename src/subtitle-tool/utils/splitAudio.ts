@@ -35,9 +35,11 @@ interface WavInfo {
 }
 
 const DEFAULTS: Required<SplitOptions> = {
-  maxChunkBytes: 3_800_000,
-  searchWindowSec: 6,
-  minTailSec: 10,
+  // ~30 seconds of 16 kHz mono 16-bit PCM WAV (30 * 16000 * 2 = 960,000 bytes).
+  // Shorter chunks reset the LLM's timestamp clock at natural pauses, preventing cumulative drift.
+  maxChunkBytes: 960_000,
+  searchWindowSec: 4,
+  minTailSec: 8,
 };
 
 /** Minimal RIFF parser. Returns null for anything that is not 16-bit PCM WAV. */
