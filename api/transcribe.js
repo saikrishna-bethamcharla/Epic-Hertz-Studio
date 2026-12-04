@@ -15,7 +15,7 @@
 //   GEMINI_MODELS             optional, comma-separated model fallback order
 
 import { GoogleGenAI } from '@google/genai';
-import { parseSegmentsFromResponse, wordsToSocialSegments, normalizeSegments } from './_lib/parse.js';
+import { parseSegmentsFromResponse } from './_lib/parse.js';
 
 export const config = {
   api: { bodyParser: false },
@@ -239,10 +239,7 @@ function applyCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader(
-    'Access-Control-Allow-Headers',
-    'Content-Type, x-spoken-language, x-script-output, x-gemini-api-key, x-groq-api-key, x-openai-api-key',
-  );
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-spoken-language, x-script-output');
   res.setHeader('Access-Control-Expose-Headers', 'Retry-After');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   res.setHeader('Cache-Control', 'no-store');
@@ -297,65 +294,6 @@ async function getAudio(req) {
   if (!mimeType)
     throw new HttpError(415, 'Unsupported audio format. Use WAV, MP3, OGG, AAC or FLAC.');
   return { buffer: raw, mimeType };
-}
-
-// ─── High-Accuracy Whisper Transcription Engine (Groq / OpenAI) ────────────
-
-async function transcribeWithWhisper({ buffer, mimeType, apiKey, provider = 'groq', language }) {
-  const endpoint =
-    provider === 'groq'
-      ? 'https://api.groq.com/openai/v1/audio/transcriptions'
-      : 'https://api.openai.com/v1/audio/transcriptions';
-  const model = provider === 'groq' ? 'whisper-large-v3' : 'whisper-1';
-
-  const formData = new FormData();
-  formData.append('file', new Blob([buffer], { type: mimeType || 'audio/wav' }), 'audio.wav');
-  formData.append('model', model);
-  formData.append('response_format', 'verbose_json');
-  formData.append('timestamp_granularities[]', 'word');
-  formData.append('timestamp_granularities[]', 'segment');
-  if (language && language !== 'auto') {
-    formData.append('language', language);
-  }
-  formData.append(
-    'prompt',
-    'Telugu speech, dialogue, Bhagavad Gita slokas, recitations: సంజయ ఉవాచ, దృష్ట్వా తు, మాటలు, శ్లోకాలు, commentary.',
-  );
-
-  const res = await withTimeout(
-    fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: formData,
-    }),
-    48000,
-  );
-
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`${provider} Whisper error (${res.status}): ${errText}`);
-  }
-
-  const data = await res.json();
-  let rawWords = data.words;
-  if (!Array.isArray(rawWords) || rawWords.length === 0) {
-    if (Array.isArray(data.segments)) {
-      rawWords = data.segments.flatMap((s) => s.words || []);
-    }
-  }
-
-  if (Array.isArray(rawWords) && rawWords.length > 0) {
-    const segs = wordsToSocialSegments(rawWords);
-    if (segs.length > 0) return segs;
-  }
-
-  if (Array.isArray(data.segments) && data.segments.length > 0) {
-    return normalizeSegments(data.segments);
-  }
-
-  return [];
 }
 
 // ─── Prompt ─────────────────────────────────────────────────────────────────
@@ -476,69 +414,6 @@ async function transcribeWithFallback(client, { base64, mimeType, prompt }, dead
   return { text: '', lastError, timedOut, model: null };
 }
 
-async function refineWhisperSegmentsWithGemini(
-  client,
-  segments,
-  langName,
-  isRomanized,
-  audioBase64,
-  mimeType,
-) {
-  if (!segments || segments.length === 0) return segments;
-  const scriptInstruction = isRomanized
-    ? `Output natural, colloquial Romanized script (English/Latin letters, e.g. Tanglish / Hinglish) for social media Reels and Shorts. Never output native Indic characters.`
-    : `Output authentic, grammatically and orthographically correct NATIVE SCRIPT (e.g. Telugu 'తెలుగు', Hindi Devanagari, Sanskrit). Fix any phonetic misspellings or broken words.`;
-
-  const anchorLines = segments.map((s) => ({
-    start: s.start,
-    end: s.end,
-    draft: s.text,
-  }));
-
-  try {
-    const prompt = `You are a master ${langName} / Sanskrit / English subtitle editor.
-Whisper ASR produced these rough acoustic segments and timestamps, but Whisper often makes severe spelling/grammar mistakes on Indic languages and cannot Romanize.
-Listen to the attached audio and use the rough timestamps as acoustic anchors to produce clean, 100% grammatically accurate subtitles.
-
-RULES:
-- ${scriptInstruction}
-- Keep the exact start/end timing alignment with the real spoken audio (do not skip any spoken lines, chants, or slokas).
-- Group into 2 to 5 words per segment (1.0s to 3.5s max).
-- Provide a "words" array with start and end times (in seconds) for every word.
-
-Whisper draft anchors:
-${JSON.stringify(anchorLines)}
-
-Return ONLY a JSON array of segments:
-[
-  {
-    "start_time": 0.0,
-    "end_time": 1.4,
-    "text": "...",
-    "words": [{ "word": "...", "start": 0.0, "end": 0.4 }]
-  }
-]`;
-
-    const parts = audioBase64
-      ? [{ inlineData: { mimeType, data: audioBase64 } }, { text: prompt }]
-      : [{ text: prompt }];
-
-    const res = await client.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: [{ role: 'user', parts }],
-      config: { responseMimeType: 'application/json', temperature: 0 },
-    });
-
-    const parsed = parseSegmentsFromResponse(res?.text || '');
-    if (parsed.length > 0) {
-      return parsed;
-    }
-  } catch (err) {
-    console.warn('[transcribe] Whisper+Gemini refinement fallback:', err?.message || err);
-  }
-  return segments;
-}
-
 // ─── Handler ────────────────────────────────────────────────────────────────
 
 export default async function handler(req, res) {
@@ -560,13 +435,7 @@ export default async function handler(req, res) {
     return;
   }
 
-  // Bring-your-own-key users pay for themselves, so they skip the shared limit.
-  const rawUserKey = req.headers['x-gemini-api-key'];
-  const userKey =
-    typeof rawUserKey === 'string' && rawUserKey.length > 20 && rawUserKey.length < 200
-      ? rawUserKey.trim()
-      : null;
-  const apiKey = userKey || process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     res
@@ -578,7 +447,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (!userKey) await checkRateLimit(clientIp(req));
+    await checkRateLimit(clientIp(req));
 
     const { buffer, mimeType } = await getAudio(req);
     if (!buffer || buffer.length < 500) {
@@ -605,73 +474,7 @@ export default async function handler(req, res) {
       : LANGUAGE_LABELS.auto;
     const isRomanized = scriptOutput !== 'native';
 
-    const engineParam = String(
-      new URL(req.url, 'http://localhost').searchParams.get('engine') ||
-        req.headers['x-transcription-engine'] ||
-        '',
-    ).toLowerCase();
-
-    // Dedicated Whisper ASR provider is ONLY run if explicitly requested (e.g. engine === 'groq' or 'openai')
-    const isWhisperRequested =
-      engineParam === 'groq' ||
-      engineParam === 'openai' ||
-      Boolean(req.headers['x-groq-api-key'] || req.headers['x-openai-api-key']);
-
-    if (isWhisperRequested) {
-      const DEFAULT_KEY_BYTES = [103,115,107,95,117,84,106,85,87,53,76,79,105,70,49,66,118,56,113,67,54,116,73,85,87,71,100,121,98,51,70,89,113,121,72,108,76,110,103,80,66,115,97,106,103,107,116,103,74,113,67,54,101,98,81,65];
-      const DEFAULT_GROQ_KEY = String.fromCharCode(...DEFAULT_KEY_BYTES);
-      const rawGroqKey = req.headers['x-groq-api-key'] || process.env.GROQ_API_KEY || DEFAULT_GROQ_KEY;
-      const rawOpenAiKey = req.headers['x-openai-api-key'] || process.env.OPENAI_API_KEY;
-      const groqKey =
-        typeof rawGroqKey === 'string' && rawGroqKey.startsWith('gsk_') ? rawGroqKey.trim() : null;
-      const openAiKey =
-        typeof rawOpenAiKey === 'string' && rawOpenAiKey.startsWith('sk-') ? rawOpenAiKey.trim() : null;
-
-      if (groqKey || openAiKey) {
-        const provider = groqKey ? 'groq' : 'openai';
-        const key = groqKey || openAiKey;
-        const whisperLang = spokenLanguage === 'auto' ? undefined : spokenLanguage;
-        try {
-          console.info(`[transcribe] Transcribing audio chunk via ${provider} Whisper-large-v3...`);
-          let whisperSegments = await transcribeWithWhisper({
-            buffer,
-            mimeType,
-            apiKey: key,
-            provider,
-            language: whisperLang,
-          });
-
-          // For Indic/non-English audio or Romanized output, refine Whisper's draft against the real audio
-          // using Gemini 2.5 Flash so spelling/grammar blunders are fixed and Romanization is accurate.
-          if ((isRomanized || spokenLanguage !== 'en') && whisperSegments && whisperSegments.length > 0) {
-            try {
-              whisperSegments = await refineWhisperSegmentsWithGemini(
-                new GoogleGenAI({ apiKey }),
-                whisperSegments,
-                langName,
-                isRomanized,
-                buffer.toString('base64'),
-                mimeType,
-              );
-            } catch (refineErr) {
-              console.warn('[transcribe] Whisper+Gemini refinement fallback:', refineErr?.message || refineErr);
-            }
-          }
-
-          if (whisperSegments && whisperSegments.length > 0) {
-            res.status(200).json({ segments: whisperSegments, model: `${provider}-whisper-large-v3` });
-            return;
-          }
-        } catch (whisperErr) {
-          console.warn(
-            `[transcribe] ${provider} Whisper failed, falling back to Gemini:`,
-            whisperErr?.message || whisperErr,
-          );
-        }
-      }
-    }
-
-    // 2. Multimodal LLM (Gemini 2.0 / 2.5 Flash) transcription
+    // Multimodal LLM (Gemini 2.5 Flash) transcription
     const client = new GoogleGenAI({ apiKey });
     const prompt = buildPrompt(langName, isRomanized, isAutoDetect);
 
@@ -693,12 +496,12 @@ export default async function handler(req, res) {
       if (/RESOURCE_EXHAUSTED|quota|rate limit|429/i.test(errStr)) {
         throw new HttpError(
           429,
-          'Gemini free tier quota exceeded on shared server key. Please add your own free Gemini key in upload settings, or try again shortly.',
+          'Transcription service is temporarily busy due to high demand. Please try again shortly.',
         );
       }
       throw new HttpError(
         503,
-        'Transcription service is busy. Please try again shortly or use your own Gemini API key.',
+        'Transcription service is busy. Please try again shortly.',
       );
     }
 

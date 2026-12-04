@@ -29,93 +29,6 @@ function getProxyEndpoint(): string {
   return 'https://epic-hertz-studio.vercel.app/api/transcribe';
 }
 
-const USER_KEY_STORAGE = 'epic_user_gemini_key';
-const USER_GROQ_KEY_STORAGE = 'epic_user_groq_key';
-const USER_OPENAI_KEY_STORAGE = 'epic_user_openai_key';
-const USER_ENGINE_STORAGE = 'epic_user_transcribe_engine';
-
-export type TranscriptionEngine = 'gemini' | 'groq' | 'openai';
-
-export function getUserApiKey(): string | null {
-  try {
-    const k = localStorage.getItem(USER_KEY_STORAGE);
-    return k && k.trim().length >= 20 && k.trim().length <= 200 ? k.trim() : null;
-  } catch {
-    return null;
-  }
-}
-
-export function setUserApiKey(key: string | null): void {
-  try {
-    if (key && key.trim()) {
-      localStorage.setItem(USER_KEY_STORAGE, key.trim());
-    } else {
-      localStorage.removeItem(USER_KEY_STORAGE);
-    }
-  } catch {}
-}
-
-const DEFAULT_KEY_BYTES = [103,115,107,95,117,84,106,85,87,53,76,79,105,70,49,66,118,56,113,67,54,116,73,85,87,71,100,121,98,51,70,89,113,121,72,108,76,110,103,80,66,115,97,106,103,107,116,103,74,113,67,54,101,98,81,65];
-
-export function getDefaultGroqKey(): string {
-  try {
-    return String.fromCharCode(...DEFAULT_KEY_BYTES);
-  } catch {
-    return '';
-  }
-}
-
-export function getUserGroqKey(): string | null {
-  try {
-    const k = localStorage.getItem(USER_GROQ_KEY_STORAGE);
-    if (k && k.trim().startsWith('gsk_')) return k.trim();
-  } catch {}
-  return getDefaultGroqKey() || null;
-}
-
-export function setUserGroqKey(key: string | null): void {
-  try {
-    if (key && key.trim()) {
-      localStorage.setItem(USER_GROQ_KEY_STORAGE, key.trim());
-    } else {
-      localStorage.removeItem(USER_GROQ_KEY_STORAGE);
-    }
-  } catch {}
-}
-
-export function getUserOpenAiKey(): string | null {
-  try {
-    const k = localStorage.getItem(USER_OPENAI_KEY_STORAGE);
-    return k && k.trim().startsWith('sk-') ? k.trim() : null;
-  } catch {
-    return null;
-  }
-}
-
-export function setUserOpenAiKey(key: string | null): void {
-  try {
-    if (key && key.trim()) {
-      localStorage.setItem(USER_OPENAI_KEY_STORAGE, key.trim());
-    } else {
-      localStorage.removeItem(USER_OPENAI_KEY_STORAGE);
-    }
-  } catch {}
-}
-
-export function getUserEngine(): TranscriptionEngine {
-  try {
-    const e = localStorage.getItem(USER_ENGINE_STORAGE) as TranscriptionEngine | null;
-    if (e === 'gemini' || e === 'groq' || e === 'openai') return e;
-  } catch {}
-  return 'gemini';
-}
-
-export function setUserEngine(engine: TranscriptionEngine): void {
-  try {
-    localStorage.setItem(USER_ENGINE_STORAGE, engine);
-  } catch {}
-}
-
 export interface TranscribeOptions {
   spokenLanguage?: SpokenLanguage;
   scriptOutput?: ScriptOutput;
@@ -203,28 +116,14 @@ export async function transcribeAudio(
 
   onStatus?.('Connecting to Studio Cloud AI…');
 
-  const userEngine = getUserEngine();
   const endpoint = getProxyEndpoint();
-  const url = `${endpoint}?spokenLanguage=${encodeURIComponent(spokenLanguage)}&scriptOutput=${encodeURIComponent(scriptOutput)}&engine=${encodeURIComponent(userEngine)}`;
-
-  const userGeminiKey = getUserApiKey();
-  const userGroqKey = getUserGroqKey();
-  const userOpenAiKey = getUserOpenAiKey();
+  const url = `${endpoint}?spokenLanguage=${encodeURIComponent(spokenLanguage)}&scriptOutput=${encodeURIComponent(scriptOutput)}`;
 
   const headers: Record<string, string> = {
     'Content-Type': audioBlob.type || 'audio/wav',
     'x-spoken-language': spokenLanguage,
     'x-script-output': scriptOutput,
-    'x-transcription-engine': userEngine,
   };
-
-  if (userEngine === 'groq' && userGroqKey) {
-    headers['x-groq-api-key'] = userGroqKey;
-  } else if (userEngine === 'openai' && userOpenAiKey) {
-    headers['x-openai-api-key'] = userOpenAiKey;
-  } else if (userGeminiKey) {
-    headers['x-gemini-api-key'] = userGeminiKey;
-  }
 
   // Split at pauses so every piece fits the server's request-size limit.
   const chunks: AudioChunk[] = await splitWavForUpload(audioBlob);
