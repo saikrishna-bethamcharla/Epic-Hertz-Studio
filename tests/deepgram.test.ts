@@ -68,6 +68,25 @@ describe('dedicated speech recognition', () => {
     ).toMatchObject({ end: 1, words: [{ end: 1 }] });
   });
 
+  it('keeps words with overlapping or identical provider intervals', () => {
+    const result = buildDeepgramSegments({
+      transcript: 'one two three four',
+      words: [
+        { word: 'one', start: 0.1, end: 0.5 },
+        { word: 'two', start: 0.3, end: 0.3 },
+        { word: 'three', start: 0.3, end: 0.3 },
+        { word: 'four', start: 0.6, end: 0.8 },
+      ],
+    });
+    expect(result[0].text).toBe('one two three four');
+    const words = result[0].words;
+    expect(words[0]).toEqual({ word: 'one', start: 0.1, end: 0.3 });
+    expect(words[1].end).toBe(words[2].start);
+    expect(words[1].end).toBeGreaterThan(words[1].start);
+    expect(words[2].end).toBeGreaterThan(words[2].start);
+    expect(words[3]).toEqual({ word: 'four', start: 0.6, end: 0.8 });
+  });
+
   it('routes Romanization of other detected scripts to the existing converter', () => {
     expect(() =>
       buildDeepgramSegments(

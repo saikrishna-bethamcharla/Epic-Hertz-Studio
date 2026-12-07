@@ -50,6 +50,46 @@ export function buildDeepgramSegments(alternative, romanizeTelugu = false, durat
     throw new Error('Speech recognition returned a transcript without word timings.');
   }
 
+  // Recognizers can return several tokens at one onset, or pad the final word
+  // past the file. Keep the words in order and repair only the affected intervals.
+  let previousStart = 0;
+  const timed = words.map((entry) => {
+    const word = (entry?.punctuated_word || entry?.word)?.trim();
+    if (!word || !Number.isFinite(entry?.start) || !Number.isFinite(entry?.end)) {
+      throw new Error('Speech recognition returned an invalid word interval.');
+    }
+    const reportedStart = entry.start < duration ? entry.start : duration - 0.08;
+    const start = Math.max(previousStart, reportedStart);
+    previousStart = start;
+    const displayWord = romanizeTelugu ? romanizeTeluguWord(word) : word;
+    if (romanizeTelugu && nonLatinLetter.test(displayWord)) {
+      throw new UnsupportedRomanizedScriptError(
+        'The detected script needs a different Romanization path.',
+      );
+    }
+    return { word: displayWord, start, end: entry.end };
+  });
+
+  for (let first = 0; first < timed.length;) {
+    const start = timed[first].start;
+    let next = first + 1;
+    let reportedEnd = timed[first].end;
+    while (next < timed.length && timed[next].start === start) {
+      reportedEnd = Math.max(reportedEnd, timed[next].end);
+      next++;
+    }
+    const count = next - first;
+    const desiredEnd = reportedEnd > start ? reportedEnd : start + 0.08 * count;
+    const end = Math.min(duration, timed[next]?.start ?? Infinity, desiredEnd);
+    if (end <= start) throw new Error('Speech recognition returned an invalid word interval.');
+    const width = end - start;
+    for (let i = first; i < next; i++) {
+      timed[i].start = start + (width * (i - first)) / count;
+      timed[i].end = i + 1 === next ? end : start + (width * (i + 1 - first)) / count;
+    }
+    first = next;
+  }
+
   const segments = [];
   let phrase = [];
   function finishPhrase() {
@@ -68,33 +108,15 @@ export function buildDeepgramSegments(alternative, romanizeTelugu = false, durat
   }
 
   let previousEnd = 0;
-  for (const entry of words) {
-    const word = (entry?.punctuated_word || entry?.word)?.trim();
-    const start = Math.max(previousEnd, entry?.start);
-    const end = Math.min(entry?.end, duration);
-    if (
-      !word ||
-      !Number.isFinite(entry?.start) ||
-      entry.start < 0 ||
-      !Number.isFinite(end) ||
-      end <= start
-    ) {
-      throw new Error('Speech recognition returned an invalid word interval.');
-    }
-
+  for (const entry of timed) {
+    const { word, start, end } = entry;
     if (
       phrase.length &&
       (phrase.length >= 6 || start - previousEnd >= 0.55 || end - phrase[0].start > 3.5)
     ) {
       finishPhrase();
     }
-    const displayWord = romanizeTelugu ? romanizeTeluguWord(word) : word;
-    if (romanizeTelugu && nonLatinLetter.test(displayWord)) {
-      throw new UnsupportedRomanizedScriptError(
-        'The detected script needs a different Romanization path.',
-      );
-    }
-    phrase.push({ word: displayWord, start, end });
+    phrase.push(entry);
     previousEnd = end;
     if (/[.!?।…]["'”’)]*$/u.test(word)) finishPhrase();
   }
