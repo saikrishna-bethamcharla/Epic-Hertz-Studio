@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildDeepgramSegments, supportsDeepgram } from '../api/_lib/deepgram.js';
+import { buildDeepgramSegments, pcmWavDuration, supportsDeepgram } from '../api/_lib/deepgram.js';
 
 describe('dedicated speech recognition', () => {
   it('preserves word intervals and breaks a caption at a pause', () => {
@@ -42,6 +42,30 @@ describe('dedicated speech recognition', () => {
         ],
       },
     ]);
+  });
+
+  it('uses the PCM duration to cap a provider timestamp beyond the audio', () => {
+    const wav = Buffer.alloc(44 + 32000);
+    wav.write('RIFF', 0);
+    wav.write('WAVEfmt ', 8);
+    wav.writeUInt32LE(16, 16);
+    wav.writeUInt16LE(1, 20);
+    wav.writeUInt32LE(32000, 28);
+    wav.writeUInt16LE(2, 32);
+    wav.write('data', 36);
+    wav.writeUInt32LE(32000, 40);
+    const duration = pcmWavDuration(wav);
+    expect(duration).toBe(1);
+    expect(
+      buildDeepgramSegments(
+        {
+          transcript: 'Hello.',
+          words: [{ word: 'Hello.', start: 0.2, end: 1.8 }],
+        },
+        false,
+        duration,
+      )[0],
+    ).toMatchObject({ end: 1, words: [{ end: 1 }] });
   });
 
   it('distinguishes silence from a transcript missing timing data', () => {

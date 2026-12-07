@@ -6,7 +6,35 @@ export function supportsDeepgram(language, romanized) {
   return supportedLanguages.has(language) && (!romanized || language === 'en' || language === 'te');
 }
 
-export function buildDeepgramSegments(alternative, romanizeTelugu = false) {
+// Read the actual PCM duration instead of trusting the provider's padded clock.
+export function pcmWavDuration(buffer) {
+  if (
+    buffer.length < 44 ||
+    buffer.toString('ascii', 0, 4) !== 'RIFF' ||
+    buffer.toString('ascii', 8, 12) !== 'WAVE'
+  )
+    return undefined;
+  let bytesPerSecond = 0;
+  let frameSize = 0;
+  for (let offset = 12; offset + 8 <= buffer.length;) {
+    const name = buffer.toString('ascii', offset, offset + 4);
+    const size = buffer.readUInt32LE(offset + 4);
+    const start = offset + 8;
+    if (name === 'fmt ' && size >= 16 && start + 16 <= buffer.length) {
+      if (buffer.readUInt16LE(start) !== 1) return undefined;
+      bytesPerSecond = buffer.readUInt32LE(start + 8);
+      frameSize = buffer.readUInt16LE(start + 12);
+    } else if (name === 'data' && bytesPerSecond && frameSize) {
+      const available = buffer.length - start;
+      const audioBytes = size === 0 ? available : Math.min(size, available);
+      return (Math.floor(audioBytes / frameSize) * frameSize) / bytesPerSecond;
+    }
+    offset = start + size + (size % 2);
+  }
+  return undefined;
+}
+
+export function buildDeepgramSegments(alternative, romanizeTelugu = false, duration = Infinity) {
   const words = alternative?.words;
   if (!Array.isArray(words) || typeof alternative.transcript !== 'string') {
     throw new Error('Speech recognition returned an invalid transcript.');
@@ -36,7 +64,7 @@ export function buildDeepgramSegments(alternative, romanizeTelugu = false) {
   for (const entry of words) {
     const word = (entry?.punctuated_word || entry?.word)?.trim();
     const start = Math.max(previousEnd, entry?.start);
-    const end = entry?.end;
+    const end = Math.min(entry?.end, duration);
     if (
       !word ||
       !Number.isFinite(entry?.start) ||
@@ -89,5 +117,6 @@ export async function transcribeWithDeepgram({
   return buildDeepgramSegments(
     data?.results?.channels?.[0]?.alternatives?.[0],
     romanized && spokenLanguage === 'te',
+    pcmWavDuration(buffer),
   );
 }
