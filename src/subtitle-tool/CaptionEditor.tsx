@@ -25,6 +25,7 @@ import type {
   SegmentStyleOverride,
 } from './types';
 import { CaptionCard } from './editor/CaptionCard';
+import { CaptionReview } from './editor/CaptionReview';
 import { timeStore } from './store/timeStore';
 import { AstryxSegmentedGroup, AstryxTooltip } from './astryx';
 
@@ -37,6 +38,7 @@ export interface CaptionEditorProps {
   spokenLanguage?: SpokenLanguage;
   onSegmentsChange: (segments: Segment[]) => void;
   onSeek: (time: number) => void;
+  onPlayRange?: (start: number, end: number) => void;
   onSelectSegment?: (id: string) => void;
 }
 
@@ -48,6 +50,7 @@ function CaptionEditor({
   spokenLanguage = 'te',
   onSegmentsChange,
   onSeek,
+  onPlayRange,
   onSelectSegment,
 }: CaptionEditorProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -117,7 +120,9 @@ function CaptionEditor({
           const tokens = patch.text.match(/\S+/gu) ?? [];
           const words =
             s.words?.length === tokens.length
-              ? s.words.map((word, index) => ({ ...word, word: tokens[index] }))
+              ? s.words.map((word, index) =>
+              word.word === tokens[index] ? word : { ...word, word: tokens[index], review: undefined },
+            )
               : s.words;
           return { ...s, ...patch, words };
         }),
@@ -208,6 +213,11 @@ function CaptionEditor({
     const currentWords = getOrInitWords(seg);
     if (!currentWords[wordIdx]) return;
     currentWords[wordIdx] = { ...currentWords[wordIdx], ...patch };
+    if (patch.word !== undefined) {
+      currentWords[wordIdx].review = undefined;
+      updateSegment(seg.id, { text: currentWords.map((word) => word.word).join(' '), words: currentWords });
+      return;
+    }
     updateSegment(seg.id, { words: currentWords });
   }, [getOrInitWords, updateSegment]);
 
@@ -530,7 +540,10 @@ function CaptionEditor({
       return {
         ...segment,
         text,
-        words: segment.words?.map((word) => ({ ...word, word: replace(word.word) })),
+        words: segment.words?.map((word) => {
+          const replacementText = replace(word.word);
+          return replacementText === word.word ? word : { ...word, word: replacementText, review: undefined };
+        }),
       };
     });
     if (changed) onSegmentsChange(updated);
@@ -708,6 +721,14 @@ function CaptionEditor({
             </p>
           </div>
         )}
+
+        <CaptionReview
+          segments={segments}
+          onSegmentsChange={onSegmentsChange}
+          onSelectSegment={onSelectSegment}
+          onSeek={onSeek}
+          onPlayRange={onPlayRange}
+        />
 
         {/* Caption Pacing & Detailing Toolbar (Astryx Design Pattern) */}
         <div className="mt-2.5 pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">

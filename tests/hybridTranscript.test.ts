@@ -15,7 +15,12 @@ describe('wording and timing alignment', () => {
     );
     expect(output?.[0].words).toEqual([
       { word: 'Nenu', start: 0, end: 0.3 },
-      { word: 'square', start: 0.3, end: 0.6 },
+      {
+        word: 'square',
+        start: 0.3,
+        end: 0.6,
+        review: { reason: 'model-disagreement', alternative: 'skveer' },
+      },
       { word: 'daggara.', start: 0.6, end: 0.8999999999999999 },
     ]);
   });

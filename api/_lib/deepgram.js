@@ -67,7 +67,12 @@ export function buildDeepgramSegments(alternative, romanizeTelugu = false, durat
         'The detected script needs a different Romanization path.',
       );
     }
-    return { word: displayWord, start, end: entry.end };
+    return {
+      word: displayWord,
+      start,
+      end: entry.end,
+      ...(entry.review && { review: entry.review }),
+    };
   });
 
   for (let first = 0; first < timed.length;) {

@@ -187,6 +187,9 @@ export default function SubtitleTool({
   }, []);
 
   const videoRef = useRef<VideoPreviewHandle>(null);
+  const playCaptionRange = useCallback((start: number, end: number) => {
+    videoRef.current?.playRange(start, end);
+  }, []);
   const exportAbortRef = useRef<AbortController | null>(null);
 
   const onTimeUpdate = useCallback(
@@ -1051,6 +1054,7 @@ export default function SubtitleTool({
                           className="shrink-0 h-full overflow-hidden"
                         >
                           <LibraryPanel
+                            onPlayRange={playCaptionRange}
                             leftTab={leftTab}
                             onTabChange={setLeftTab}
                             activeTopSection={
@@ -1369,6 +1373,7 @@ export default function SubtitleTool({
                   <div role="tabpanel" className="flex-1 min-h-0 overflow-hidden">
                     {mobileTab === 'captions' && (
                       <CaptionEditor
+                        onPlayRange={playCaptionRange}
                         segments={segments}
                         activeId={activeId}
                         selectedId={selectedId}

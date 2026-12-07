@@ -107,6 +107,7 @@ interface VideoPreviewProps {
 export interface VideoPreviewHandle {
   seekTo: (time: number, isFinal?: boolean) => void;
   play: () => void;
+  playRange: (start: number, end: number) => void;
   pause: () => void;
   togglePlay: () => void;
   getCurrentTime: () => number;
@@ -145,6 +146,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
     ref,
   ) => {
     const videoRef = useRef<HTMLVideoElement>(null);
+    const reviewEnd = useRef<number | null>(null);
     const [duration, setDuration] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const [isBuffering, setIsBuffering] = useState(false);
@@ -293,6 +295,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
     const seekTo = useCallback(
       (time: number, isFinal: boolean = true) => {
+        reviewEnd.current = null;
         const vDur = videoRef.current?.duration;
         const validVideoDur =
           typeof vDur === 'number' && Number.isFinite(vDur) && vDur > 0 ? vDur : null;
@@ -348,6 +351,11 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
       ref,
       () => ({
         seekTo,
+        playRange(start, end) {
+          seekTo(start, true);
+          reviewEnd.current = end;
+          safePlay();
+        },
         play() {
           safePlay();
         },
@@ -372,8 +380,12 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
         const t = videoRef.current.currentTime;
         timeStore.setTime(t, true);
         onTimeUpdate(t);
+        if (reviewEnd.current !== null && t >= reviewEnd.current && !videoRef.current.seeking) {
+          reviewEnd.current = null;
+          safePause();
+        }
       }
-    }, [onTimeUpdate]);
+    }, [onTimeUpdate, safePause]);
 
     // Synchronize playhead time store using modern standard requestVideoFrameCallback (rvfc).
     // It fires at the exact microsecond a new video frame is rendered to the screen,
@@ -815,11 +827,13 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               onPlayStateChange?.(true);
             }}
             onPause={() => {
+              reviewEnd.current = null;
               setIsPlaying(false);
               setIsBuffering(false);
               onPlayStateChange?.(false);
             }}
             onEnded={() => {
+              reviewEnd.current = null;
               setIsPlaying(false);
               setIsBuffering(false);
               onPlayStateChange?.(false);

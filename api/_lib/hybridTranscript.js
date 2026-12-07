@@ -63,6 +63,12 @@ function findAnchors(reference, corrected) {
 }
 
 // Gemini contributes spelling and words. Only Nova-3 supplies clock anchors.
+function correctedWord(slot, word) {
+  return normalize(slot.word) === normalize(word)
+    ? { ...slot, word }
+    : { ...slot, word, review: { reason: 'model-disagreement', alternative: slot.word } };
+}
+
 export function replaceWordingOnTimeline(segments, correctedText) {
   const reference = segments.flatMap((segment) => segment.words);
   const corrected = correctedText.trim().split(/\s+/u).filter(Boolean);
@@ -85,7 +91,7 @@ export function replaceWordingOnTimeline(segments, correctedText) {
     let nextStart = next?.start;
     if (unmatched.length) {
       if (unmatched.length === slots.length) {
-        words.push(...unmatched.map((word, i) => ({ ...slots[i], word })));
+        words.push(...unmatched.map((word, i) => correctedWord(slots[i], word)));
       } else {
         const previous = words.at(-1);
         let start = slots[0]?.start ?? previous?.end ?? nextStart;
@@ -108,11 +114,12 @@ export function replaceWordingOnTimeline(segments, correctedText) {
             word,
             start: start + step * i,
             end: i === unmatched.length - 1 ? end : start + step * (i + 1),
+            review: { reason: 'estimated-timing' },
           }),
         );
       }
     }
-    if (next) words.push({ ...next, start: nextStart, word: corrected[target] });
+    if (next) words.push({ ...correctedWord(next, corrected[target]), start: nextStart });
     previousSource = source;
     previousTarget = target;
   }

@@ -17,6 +17,7 @@ export interface WordTimestamp {
   highlightColor?: string; // custom highlight color override
   emphasis?: 'none' | 'pop' | 'shake' | 'glow' | 'underline';
   isCut?: boolean; // When true, cuts word from timeline (skips in playback & export)
+  review?: { reason: 'model-disagreement' | 'estimated-timing'; alternative?: string };
 }
 
 export interface SegmentStyleOverride {

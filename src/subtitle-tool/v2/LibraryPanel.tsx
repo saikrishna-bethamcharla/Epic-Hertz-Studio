@@ -78,6 +78,7 @@ interface LibraryPanelProps {
   onSelectSegment: (id: string) => void;
   onSegmentsChange: (segments: Segment[]) => void;
   onSeek: (time: number) => void;
+  onPlayRange?: (start: number, end: number) => void;
   style: CaptionStyle;
   onStyleChange: (style: CaptionStyle) => void;
   onSegmentOverrideChange?: (segId: string, override: Partial<SegmentStyleOverride> | null) => void;
@@ -323,6 +324,7 @@ function LibraryPanel({
   onSelectSegment,
   onSegmentsChange,
   onSeek,
+  onPlayRange,
   style,
   onStyleChange,
   onSegmentOverrideChange,
@@ -2333,6 +2335,7 @@ function LibraryPanel({
           ────────────────────────────────────────────────────────────── */}
             {isCaptionsActive && (
               <CaptionEditor
+                onPlayRange={onPlayRange}
                 segments={segments}
                 activeId={activeId}
                 selectedId={selectedId}
