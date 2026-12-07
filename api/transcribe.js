@@ -16,6 +16,7 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { parseSegmentsFromResponse } from './_lib/parse.js';
+import { replaceWordingOnTimeline } from './_lib/hybridTranscript.js';
 import {
   supportsDeepgram,
   transcribeWithDeepgram,
@@ -492,6 +493,26 @@ export default async function handler(req, res) {
           romanized: isRomanized,
           timeoutMs: hasGemini ? Math.min(18_000, remaining) : remaining,
         });
+        if (hasGemini && spokenLanguage === 'te' && isRomanized && segments.length) {
+          const prompt = buildPrompt(langName, true) +
+            '\nTreat this as conversational Telugu, including code-switched English, slang, and names. ' +
+            'Keep English words in standard English spelling. Copy the actual spoken wording without translation.';
+          const wording = await transcribeWithFallback(
+            new GoogleGenAI({ apiKey }),
+            { base64: buffer.toString('base64'), mimeType, prompt },
+            startedAt + DEADLINE_MS,
+          );
+          const text = parseSegmentsFromResponse(wording.text).map((segment) => segment.text).join(' ');
+          try {
+            const aligned = replaceWordingOnTimeline(segments, text);
+            if (aligned) {
+              res.status(200).json({ segments: aligned, model: 'nova-3', wordingModel: wording.model });
+              return;
+            }
+          } catch {
+            console.warn('[transcribe] Corrected wording could not be placed on the speech timeline.');
+          }
+        }
         res.status(200).json({ segments, model: 'nova-3' });
         return;
       } catch (error) {
