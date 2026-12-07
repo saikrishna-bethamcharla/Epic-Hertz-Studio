@@ -80,7 +80,7 @@ function CaptionEditor({
         const eRect = el.getBoundingClientRect();
         // Only scroll if outside visible bounds to eliminate layout thrashing
         if (eRect.top < cRect.top + 20 || eRect.bottom > cRect.bottom - 20) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          el.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
         }
       }
     });
@@ -95,7 +95,7 @@ function CaptionEditor({
       const cRect = container.getBoundingClientRect();
       const eRect = el.getBoundingClientRect();
       if (eRect.top < cRect.top + 20 || eRect.bottom > cRect.bottom - 20) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        el.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
       }
     }
   }, [activeId]);
@@ -514,7 +514,7 @@ function CaptionEditor({
     onSelectSegment?.(segment.id);
     onSeek(segment.start);
     requestAnimationFrame(() => {
-      document.getElementById(`caption-${segment.id}`)?.scrollIntoView({ block: 'nearest' });
+      document.getElementById(`caption-${segment.id}`)?.scrollIntoView?.({ block: 'nearest' });
     });
   };
 

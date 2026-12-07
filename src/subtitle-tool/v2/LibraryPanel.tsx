@@ -6,9 +6,7 @@ import {
   Film,
   Layers,
   ChevronLeft,
-  AlertTriangle,
   Ban,
-  Trash2,
   PlusCircle,
   Plus,
   LayoutGrid,
@@ -47,7 +45,7 @@ import {
 } from './userPresets';
 import { listCustomFonts, type CustomFontRecord } from '../utils/projectStorage';
 import { formatTimecode } from '../utils/formatTime';
-import { checkReadability } from '../utils/readability';
+import CaptionEditor from '../CaptionEditor';
 import LibraryStylesTab from './library/LibraryStylesTab';
 import LibraryMovieStylesTab from './library/LibraryMovieStylesTab';
 import LibraryTitleCardsTab from './library/LibraryTitleCardsTab';
@@ -328,8 +326,8 @@ function LibraryPanel({
   style,
   onStyleChange,
   onSegmentOverrideChange,
-  spokenLanguage: _spokenLanguage,
-  scriptOutput: _scriptOutput,
+  spokenLanguage,
+  scriptOutput,
   onRetranscribe,
   scope,
   onScopeChange: _onScopeChange,
@@ -921,7 +919,7 @@ function LibraryPanel({
           className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-[#141413]"
         >
           {/* Scrollable Sub-Section Body */}
-          <div className="flex-1 overflow-y-auto p-3 space-y-3">
+          <div className={isCaptionsActive ? "flex-1 min-h-0 overflow-hidden" : "flex-1 overflow-y-auto p-3 space-y-3"}>
             {/* ─────────────────────────────────────────────────────────────
               SUB-SECTION 1: ADD TEXT
           ────────────────────────────────────────────────────────────── */}
@@ -2333,95 +2331,17 @@ function LibraryPanel({
             {/* ─────────────────────────────────────────────────────────────
               SUB-SECTION 7: CAPTIONS LIST
           ────────────────────────────────────────────────────────────── */}
-            {activeTabKey === 'captions' && (
-              <div className="space-y-3">
-                {/* Captions List */}
-                <div className="space-y-1.5">
-                  {segments.map((seg) => {
-                    const isSelected = seg.id === (selectedId ?? activeId);
-                    const issues = checkReadability(seg);
-                    const hasWarning = issues.length > 0;
-                    const hasOverride = !!seg.styleOverride;
-
-                    return (
-                      <div
-                        key={seg.id}
-                        onClick={() => {
-                          onSelectSegment(seg.id);
-                          onSeek(seg.start);
-                        }}
-                        className={`p-2.5 rounded-xl border transition-all cursor-pointer group flex flex-col gap-1.5 ${
-                          isSelected
-                            ? 'bg-amber-400/10 border-amber-400/60 shadow-xs'
-                            : 'bg-[#181817] border-white/5 hover:border-white/15'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between text-[11px]">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-smoke text-[10px]">#{seg.index}</span>
-                            <span className="font-mono text-amber-400/90 text-[10px]">
-                              {formatTimecode(seg.start)}
-                            </span>
-                            {hasOverride && (
-                              <span
-                                className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"
-                                title="Has custom style override"
-                              />
-                            )}
-                            {hasWarning && (
-                              <span title={issues.map((i) => i.message).join(', ')}>
-                                <AlertTriangle className="w-3 h-3 text-amber-400/80" />
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[10px] text-smoke">
-                              {(seg.end - seg.start).toFixed(2)}s
-                            </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                const updated = segments
-                                  .filter((s) => s.id !== seg.id)
-                                  .map((s, i) => ({ ...s, index: i + 1 }));
-                                onSegmentsChange(updated);
-                              }}
-                              aria-label={`Delete caption ${seg.index}`}
-                              title="Delete segment"
-                              className="p-1 rounded hover:bg-white/10 text-smoke hover:text-crimson-2 transition-colors cursor-pointer"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <textarea
-                          aria-label={`Caption segment ${seg.index + 1}`}
-                          value={seg.text}
-                          onChange={(e) => {
-                            const updated = segments.map((s) =>
-                              s.id === seg.id ? { ...s, text: e.target.value } : s,
-                            );
-                            onSegmentsChange(updated);
-                          }}
-                          onFocus={() => {
-                            onSelectSegment(seg.id);
-                            onSeek(seg.start);
-                          }}
-                          rows={2}
-                          className="w-full bg-transparent text-bone text-xs leading-relaxed resize-none focus:outline-none rounded hover:bg-white/5 focus:bg-white/5 p-1 transition-colors"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onSelectSegment(seg.id);
-                            onSeek(seg.start);
-                          }}
-                        />
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+            {isCaptionsActive && (
+              <CaptionEditor
+                segments={segments}
+                activeId={activeId}
+                selectedId={selectedId}
+                spokenLanguage={spokenLanguage}
+                scriptOutput={scriptOutput}
+                onSelectSegment={onSelectSegment}
+                onSegmentsChange={onSegmentsChange}
+                onSeek={onSeek}
+              />
             )}
           </div>
         </div>
