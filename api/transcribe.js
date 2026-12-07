@@ -16,7 +16,11 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { parseSegmentsFromResponse } from './_lib/parse.js';
-import { supportsDeepgram, transcribeWithDeepgram } from './_lib/deepgram.js';
+import {
+  supportsDeepgram,
+  transcribeWithDeepgram,
+  UnsupportedRomanizedScriptError,
+} from './_lib/deepgram.js';
 
 export const config = {
   api: { bodyParser: false },
@@ -491,9 +495,16 @@ export default async function handler(req, res) {
         res.status(200).json({ segments, model: 'nova-3' });
         return;
       } catch (error) {
-        console.warn('[transcribe] Dedicated speech recognition failed:', error?.message);
-        if (!hasGemini && error?.name === 'TimeoutError') {
-          throw new HttpError(504, 'Transcription took too long. Try a shorter clip.');
+        const needsOtherScript = error instanceof UnsupportedRomanizedScriptError;
+        if (!needsOtherScript) {
+          console.warn('[transcribe] Dedicated speech recognition failed:', error?.message);
+          throw new HttpError(
+            error?.name === 'TimeoutError' ? 504 : 503,
+            'Word timing is temporarily unavailable. Please retry transcription.',
+          );
+        }
+        if (!hasGemini) {
+          throw new HttpError(503, 'Romanization for the detected language is currently unavailable.');
         }
       }
     }

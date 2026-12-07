@@ -3,7 +3,10 @@ import { romanizeTeluguWord } from './telugu.js';
 const supportedLanguages = new Set(['auto', 'en', 'te', 'hi', 'ta', 'kn', 'mr', 'bn', 'es', 'fr']);
 
 export function supportsDeepgram(language, romanized) {
-  return supportedLanguages.has(language) && (!romanized || language === 'en' || language === 'te');
+  return (
+    supportedLanguages.has(language) &&
+    (!romanized || language === 'en' || language === 'te' || language === 'auto')
+  );
 }
 
 // Read the actual PCM duration instead of trusting the provider's padded clock.
@@ -33,6 +36,10 @@ export function pcmWavDuration(buffer) {
   }
   return undefined;
 }
+
+export class UnsupportedRomanizedScriptError extends Error {}
+
+const nonLatinLetter = /(?=\p{L})\P{Script=Latin}/u;
 
 export function buildDeepgramSegments(alternative, romanizeTelugu = false, duration = Infinity) {
   const words = alternative?.words;
@@ -81,7 +88,13 @@ export function buildDeepgramSegments(alternative, romanizeTelugu = false, durat
     ) {
       finishPhrase();
     }
-    phrase.push({ word: romanizeTelugu ? romanizeTeluguWord(word) : word, start, end });
+    const displayWord = romanizeTelugu ? romanizeTeluguWord(word) : word;
+    if (romanizeTelugu && nonLatinLetter.test(displayWord)) {
+      throw new UnsupportedRomanizedScriptError(
+        'The detected script needs a different Romanization path.',
+      );
+    }
+    phrase.push({ word: displayWord, start, end });
     previousEnd = end;
     if (/[.!?।…]["'”’)]*$/u.test(word)) finishPhrase();
   }
@@ -116,7 +129,7 @@ export async function transcribeWithDeepgram({
   const data = await response.json();
   return buildDeepgramSegments(
     data?.results?.channels?.[0]?.alternatives?.[0],
-    romanized && spokenLanguage === 'te',
+    romanized && !englishOnly,
     pcmWavDuration(buffer),
   );
 }

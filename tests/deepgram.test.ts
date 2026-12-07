@@ -68,6 +68,15 @@ describe('dedicated speech recognition', () => {
     ).toMatchObject({ end: 1, words: [{ end: 1 }] });
   });
 
+  it('routes Romanization of other detected scripts to the existing converter', () => {
+    expect(() =>
+      buildDeepgramSegments(
+        { transcript: 'नमस्ते', words: [{ word: 'नमस्ते', start: 0.2, end: 0.5 }] },
+        true,
+      ),
+    ).toThrow(/different Romanization path/);
+  });
+
   it('distinguishes silence from a transcript missing timing data', () => {
     expect(buildDeepgramSegments({ transcript: '', words: [] })).toEqual([]);
     expect(() => buildDeepgramSegments({ transcript: 'Hello', words: [] })).toThrow(
@@ -79,7 +88,7 @@ describe('dedicated speech recognition', () => {
     expect(supportsDeepgram('te', false)).toBe(true);
     expect(supportsDeepgram('te', true)).toBe(true);
     expect(supportsDeepgram('hi', true)).toBe(false);
-    expect(supportsDeepgram('auto', true)).toBe(false);
+    expect(supportsDeepgram('auto', true)).toBe(true);
     expect(supportsDeepgram('en', true)).toBe(true);
   });
 });
