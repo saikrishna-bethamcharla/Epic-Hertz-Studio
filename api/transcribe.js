@@ -5,13 +5,9 @@
 //   GEMINI_API_KEY            required (do NOT use a VITE_ prefixed var — Vite bundles those into client JS)
 //   ALLOWED_ORIGINS           optional, comma-separated. Default: production + localhost
 //   MAX_AUDIO_BYTES           optional, default 4400000 (Vercel functions cap request bodies ~4.5 MB)
-//   RATE_LIMIT_PER_MIN        optional, default 8   (per IP, server-key requests only)
-//   RATE_LIMIT_PER_DAY        optional, default 60  (per IP, server-key requests only)
-//                             The web client splits long audio into ~2-minute chunks,
-//                             so one request ≈ 2 minutes of video (60/day ≈ 2 hours).
+//   GLOBAL_DAILY_LIMIT        optional site-wide request cap, disabled by default
 //   UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
-//                             optional but strongly recommended: shared rate-limit store.
-//                             Without it, limits are per-instance and easy to sidestep.
+//                             optional shared counter for a configured site-wide cap
 //   GEMINI_MODELS             optional, comma-separated model fallback order
 
 import { GoogleGenAI } from '@google/genai';
@@ -31,12 +27,11 @@ export const config = {
 // ─── Settings ───────────────────────────────────────────────────────────────
 
 const MAX_AUDIO_BYTES = Number(process.env.MAX_AUDIO_BYTES) || 4_400_000;
-const LIMIT_PER_MIN = Number(process.env.RATE_LIMIT_PER_MIN) || 8;
-const LIMIT_PER_DAY = Number(process.env.RATE_LIMIT_PER_DAY) || 60;
 const GLOBAL_DAILY_LIMIT = Number(process.env.GLOBAL_DAILY_LIMIT) || 0;
 const DEADLINE_MS = 52_000; // leave headroom under maxDuration (60s)
 
 if (
+  GLOBAL_DAILY_LIMIT > 0 &&
   process.env.NODE_ENV === 'production' &&
   (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)
 ) {
@@ -113,15 +108,6 @@ function withTimeout(promise, ms) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function clientIp(req) {
-  const real = req.headers['x-real-ip'];
-  if (real) return String(real).trim();
-  const fwd = String(req.headers['x-forwarded-for'] || '')
-    .split(',')[0]
-    .trim();
-  return fwd || req.socket?.remoteAddress || 'unknown';
-}
-
 // ─── Rate limiting (Upstash REST if configured, else per-instance memory) ───
 
 const memoryHits = new Map();
@@ -171,69 +157,14 @@ async function hit(key, windowSec) {
   return memoryHit(key, windowSec);
 }
 
-async function checkRateLimit(ip) {
-  const now = new Date();
-  const day = now.toISOString().slice(0, 10);
-  const minute = Math.floor(now.getTime() / 60000);
+async function checkStudioCapacity() {
+  if (GLOBAL_DAILY_LIMIT <= 0) return;
 
-  // 1. Per-IP checks run first so blocked or spam requests do not consume global daily capacity
-  const perMin = await hit(`epic:rl:m:${ip}:${minute}`, 60);
-  if (perMin > LIMIT_PER_MIN) {
-    const wait = 61 - now.getUTCSeconds(); // seconds until the next minute bucket
-    throw new HttpError(429, 'Too many requests. Please wait a moment and try again.', wait);
+  const day = new Date().toISOString().slice(0, 10);
+  const count = await hit(`epic:rl:global:${day}`, 86400);
+  if (count > GLOBAL_DAILY_LIMIT) {
+    throw new HttpError(429, 'Studio transcription capacity is used up for today. Try again after 00:00 UTC.');
   }
-  const perDay = await hit(`epic:rl:d:${ip}:${day}`, 86400);
-  if (perDay > LIMIT_PER_DAY) {
-    throw new HttpError(
-      429,
-      'Daily free limit reached for your IP (60 requests/day). Please add your own free Gemini API key in upload settings to continue without limits.',
-    );
-  }
-
-  // 2. Check and increment global daily capacity only after per-IP validation succeeds
-  if (GLOBAL_DAILY_LIMIT > 0) {
-    const globalDayHits = await hit(`epic:rl:global:${day}`, 86400);
-    if (globalDayHits > GLOBAL_DAILY_LIMIT) {
-      throw new HttpError(
-        429,
-        'Studio daily capacity reached across all shared users. Please add your own free Gemini API key in upload settings to continue without limits.',
-      );
-    }
-  }
-}
-
-// ─── Rate limit status endpoint ─────────────────────────────────────────────
-
-async function getRateLimitStatus(req) {
-  const ip = clientIp(req);
-  const now = new Date();
-  const day = now.toISOString().slice(0, 10);
-  const minute = Math.floor(now.getTime() / 60000);
-
-  // Per-minute check
-  const perMinKey = `epic:rl:m:${ip}:${minute}`;
-  const perMin = await hit(perMinKey, 60);
-  const perMinRemaining = Math.max(0, LIMIT_PER_MIN - perMin);
-
-  // Per-day check
-  const perDayKey = `epic:rl:d:${ip}:${day}`;
-  const perDay = await hit(perDayKey, 86400);
-  const perDayRemaining = Math.max(0, LIMIT_PER_DAY - perDay);
-
-  // Global daily check (if configured)
-  let globalRemaining = perDayRemaining;
-  if (GLOBAL_DAILY_LIMIT > 0) {
-    const globalKey = `epic:rl:global:${day}`;
-    const global = await hit(globalKey, 86400);
-    const globalLeft = Math.max(0, GLOBAL_DAILY_LIMIT - global);
-    globalRemaining = globalLeft;
-  }
-
-  return {
-    remainingThisMinute: perMinRemaining,
-    remainingThisDay: perDayRemaining,
-    usingSharedKey: true,
-  };
 }
 
 // ─── Request handling ───────────────────────────────────────────────────────
@@ -455,8 +386,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    await checkRateLimit(clientIp(req));
-
     const { buffer, mimeType } = await getAudio(req);
     if (!buffer || buffer.length < 500) {
       throw new HttpError(400, 'Invalid audio data received. Minimum 500 bytes required.');
@@ -464,6 +393,8 @@ export default async function handler(req, res) {
     if (buffer.length > MAX_AUDIO_BYTES) {
       throw new HttpError(413, 'Audio is too large. Try a shorter clip.');
     }
+
+    await checkStudioCapacity();
 
     const spokenLanguage = String(
       new URL(req.url, 'http://localhost').searchParams.get('spokenLanguage') ||
@@ -586,19 +517,5 @@ export default async function handler(req, res) {
     }
     console.error('Transcription error:', error);
     res.status(500).json({ error: 'Something went wrong while transcribing. Please try again.' });
-  }
-}
-
-// ─── Rate limit status endpoint ────────────────────────────────────────────────────────────
-
-export async function GET(req) {
-  try {
-    const status = getRateLimitStatus(req);
-    res.status(200).json(status);
-    return;
-  } catch (err) {
-    console.error('Rate limit status error:', err);
-    res.status(500).json({ error: 'Failed to fetch rate limit status.' });
-    return;
   }
 }

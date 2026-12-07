@@ -136,15 +136,6 @@ Epic Hertz Studio runs 100% in-browser without server-side video rendering.
 
 ---
 
-## 🔑 Bring Your Own Key (BYOK)
-
-Users can provide their personal Google Gemini API key directly in the UI:
-- Click **"Use your own Gemini key"** inside the *Prepare Media* modal.
-- Key is stored exclusively in browser `localStorage` (`epic_gemini_api_key_custom`) and sent directly as the `x-gemini-api-key` header to bypass shared community rate limits.
-- Keys are **never** logged, persisted to server disks, or exposed in public bundles.
-
----
-
 ## 📦 Third-party notices
 
 - **Mediabunny** (export pipeline): MPL-2.0. Used unmodified as a dependency.
@@ -158,9 +149,8 @@ Users can provide their personal Google Gemini API key directly in the UI:
 | --- | --- | --- |
 | `GEMINI_API_KEY` | yes | Server-side Gemini key. **Never** prefix it with `VITE_` (Vite would publish it in the JS bundle). |
 | `ALLOWED_ORIGINS` | no | Comma-separated origins allowed to call the API (defaults: production, GitHub Pages, localhost). Add preview URLs here. |
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | recommended | Shared rate-limit store. Without it, limits apply per serverless instance only. |
-| `RATE_LIMIT_PER_MIN` / `RATE_LIMIT_PER_DAY` | no | Per-IP request limits (defaults 8 / 60). One request ≈ 2 minutes of audio. |
-| `GLOBAL_DAILY_LIMIT` | no | Hard cap on total daily serverless API requests to safeguard budget. |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Shares the optional site-wide counter across instances. |
+| `GLOBAL_DAILY_LIMIT` | no | Optional site-wide daily transcription request cap. Disabled by default. |
 | `MAX_AUDIO_BYTES` | no | Per-request audio cap (default 4.4 MB, just under Vercel's body limit). |
 | `DEFAULT_MODELS` | no | Comma-separated model fallback order (`gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.0-flash`). |
 
@@ -173,7 +163,7 @@ Users can provide their personal Google Gemini API key directly in the UI:
 ```
 Epic-Hertz-Studio/
 ├── api/
-│   ├── transcribe.js             # Vercel serverless proxy: origin allowlist, rate limit, BYOK, Gemini models
+│   ├── transcribe.js             # Vercel serverless proxy: origin allowlist, optional studio capacity cap, transcription models
 │   └── _lib/parse.js             # Caption JSON/SRT parsing & timestamp normalisation (not deployed as an endpoint)
 ├── public/                       # Static fonts, grain textures & web assets
 ├── src/
