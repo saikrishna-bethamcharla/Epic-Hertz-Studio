@@ -51,6 +51,9 @@ function CaptionEditor({
   onSelectSegment,
 }: CaptionEditorProps) {
   const [searchQuery, setSearchQuery] = useState('');
+  const [showReplace, setShowReplace] = useState(false);
+  const [replacement, setReplacement] = useState('');
+  const [replaceStatus, setReplaceStatus] = useState('');
   const [currentPacing, setCurrentPacing] =
     useState<'1-word' | '2-3-words' | 'sentence'>('2-3-words');
   const [expandedWordIds, setExpandedWordIds] = useState<Set<string>>(new Set());
@@ -71,6 +74,8 @@ function CaptionEditor({
       const el = document.getElementById(`caption-${curActiveId}`);
       const container = scrollContainerRef.current;
       if (el && container) {
+        const focused = document.activeElement;
+        if (focused?.matches('input, textarea') && container.contains(focused)) return;
         const cRect = container.getBoundingClientRect();
         const eRect = el.getBoundingClientRect();
         // Only scroll if outside visible bounds to eliminate layout thrashing
@@ -105,7 +110,18 @@ function CaptionEditor({
 
   const updateSegment = useCallback(
     (id: string, patch: Partial<Segment>) => {
-      onSegmentsChange(segments.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+      onSegmentsChange(
+        segments.map((s) => {
+          if (s.id !== id) return s;
+          if (patch.text === undefined || patch.words !== undefined) return { ...s, ...patch };
+          const tokens = patch.text.match(/\S+/gu) ?? [];
+          const words =
+            s.words?.length === tokens.length
+              ? s.words.map((word, index) => ({ ...word, word: tokens[index] }))
+              : s.words;
+          return { ...s, ...patch, words };
+        }),
+      );
     },
     [segments, onSegmentsChange],
   );
@@ -465,12 +481,69 @@ function CaptionEditor({
     onSegmentsChange(updated);
   };
 
+  const spellingPattern = useMemo(() => {
+    const query = searchQuery.trim();
+    if (!showReplace || !/^[\p{L}\p{M}\p{N}]+$/u.test(query)) return null;
+    return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${query}(?![\\p{L}\\p{M}\\p{N}])`, 'giu');
+  }, [searchQuery, showReplace]);
+
+  const matchingCaptions = useMemo(
+    () =>
+      spellingPattern
+        ? segments.filter((segment) => segment.text.search(spellingPattern) >= 0)
+        : [],
+    [segments, spellingPattern],
+  );
+  const selectedMatch = matchingCaptions.findIndex((segment) => segment.id === selectedId);
+  const replacementWord = replacement.trim();
+  const canReplace =
+    /^[\p{L}\p{M}\p{N}]+$/u.test(replacementWord) &&
+    replacementWord !== searchQuery.trim() &&
+    matchingCaptions.length > 0;
+
+  const jumpToMatch = (direction: number) => {
+    const count = matchingCaptions.length;
+    if (!count) return;
+    const index =
+      selectedMatch < 0
+        ? direction > 0
+          ? 0
+          : count - 1
+        : (selectedMatch + direction + count) % count;
+    const segment = matchingCaptions[index];
+    onSelectSegment?.(segment.id);
+    onSeek(segment.start);
+    requestAnimationFrame(() => {
+      document.getElementById(`caption-${segment.id}`)?.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
+  const replaceSpelling = (onlyId?: string) => {
+    if (!spellingPattern || !canReplace) return;
+    let changed = 0;
+    const replace = (text: string) => text.replace(spellingPattern, () => replacementWord);
+    const updated = segments.map((segment) => {
+      if (onlyId && segment.id !== onlyId) return segment;
+      const text = replace(segment.text);
+      if (text === segment.text) return segment;
+      changed++;
+      return {
+        ...segment,
+        text,
+        words: segment.words?.map((word) => ({ ...word, word: replace(word.word) })),
+      };
+    });
+    if (changed) onSegmentsChange(updated);
+    setReplaceStatus(`Updated ${changed} ${changed === 1 ? 'caption' : 'captions'}.`);
+  };
+
   // Filtered segments if searching
   const filteredSegments = useMemo(() => {
+    if (spellingPattern) return matchingCaptions;
     if (!searchQuery.trim()) return segments;
     const q = searchQuery.toLowerCase();
     return segments.filter((s) => s.text.toLowerCase().includes(q));
-  }, [segments, searchQuery]);
+  }, [segments, searchQuery, spellingPattern, matchingCaptions]);
 
   const scriptBadgeText = useMemo(() => {
     if (scriptOutput === 'native') return 'Native';
@@ -548,7 +621,10 @@ function CaptionEditor({
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setReplaceStatus('');
+            }}
             placeholder="Search dialogue…"
             aria-label="Search caption dialogue"
             className="w-full bg-[#1f1f1d] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-bone placeholder:text-smoke focus:outline-none focus:border-amber-400/60 focus:ring-1 focus:ring-amber-400/40"
@@ -565,6 +641,73 @@ function CaptionEditor({
             </button>
           )}
         </div>
+
+        <button
+          type="button"
+          aria-expanded={showReplace}
+          onClick={() => {
+            setShowReplace(!showReplace);
+            setReplaceStatus('');
+          }}
+          className="mt-2 text-xs text-amber-300 hover:underline"
+        >
+          Find & replace
+        </button>
+        {showReplace && (
+          <div className="mt-2 space-y-2">
+            <input
+              aria-label="Replacement word"
+              placeholder="Replace with…"
+              value={replacement}
+              onChange={(event) => {
+                setReplacement(event.target.value);
+                setReplaceStatus('');
+              }}
+              className="w-full rounded-lg border border-white/10 bg-[#1f1f1d] px-3 py-1.5 text-xs"
+            />
+            <p className="text-xs text-smoke">Replace one word at a time to keep its timing.</p>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                className="rounded border border-white/15 px-2 py-1 disabled:opacity-40"
+                disabled={!matchingCaptions.length}
+                onClick={() => jumpToMatch(-1)}
+              >
+                Previous
+              </button>
+              <button
+                type="button"
+                className="rounded border border-white/15 px-2 py-1 disabled:opacity-40"
+                disabled={!matchingCaptions.length}
+                onClick={() => jumpToMatch(1)}
+              >
+                Next
+              </button>
+              <span aria-live="polite">{matchingCaptions.length} matching captions</span>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <button
+                type="button"
+                className="rounded border border-white/15 px-2 py-1 disabled:opacity-40"
+                disabled={!canReplace || selectedMatch < 0}
+                onClick={() => replaceSpelling(matchingCaptions[selectedMatch].id)}
+              >
+                Replace in caption
+              </button>
+              <button
+                type="button"
+                className="rounded bg-amber-300 px-2 py-1 font-medium text-black disabled:opacity-40"
+                disabled={!canReplace}
+                onClick={() => replaceSpelling()}
+              >
+                Replace all
+              </button>
+            </div>
+            <p role="status" className="text-xs text-amber-300">
+              {replaceStatus}
+            </p>
+          </div>
+        )}
 
         {/* Caption Pacing & Detailing Toolbar (Astryx Design Pattern) */}
         <div className="mt-2.5 pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">

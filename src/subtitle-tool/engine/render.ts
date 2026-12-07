@@ -78,7 +78,7 @@ export function segmentWords(seg: Segment): WordTiming[] {
         highlightColor: w.highlightColor,
         emphasis: w.emphasis,
       }));
-    } else if (timed && timed.length > 0) {
+    } else if (timed?.length && seg.words?.some((word) => word.isCut)) {
       words = timed.map((w) => ({
         text: w.word,
         start: w.start,
