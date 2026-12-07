@@ -14,6 +14,7 @@ import {
 
 const CONCURRENCY = 2;
 const MAX_ATTEMPTS = 3;
+const REQUEST_TIMEOUT_MS = 70_000;
 const MAX_WAIT_MS = 65_000; // never sit on a Retry-After longer than a minute
 
 const NO_SPEECH_MESSAGE =
@@ -56,7 +57,12 @@ async function postChunk(
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     let res: Response;
     try {
-      res = await fetch(url, { method: 'POST', headers, body: blob });
+      res = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: blob,
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
     } catch (netErr) {
       lastMessage = `Network connection error: ${netErr instanceof Error ? netErr.message : String(netErr)}. Please check your internet connection and try again.`;
       if (attempt < MAX_ATTEMPTS) {
@@ -88,7 +94,10 @@ async function postChunk(
 
     const retryAfter = Number(res.headers.get('Retry-After'));
     const retryable =
-      res.status === 429 || res.status === 502 || res.status === 503 || res.status === 504;
+      (res.status === 429 && retryAfter > 0) ||
+      res.status === 502 ||
+      res.status === 503 ||
+      res.status === 504;
     if (retryable && attempt < MAX_ATTEMPTS) {
       const waitMs =
         Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 2000 * attempt;
