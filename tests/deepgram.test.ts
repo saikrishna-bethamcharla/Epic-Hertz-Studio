@@ -1,0 +1,61 @@
+import { describe, expect, it } from 'vitest';
+import { buildDeepgramSegments, supportsDeepgram } from '../api/_lib/deepgram.js';
+
+describe('dedicated speech recognition', () => {
+  it('preserves word intervals and breaks a caption at a pause', () => {
+    const words = [
+      { word: 'say', punctuated_word: 'Say', start: 0.12, end: 0.21 },
+      { word: 'it', start: 0.21, end: 0.26 },
+      { word: 'again', punctuated_word: 'again.', start: 1.11, end: 1.32 },
+    ];
+
+    expect(buildDeepgramSegments({ transcript: 'Say it again.', words })).toMatchObject([
+      {
+        text: 'Say it',
+        start: 0.12,
+        end: 0.26,
+        timingSource: 'speech-recognition',
+        words: [
+          { word: 'Say', start: 0.12, end: 0.21 },
+          { word: 'it', start: 0.21, end: 0.26 },
+        ],
+      },
+      { text: 'again.', start: 1.11, end: 1.32 },
+    ]);
+  });
+
+  it('Romanizes Telugu without moving words or affecting code-switched English', () => {
+    const words = [
+      { word: 'ప్రతి', start: 0.12, end: 0.24 },
+      { word: 'frame', start: 0.25, end: 0.4 },
+      { word: 'లో', start: 0.41, end: 0.49 },
+      { word: 'కథ.', start: 0.5, end: 0.7 },
+    ];
+    expect(buildDeepgramSegments({ transcript: 'ప్రతి frame లో కథ.', words }, true)).toMatchObject([
+      {
+        text: 'prati frame loo katha.',
+        words: [
+          { word: 'prati', start: 0.12, end: 0.24 },
+          { word: 'frame', start: 0.25, end: 0.4 },
+          { word: 'loo', start: 0.41, end: 0.49 },
+          { word: 'katha.', start: 0.5, end: 0.7 },
+        ],
+      },
+    ]);
+  });
+
+  it('distinguishes silence from a transcript missing timing data', () => {
+    expect(buildDeepgramSegments({ transcript: '', words: [] })).toEqual([]);
+    expect(() => buildDeepgramSegments({ transcript: 'Hello', words: [] })).toThrow(
+      'without word timings',
+    );
+  });
+
+  it('supports timed Telugu Romanization while retaining fallback for other Romanized modes', () => {
+    expect(supportsDeepgram('te', false)).toBe(true);
+    expect(supportsDeepgram('te', true)).toBe(true);
+    expect(supportsDeepgram('hi', true)).toBe(false);
+    expect(supportsDeepgram('auto', true)).toBe(false);
+    expect(supportsDeepgram('en', true)).toBe(true);
+  });
+});

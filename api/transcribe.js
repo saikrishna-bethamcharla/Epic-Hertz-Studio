@@ -16,6 +16,7 @@
 
 import { GoogleGenAI } from '@google/genai';
 import { parseSegmentsFromResponse } from './_lib/parse.js';
+import { supportsDeepgram, transcribeWithDeepgram } from './_lib/deepgram.js';
 
 export const config = {
   api: { bodyParser: false },
@@ -437,7 +438,9 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.GEMINI_API_KEY;
 
-  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
+  const hasGemini = Boolean(apiKey && apiKey !== 'your_gemini_api_key_here');
+  const deepgramKey = process.env.DEEPGRAM_API_KEY?.trim();
+  if (!hasGemini && !deepgramKey) {
     res
       .status(503)
       .json({
@@ -474,7 +477,35 @@ export default async function handler(req, res) {
       : LANGUAGE_LABELS.auto;
     const isRomanized = scriptOutput !== 'native';
 
-    // Multimodal LLM (Gemini 2.5 Flash) transcription
+    const remaining = startedAt + DEADLINE_MS - Date.now();
+    if (deepgramKey && remaining > 0 && supportsDeepgram(spokenLanguage, isRomanized)) {
+      try {
+        const segments = await transcribeWithDeepgram({
+          apiKey: deepgramKey,
+          buffer,
+          mimeType,
+          spokenLanguage,
+          romanized: isRomanized,
+          timeoutMs: hasGemini ? Math.min(18_000, remaining) : remaining,
+        });
+        res.status(200).json({ segments, model: 'nova-3' });
+        return;
+      } catch (error) {
+        console.warn('[transcribe] Dedicated speech recognition failed:', error?.message);
+        if (!hasGemini && error?.name === 'TimeoutError') {
+          throw new HttpError(504, 'Transcription took too long. Try a shorter clip.');
+        }
+      }
+    }
+
+    if (!hasGemini) {
+      const message = supportsDeepgram(spokenLanguage, isRomanized)
+        ? 'Transcription service is busy. Please try again shortly.'
+        : 'This language and script combination is currently unavailable.';
+      throw new HttpError(503, message);
+    }
+
+    // Multimodal Gemini transcription
     const client = new GoogleGenAI({ apiKey });
     const prompt = buildPrompt(langName, isRomanized, isAutoDetect);
 

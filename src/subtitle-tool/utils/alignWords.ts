@@ -171,6 +171,7 @@ export function refineTimingsWithMetrics(
 
   // 3. Refine word timestamps
   const refinedSegments = segments.map((seg) => {
+    if (seg.timingSource === 'speech-recognition') return seg;
     if (!seg.words || seg.words.length === 0) return seg;
 
     const numWords = seg.words.length;

@@ -43,6 +43,7 @@ export interface Segment {
   text: string;
   speaker?: string; // e.g. 'Speaker 1', 'Speaker 2', 'Guest', 'Host'
   words?: WordTimestamp[];
+  timingSource?: 'speech-recognition';
   styleOverride?: SegmentStyleOverride;
   isCut?: boolean; // When true, entire segment is cut from playback & export
 }

@@ -62,6 +62,7 @@ export function useTranscription({
         // Step C: Acoustic Onset Alignment
         // Snaps word boundaries to exact voice energy attacks in the 16kHz audio,
         // and measures per-video empirical lag to calibrate default sync offset.
+        const hasSpeechTimings = segs.some((segment) => segment.timingSource === 'speech-recognition');
         let finalSegs = segs;
         try {
           setStatusText('Aligning word timings with speech onsets…');
@@ -84,6 +85,7 @@ export function useTranscription({
           onMeasuredSyncOffset?.(-0.08);
         }
 
+        if (hasSpeechTimings) onMeasuredSyncOffset?.(0);
         setSegments(finalSegs);
         setHistory([]);
         setRedoStack([]);

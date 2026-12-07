@@ -74,7 +74,7 @@ export function segmentWords(seg: Segment): WordTiming[] {
       words = timed.map((w, i) => ({
         text: raw[i],
         start: w.start,
-        end: Math.max(w.end, w.start + 0.06),
+        end: seg.timingSource === 'speech-recognition' ? w.end : Math.max(w.end, w.start + 0.06),
         highlightColor: w.highlightColor,
         emphasis: w.emphasis,
       }));
@@ -82,7 +82,7 @@ export function segmentWords(seg: Segment): WordTiming[] {
       words = timed.map((w) => ({
         text: w.word,
         start: w.start,
-        end: Math.max(w.end, w.start + 0.06),
+        end: seg.timingSource === 'speech-recognition' ? w.end : Math.max(w.end, w.start + 0.06),
         highlightColor: w.highlightColor,
         emphasis: w.emphasis,
       }));
@@ -829,13 +829,17 @@ export interface RenderResult {
 }
 const NOTHING: RenderResult = { bounds: null };
 
+function captionDisplayEnd(segment: Segment): number {
+  return segment.end + (segment.timingSource === 'speech-recognition' ? 0 : 0.15);
+}
+
 export function findSegment(segments: Segment[], t: number): Segment | undefined {
   // Captions linger 0.15s after their end; if the next one has already started, it wins.
   let hit: Segment | undefined;
   for (let i = 0; i < segments.length; i++) {
     const s = segments[i];
     if (s.isCut) continue;
-    if (t >= s.start && t <= s.end + 0.15 && (!hit || s.start >= hit.start)) hit = s;
+    if (t >= s.start && t < captionDisplayEnd(s) && (!hit || s.start >= hit.start)) hit = s;
   }
   return hit;
 }
@@ -903,7 +907,7 @@ export function renderCaptions(
   }
   if (pageIdx < 0) return NOTHING;
   const page = pages[pageIdx];
-  const visEnd = page.isLast ? seg.end + 0.15 : pages[pageIdx + 1].start;
+  const visEnd = page.isLast ? captionDisplayEnd(seg) : pages[pageIdx + 1].start;
 
   const pageRoles =
     activeStyle.wordRoles && activeStyle.wordRoles.length > 0 ? activeStyle.wordRoles : null;
@@ -1024,7 +1028,10 @@ export function renderCaptions(
 
   // ── Active word
   let active = -1;
-  for (let i = 0; i < page.words.length; i++) if (t >= page.words[i].start) active = i;
+  for (let i = 0; i < page.words.length; i++) {
+    const { start, end } = page.words[i];
+    if (t >= start && (seg.timingSource !== 'speech-recognition' || t < end)) active = i;
+  }
 
   // Emphasis (pop) per word, and the sideways shift that keeps neighbours from colliding with it
   const emph: number[] = page.words.map((w) => {
