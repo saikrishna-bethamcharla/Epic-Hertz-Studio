@@ -146,7 +146,7 @@ describe('extractAudio utility & regression suite', () => {
     );
   });
 
-  it('throws when file size exceeds direct browser memory boundaries (>250MB)', async () => {
+  it('reports an unsupported large input without attempting whole-file decoding', async () => {
     class MockAudioContext {
       async decodeAudioData(): Promise<AudioBuffer> {
         return createMockAudioBuffer();
@@ -162,7 +162,8 @@ describe('extractAudio utility & regression suite', () => {
       arrayBuffer: vi.fn(),
     } as unknown as File;
 
-    await expect(extractAudio(hugeFile)).rejects.toThrow(/exceeds direct browser decoding limits/);
+    await expect(extractAudio(hugeFile)).rejects.toThrow(/could not read the audio track/);
+    expect(hugeFile.arrayBuffer).not.toHaveBeenCalled();
   });
 
   it('gates synthetic mock audio strictly behind explicit test flag and throws when disabled', async () => {

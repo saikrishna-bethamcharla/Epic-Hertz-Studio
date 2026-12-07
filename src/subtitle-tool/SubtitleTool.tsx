@@ -643,12 +643,6 @@ export default function SubtitleTool({
 
   // ── 1. File Selected → Go to 'configuring' modal ─────────────────────────
   const handleFileDrop = useCallback((file: File) => {
-    if (file.size > 250 * 1024 * 1024) {
-      setError(
-        `File size (${(file.size / (1024 * 1024)).toFixed(0)}MB) exceeds direct browser decoding limits (250MB). Please compress the video or upload an audio-only file.`,
-      );
-      return;
-    }
     setVideoFile(file);
     setProjectName(file.name.replace(/\.[^/.]+$/, ''));
     setError(null);

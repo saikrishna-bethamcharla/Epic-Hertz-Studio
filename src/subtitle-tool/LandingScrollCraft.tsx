@@ -744,7 +744,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                 Drop video file here or click to browse
               </p>
               <p className="text-[11px] text-zinc-400 font-mono">
-                Supports MP4, MOV, WebM, MKV · In-browser decoding up to 250MB
+                Supports MP4, MOV, WebM, MKV · Audio extracted in your browser
               </p>
             </div>
             <button

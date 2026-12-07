@@ -149,6 +149,43 @@ function writeString(view: DataView, offset: number, string: string) {
   }
 }
 
+// Full-file Web Audio decoding is only used for smaller files.
+const MAX_DIRECT_AUDIO_BYTES = 250 * 1024 * 1024;
+
+async function extractLargeFileAudio(
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<Blob> {
+  const { Input, BlobSource, ALL_FORMATS, Output, BufferTarget, WavOutputFormat, Conversion } =
+    await import('mediabunny');
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  try {
+    const target = new BufferTarget();
+    const output = new Output({ target, format: new WavOutputFormat() });
+    const conversion = await Conversion.init({
+      input,
+      output,
+      tracks: 'primary',
+      video: { discard: true },
+      audio: { codec: 'pcm-s16', numberOfChannels: 1, sampleRate: 16000 },
+      trim: { start: 0 },
+      showWarnings: false,
+    });
+    if (!conversion.isValid) {
+      throw new Error('No compatible audio track was found.');
+    }
+    if (onProgress) conversion.onProgress = (progress) => onProgress(progress * 100);
+    await conversion.execute();
+    if (!target.buffer || target.buffer.byteLength <= 44) {
+      throw new Error('The audio track was empty.');
+    }
+    onProgress?.(100);
+    return new Blob([target.buffer], { type: 'audio/wav' });
+  } finally {
+    input.dispose();
+  }
+}
+
 /**
  * Extracts audio track from video file directly in-browser using Web Audio API.
  * Resamples to 16kHz mono 16-bit PCM WAV for speech-to-text.
@@ -156,13 +193,24 @@ function writeString(view: DataView, offset: number, string: string) {
  * Strict behavior:
  * - On decode failure, surfaces the user-facing error (never returns silent/empty/synthetic audio).
  * - No arbitrary decode timeouts (allows natural browser decode completion).
- * - Direct rejection if file exceeds direct browser memory boundaries (250MB).
+ * - Large inputs are read in slices, decoding only the audio track.
  * - Test mock stand-ins are strictly gated behind __testAudioMockEnabled (false in PROD).
  */
 export async function extractAudio(
   videoFile: File,
   onProgress?: (pct: number) => void,
 ): Promise<Blob> {
+  if (videoFile.size > MAX_DIRECT_AUDIO_BYTES) {
+    try {
+      return await extractLargeFileAudio(videoFile, onProgress);
+    } catch (error) {
+      throw new Error(
+        'This browser could not read the audio track of this large file. Try an MP4 with AAC audio or import an audio-only file.',
+        { cause: error },
+      );
+    }
+  }
+
   const AudioCtxClass =
     typeof window !== 'undefined'
       ? window.AudioContext ||
@@ -175,13 +223,6 @@ export async function extractAudio(
       return createTestWavBlob();
     }
     throw new Error('Web Audio API (AudioContext) is not supported in this environment.');
-  }
-
-  const MAX_DIRECT_ARRAYBUFFER_BYTES = 250 * 1024 * 1024; // 250MB
-  if (videoFile.size > MAX_DIRECT_ARRAYBUFFER_BYTES) {
-    throw new Error(
-      `File size (${(videoFile.size / (1024 * 1024)).toFixed(0)}MB) exceeds direct browser decoding limits. Please upload a video under 250MB or an audio-only file.`,
-    );
   }
 
   const audioCtx = new AudioCtxClass();
