@@ -255,6 +255,13 @@ export const FONT_FAMILIES: FontFamilyDef[] = [
     ],
   },
   {
+    id: 'lobster',
+    label: 'Lobster',
+    css: 'Lobster',
+    group: 'Display',
+    files: [{ weight: 400, style: 'normal', file: 'lobster-latin-400-normal.woff2' }],
+  },
+  {
     id: 'bangers',
     label: 'Bangers',
     css: 'Bangers',
