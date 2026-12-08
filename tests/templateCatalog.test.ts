@@ -7,9 +7,9 @@ import {
   templateToStyle,
 } from '../src/subtitle-tool/engine/templateSchema';
 
-describe('Phase B & D: Caption Template Catalog (88 Templates)', () => {
-  it('contains exactly 88 unique, validated templates across 10 mood categories', () => {
-    expect(CAPTION_TEMPLATES.length).toBe(88);
+describe('Phase B & D: Caption Template Catalog (91 Templates)', () => {
+  it('contains exactly 91 unique, validated templates across 10 mood categories', () => {
+    expect(CAPTION_TEMPLATES.length).toBe(91);
 
     const ids = new Set<string>();
     for (const t of CAPTION_TEMPLATES) {

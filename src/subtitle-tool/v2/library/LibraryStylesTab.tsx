@@ -26,12 +26,13 @@ export interface LibraryStylesTabProps {
   onNotification?: (msg: string) => void;
 }
 
-export type TemplateFilterCategory = 'All' | 'Cinematic' | 'Premium' | 'Yours' | 'Favourites';
+export type TemplateFilterCategory = 'All' | 'Cinematic' | 'Premium' | 'Typography' | 'Yours' | 'Favourites';
 
 export const TEMPLATE_FILTER_CATEGORIES: TemplateFilterCategory[] = [
   'All',
   'Cinematic',
   'Premium',
+  'Typography',
   'Yours',
   'Favourites',
 ];
@@ -135,6 +136,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   };
 
   const displayedUserPresets = useMemo(() => {
+    if (selectedCategory === 'Typography') return [];
     if (selectedCategory === 'Cinematic' || selectedCategory === 'Premium') {
       return filteredUserPresets.filter((up) => up.category === selectedCategory);
     }
@@ -146,6 +148,9 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   }, [filteredUserPresets, selectedCategory, favorites]);
 
   const displayedTemplates = useMemo(() => {
+    if (selectedCategory === 'Typography') {
+      return filteredTemplates.filter(({ template }) => (template.roles?.length ?? 0) > 1);
+    }
     if (selectedCategory === 'Yours') {
       return [];
     }
@@ -169,7 +174,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   }, [filteredTemplates, selectedCategory, favorites]);
 
   const displayedLegacyPresets = useMemo(() => {
-    if (selectedCategory === 'Yours') {
+    if (selectedCategory === 'Yours' || selectedCategory === 'Typography') {
       return [];
     }
     if (selectedCategory === 'Cinematic') {

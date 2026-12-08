@@ -4,7 +4,65 @@
 
 import type { CaptionTemplate } from './templateSchema';
 
+const stackedTypography: Omit<CaptionTemplate, 'id' | 'name' | 'description' | 'roles'> = {
+  version: 1,
+  category: 'Premium',
+  tags: ['typography', 'multiline', 'cinematic'],
+  author: 'Epic Hertz Studio',
+  license: 'OFL-1.1 / MIT',
+  font: {
+    family: 'inter', weight: 700, size: 0.072, case: 'none', letterSpacing: 0, lineHeight: 1.08,
+    fallbacks: { telugu: 'Noto Sans Telugu', devanagari: 'Noto Sans Devanagari', tamil: 'Noto Sans Tamil' },
+  },
+  colors: {
+    text: '#F8F6EE', activeWord: '#FFF2CB', outline: '#0B1115', outlineWidth: 0.025,
+    shadow: { x: 0, y: 0.03, blur: 0.09, color: 'rgba(0,0,0,0.65)' },
+  },
+  container: { mode: 'none', color: 'transparent', padX: 0, padY: 0, radius: 0 },
+  layout: { align: 'center', wordsPerPage: 5, maxLines: 3, widthPct: 0.86, x: 0.5, y: 0.62 },
+  entrance: { type: 'slide-up', duration: 0.18, easing: 'easeOutCubic', params: { distance: 0.2 } },
+  emphasis: { type: 'pop', duration: 0.1, easing: 'easeOutCubic', params: { scale: 1.05 } },
+  exit: { type: 'fade', duration: 0.08, easing: 'easeOutCubic', params: {} },
+  stagger: { unit: 'word', delay: 0 },
+  emphasisTrigger: 'activeWord',
+};
+
 export const CAPTION_TEMPLATES: CaptionTemplate[] = [
+  {
+    ...stackedTypography,
+    id: 'editorial-cut',
+    name: 'Editorial Cut',
+    description: 'Wide-spaced sans setup, cream display serif keyword, and italic closing line.',
+    roles: [
+      { words: 2, family: 'inter', weight: 700, case: 'upper', scale: 0.82, fill: '#F4F6F5' },
+      { words: 1, family: 'playfair', weight: 800, scale: 1.92, fill: '#FFE6AE', gap: 0.13 },
+      { words: 2, family: 'playfair', weight: 600, italic: true, scale: 0.88, fill: '#F4F6F5', gap: 0.18 },
+    ],
+  },
+  {
+    ...stackedTypography,
+    id: 'impact-stack',
+    name: 'Impact Stack',
+    description: 'Compact setup and closing lines around an oversized amber display word.',
+    layout: { ...stackedTypography.layout, align: 'left', x: 0.48 },
+    roles: [
+      { words: 2, family: 'montserrat', weight: 800, case: 'upper', scale: 0.84, fill: '#FFFFFF' },
+      { words: 1, family: 'anton', weight: 400, case: 'upper', scale: 2.14, fill: '#FFB347', gap: 0.12 },
+      { words: 2, family: 'inter', weight: 700, scale: 0.93, fill: '#F9FBFF', gap: 0.12 },
+    ],
+  },
+  {
+    ...stackedTypography,
+    id: 'studio-duet',
+    name: 'Studio Duet',
+    description: 'A two-line composition pairing a large mint serif with compact white sans.',
+    layout: { ...stackedTypography.layout, wordsPerPage: 4, maxLines: 2 },
+    entrance: { type: 'fade', duration: 0.12, easing: 'easeOutCubic', params: {} },
+    roles: [
+      { words: 2, family: 'playfair', weight: 800, scale: 1.55, fill: '#CBF6DD' },
+      { words: 2, family: 'inter', weight: 700, scale: 0.91, fill: '#FFFFFF', gap: 0.24 },
+    ],
+  },
   // ───────────────────────────── 1. Social ─────────────────────────────
   {
     id: 'karaoke-highlight',

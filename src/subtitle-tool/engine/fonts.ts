@@ -85,6 +85,15 @@ export function ensureFonts(style: CaptionStyle, text = ''): Promise<void> {
   const tasks: Promise<void>[] = [];
   const file = nearestFile(fam.files, style.font.weight, style.font.italic);
   if (file) tasks.push(loadFile(fam.css, file));
+  for (const role of style.wordRoles ?? []) {
+    const family = fontById(role.family ?? style.font.family);
+    const file = nearestFile(
+      family.files,
+      role.weight ?? style.font.weight,
+      role.italic ?? style.font.italic,
+    );
+    if (file) tasks.push(loadFile(family.css, file));
+  }
   for (const s of SCRIPT_FONTS) {
     if (s.test.test(text)) {
       const sf = nearestFile(s.files, style.font.weight >= 800 ? 900 : 700, false);
