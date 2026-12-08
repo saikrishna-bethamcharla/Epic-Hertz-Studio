@@ -513,7 +513,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               <button
                 type="button"
                 onClick={onToggleLeftCollapsed}
-                className="p-1.5 rounded-lg bg-[#1b1b19] border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-lg bg-ink-3 border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
                 title={isLeftCollapsed ? 'Expand Library panel ([)' : 'Collapse Library panel ([)'}
               >
                 {isLeftCollapsed ? (
@@ -530,7 +530,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
           {/* Center: Aspect Ratio & Safe Zones */}
           <div className="flex items-center gap-1.5 flex-wrap justify-center">
-            <div className="flex items-center gap-1 bg-[#1b1b19] p-0.5 rounded-xl border border-white/10 shadow-xs">
+            <div className="flex items-center gap-1 bg-ink-3 p-0.5 rounded-xl border border-white/10 shadow-xs">
               {(['9:16', '16:9', '1:1', 'original'] as VideoAspectRatio[]).map((ratio) => (
                 <button
                   key={ratio}
@@ -538,7 +538,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                   onClick={() => onAspectRatioChange?.(ratio)}
                   className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all ${
                     aspectRatio === ratio
-                      ? 'bg-[#292826] text-amber-300 border border-amber-300/30'
+                      ? 'bg-ink-3 text-amber-300 border border-amber-300/30'
                       : 'text-smoke hover:text-bone'
                   }`}
                 >
@@ -554,7 +554,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
             </div>
 
             {/* Safe Zones Selector */}
-            <div className="flex items-center gap-1 bg-[#1b1b19] p-0.5 rounded-xl border border-white/10">
+            <div className="flex items-center gap-1 bg-ink-3 p-0.5 rounded-xl border border-white/10">
               <button
                 type="button"
                 onClick={() => setShowSafeZones(!showSafeZones)}
@@ -594,7 +594,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               className={`p-1.5 rounded-lg border transition-colors ${
                 hideCaptions || localHideCaptions
                   ? 'bg-amber-400 text-black border-amber-400 font-bold'
-                  : 'bg-[#1b1b19] border-white/10 text-smoke hover:text-bone'
+                  : 'bg-ink-3 border-white/10 text-smoke hover:text-bone'
               }`}
             >
               {hideCaptions || localHideCaptions ? (
@@ -608,7 +608,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               type="button"
               onClick={toggleFullscreen}
               title="Fullscreen Preview (F)"
-              className="p-1.5 rounded-lg bg-[#1b1b19] border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
+              className="p-1.5 rounded-lg bg-ink-3 border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
             >
               <Maximize2 className="w-3.5 h-3.5" />
             </button>
@@ -617,7 +617,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               <button
                 type="button"
                 onClick={onToggleRightCollapsed}
-                className="p-1.5 rounded-lg bg-[#1b1b19] border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
+                className="p-1.5 rounded-lg bg-ink-3 border border-white/10 text-smoke hover:text-bone hover:bg-white/10 transition-colors"
                 title={isRightCollapsed ? 'Expand Inspector (])' : 'Collapse Inspector (])'}
               >
                 {isRightCollapsed ? (
@@ -860,7 +860,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           {/* Buffering Indicator during decoder stalls or seeks */}
           {isBuffering && isPlaying && (
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-xs pointer-events-none animate-in fade-in duration-150">
-              <div className="flex flex-col items-center gap-2 px-3.5 py-2 rounded-xl bg-[#141413]/90 border border-amber-400/30 shadow-2xl">
+              <div className="flex flex-col items-center gap-2 px-3.5 py-2 rounded-xl bg-ink-2/90 border border-amber-400/30 shadow-2xl">
                 <div className="w-5 h-5 rounded-full border-2 border-amber-400/30 border-t-amber-400 animate-spin" />
                 <span className="text-[10px] font-mono text-amber-300 font-medium tracking-wide">
                   Buffering...
@@ -891,7 +891,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
           {/* Floating pill when active caption has a custom 2D position override */}
           {hasCustomPos && activeSeg && (
-            <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 bg-[#141413]/90 backdrop-blur-md rounded-xl border border-amber-400/40 text-[11px] text-bone shadow-2xl animate-in fade-in duration-150">
+            <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 bg-ink-2/90 backdrop-blur-md rounded-xl border border-amber-400/40 text-[11px] text-bone shadow-2xl animate-in fade-in duration-150">
               <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 <span>Custom Position</span>
@@ -946,7 +946,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
         </div>
 
         {/* Player Transport Bar (48px) */}
-        <div className="flex items-center gap-2 mt-2 px-3 py-1.5 bg-[#1b1b19]/90 backdrop-blur-md rounded-2xl border border-white/10 shadow-lg text-bone text-xs">
+        <div className="flex items-center gap-2 mt-2 px-3 py-1.5 bg-ink-3/90 backdrop-blur-md rounded-2xl border border-white/10 shadow-lg text-bone text-xs">
           {/* Shuttle -1s (J) */}
           <AstryxTooltip content="Rewind 1s" shortcut="J">
             <button

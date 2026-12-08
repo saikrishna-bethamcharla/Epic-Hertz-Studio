@@ -116,7 +116,7 @@ export default function LowerThirdThumbnail({
       className={`group relative flex flex-col w-full text-left rounded-lg overflow-hidden border transition-all ${
         isSelected
           ? 'border-amber-400 ring-2 ring-amber-400/30 bg-amber-400/5'
-          : 'border-white/10 hover:border-white/30 bg-[#18181b]'
+          : 'border-white/10 hover:border-white/30 bg-ink-2'
       }`}
     >
       <div className="relative w-full aspect-[16/9] bg-slate-950 overflow-hidden">

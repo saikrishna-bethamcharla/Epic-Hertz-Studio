@@ -65,7 +65,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
             value={activeSegment.text}
             onChange={(e) => onUpdateActiveSegment({ text: e.target.value })}
             rows={2}
-            className="w-full bg-[#181817] border border-white/15 focus:border-amber-400 rounded-lg p-2 text-xs text-bone resize-none focus:outline-none"
+            className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-lg p-2 text-xs text-bone resize-none focus:outline-none"
           />
         </div>
       )}
@@ -77,7 +77,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
           <button
             type="button"
             onClick={() => setIsFontPopoverOpen((p) => !p)}
-            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#181817] border border-white/10 hover:border-amber-400 text-bone text-xs font-semibold text-left transition-colors cursor-pointer"
+            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 text-bone text-xs font-semibold text-left transition-colors cursor-pointer"
           >
             <span className="truncate">{fontDef.label}</span>
             <ChevronDown className="w-3.5 h-3.5 text-smoke ml-1 shrink-0" />
@@ -115,7 +115,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
               className={`flex-1 py-1 rounded text-[10px] font-bold transition-colors cursor-pointer ${
                 effectiveWeight === w
                   ? 'bg-amber-400 text-black'
-                  : 'bg-[#181817] text-smoke hover:text-bone border border-white/5'
+                  : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
               }`}
             >
               {w}
@@ -127,7 +127,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
       {/* Style Toggles: B / U / I */}
       <div className="grid grid-cols-[96px_1fr] items-center text-xs">
         <span className="text-mist font-medium">Style</span>
-        <div className="flex items-center gap-1 bg-[#181817] p-0.5 rounded-lg border border-white/5 w-fit">
+        <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5 w-fit">
           <AstryxTooltip content="Bold" shortcut="Ctrl+B">
             <button
               type="button"
@@ -242,7 +242,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
           <button
             type="button"
             onClick={() => setIsColorPickerOpen((p) => !p)}
-            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#181817] border border-white/10 hover:border-amber-400 text-xs text-bone cursor-pointer transition-colors"
+            className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 text-xs text-bone cursor-pointer transition-colors"
           >
             <div
               style={{

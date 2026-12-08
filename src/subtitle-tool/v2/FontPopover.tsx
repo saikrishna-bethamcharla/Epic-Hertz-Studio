@@ -109,7 +109,7 @@ export default function FontPopover({
   return (
     <div
       ref={popoverRef}
-      className="absolute left-0 top-full mt-1.5 z-50 w-80 max-h-[420px] flex flex-col rounded-xl bg-[#1c1c1b] border border-white/15 shadow-2xl p-3 text-xs text-bone animate-in fade-in zoom-in-95 duration-100"
+      className="absolute left-0 top-full mt-1.5 z-50 w-80 max-h-[420px] flex flex-col rounded-xl bg-ink-3 border border-white/15 shadow-2xl p-3 text-xs text-bone animate-in fade-in zoom-in-95 duration-100"
     >
       {/* Search Input */}
       <div className="relative mb-2">
@@ -119,7 +119,7 @@ export default function FontPopover({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search font families…"
-          className="w-full bg-[#141413] border border-white/15 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
+          className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
           autoFocus
         />
       </div>
@@ -153,7 +153,7 @@ export default function FontPopover({
             {SCRIPT_FONTS.map((sf) => (
               <div
                 key={sf.name}
-                className="p-2 rounded-lg bg-[#141413] border border-white/5 flex flex-col gap-0.5"
+                className="p-2 rounded-lg bg-ink-2 border border-white/5 flex flex-col gap-0.5"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
                   <span>{sf.css}</span>

@@ -709,9 +709,9 @@ function LibraryPanel({
   };
 
   return (
-    <div className="h-full w-full flex flex-col bg-[#141413] border-r border-white/10 select-none overflow-hidden">
+    <div className="h-full w-full flex flex-col bg-ink-2 border-r border-white/10 select-none overflow-hidden">
       {/* ── CapCut-style Top Header spanning 100% width: Captions, Text, Animations ── */}
-      <div className="h-12 px-3 border-b border-white/10 bg-[#121211] flex items-center justify-between shrink-0">
+      <div className="h-12 px-3 border-b border-white/10 bg-ink-2 flex items-center justify-between shrink-0">
         <nav
           role="tablist"
           aria-label="Editor sections menu"
@@ -729,7 +729,7 @@ function LibraryPanel({
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs transition-all cursor-pointer relative ${
               isCaptionsActive
                 ? 'bg-white/10 text-amber-300 font-semibold shadow-xs'
-                : 'text-[#8b8b8b] hover:text-white hover:bg-white/5 font-medium'
+                : 'text-mist hover:text-white hover:bg-white/5 font-medium'
             }`}
             title="Captions (Timed speech segments & transcript editor)"
           >
@@ -757,7 +757,7 @@ function LibraryPanel({
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs transition-all cursor-pointer relative ${
               isTemplatesActive
                 ? 'bg-white/10 text-amber-300 font-semibold shadow-xs'
-                : 'text-[#8b8b8b] hover:text-white hover:bg-white/5 font-medium'
+                : 'text-mist hover:text-white hover:bg-white/5 font-medium'
             }`}
             title="Templates (Movie styles, Title cards, Lower thirds, Subtitle styles)"
           >
@@ -786,7 +786,7 @@ function LibraryPanel({
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-md text-xs transition-all cursor-pointer relative ${
               isTextActive
                 ? 'bg-white/10 text-amber-300 font-semibold shadow-xs'
-                : 'text-[#8b8b8b] hover:text-white hover:bg-white/5 font-medium'
+                : 'text-mist hover:text-white hover:bg-white/5 font-medium'
             }`}
             title="Text (Add text overlays, Text effects, Brand / Yours)"
           >
@@ -816,7 +816,7 @@ function LibraryPanel({
       <div className="flex-1 flex min-h-0 overflow-hidden">
         {/* Sub-categories Vertical Rail: visible for Templates & Text sections */}
         {hasSideRail && (
-          <div className="w-[124px] sm:w-[138px] shrink-0 border-r border-white/10 bg-[#121211] p-1.5 flex flex-col justify-between overflow-y-auto no-scrollbar">
+          <div className="w-[124px] sm:w-[138px] shrink-0 border-r border-white/10 bg-ink-2 p-1.5 flex flex-col justify-between overflow-y-auto no-scrollbar">
             <div
               role="tablist"
               aria-label={
@@ -844,7 +844,7 @@ function LibraryPanel({
                     className={`w-full py-2 px-2 flex items-center justify-between gap-1.5 rounded-lg text-left transition-all cursor-pointer relative group ${
                       isActive
                         ? 'bg-[#272727] text-white shadow-xs font-semibold'
-                        : 'text-[#8b8b8b] hover:text-white hover:bg-white/5 font-medium'
+                        : 'text-mist hover:text-white hover:bg-white/5 font-medium'
                     }`}
                     title={sub.description}
                   >
@@ -918,7 +918,7 @@ function LibraryPanel({
           id={`panel-${activeTabKey}`}
           role="tabpanel"
           aria-labelledby={`tab-${activeTabKey}`}
-          className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-[#141413]"
+          className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-ink-2"
         >
           {/* Scrollable Sub-Section Body */}
           <div className={isCaptionsActive ? "flex-1 min-h-0 overflow-hidden" : "flex-1 overflow-y-auto p-3 space-y-3"}>
@@ -942,7 +942,7 @@ function LibraryPanel({
                   <button
                     type="button"
                     onClick={() => onTabChange('youtubeGraphics')}
-                    className="p-2.5 rounded-xl bg-gradient-to-br from-red-950/40 to-[#181817] border border-red-500/30 hover:border-red-500 text-left transition-all hover:scale-102 cursor-pointer flex items-center justify-between group"
+                    className="p-2.5 rounded-xl bg-gradient-to-br from-red-950/40 to-ink-2 border border-red-500/30 hover:border-red-500 text-left transition-all hover:scale-102 cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-400 group-hover:scale-105 transition-transform">
@@ -961,7 +961,7 @@ function LibraryPanel({
                   <button
                     type="button"
                     onClick={() => onTabChange('mogrtAnimations')}
-                    className="p-2.5 rounded-xl bg-gradient-to-br from-amber-950/40 to-[#181817] border border-amber-400/30 hover:border-amber-400 text-left transition-all hover:scale-102 cursor-pointer flex items-center justify-between group"
+                    className="p-2.5 rounded-xl bg-gradient-to-br from-amber-950/40 to-ink-2 border border-amber-400/30 hover:border-amber-400 text-left transition-all hover:scale-102 cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-amber-400 group-hover:scale-105 transition-transform">
@@ -981,7 +981,7 @@ function LibraryPanel({
                 {/* ── Group A: Standalone Single Text Overlays ── */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#A0A09F]">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-mist">
                       Single Text Overlays
                     </span>
                     <span className="text-[10px] text-smoke">Standalone Layer</span>
@@ -1001,7 +1001,7 @@ function LibraryPanel({
                           1,
                         )
                       }
-                      className="group p-3 rounded-xl bg-[#181817] border border-white/10 hover:border-amber-400 hover:bg-[#1f1e1a] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3 rounded-xl bg-ink-2 border border-white/10 hover:border-amber-400 hover:bg-[#1f1e1a] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-8 h-8 rounded-lg bg-amber-400/10 border border-amber-400/30 group-hover:bg-amber-400/20 group-hover:border-amber-400 flex items-center justify-center transition-colors">
                         <User className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -1025,7 +1025,7 @@ function LibraryPanel({
                           2,
                         )
                       }
-                      className="group p-3 rounded-xl bg-[#181817] border border-white/10 hover:border-sky-400 hover:bg-[#1a1e22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3 rounded-xl bg-ink-2 border border-white/10 hover:border-sky-400 hover:bg-[#1a1e22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-8 h-8 rounded-lg bg-sky-400/10 border border-sky-400/30 group-hover:bg-sky-400/20 group-hover:border-sky-400 flex items-center justify-center transition-colors">
                         <Bookmark className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
@@ -1042,7 +1042,7 @@ function LibraryPanel({
                       onClick={() =>
                         handleAddSingleTextOverlay('KEY TAKEAWAY', '', 'center', 0.5, 0.5, 2)
                       }
-                      className="group p-3 rounded-xl bg-[#181817] border border-purple-400 hover:bg-[#201a24] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3 rounded-xl bg-ink-2 border border-purple-400 hover:bg-[#201a24] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-8 h-8 rounded-lg bg-purple-400/10 border border-purple-400/30 group-hover:bg-purple-400/20 group-hover:border-purple-400 flex items-center justify-center transition-colors">
                         <Sparkles className="w-4 h-4 text-purple-400 group-hover:scale-110 transition-transform" />
@@ -1059,7 +1059,7 @@ function LibraryPanel({
                       onClick={() =>
                         handleAddSingleTextOverlay('Your text here', '', 'center', 0.78, 0.5, 2)
                       }
-                      className="group p-3 rounded-xl bg-[#181817] border border-white/10 hover:border-emerald-400 hover:bg-[#1a221e] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3 rounded-xl bg-ink-2 border border-white/10 hover:border-emerald-400 hover:bg-[#1a221e] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-8 h-8 rounded-lg bg-emerald-400/10 border border-emerald-400/30 group-hover:bg-emerald-400/20 group-hover:border-emerald-400 flex items-center justify-center transition-colors">
                         <Type className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
@@ -1075,7 +1075,7 @@ function LibraryPanel({
                 {/* ── Group B: Speech Captions (Timed to transcript) ── */}
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#A0A09F]">
+                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-mist">
                       Speech Captions
                     </span>
                     <span className="text-[10px] text-smoke">Captions Track</span>
@@ -1087,7 +1087,7 @@ function LibraryPanel({
                     <button
                       type="button"
                       onClick={() => handleAddTextSegment('Default text')}
-                      className="group p-3.5 rounded-xl bg-[#181817] border border-white/10 hover:border-amber-400 hover:bg-[#1e1e1d] flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3.5 rounded-xl bg-ink-2 border border-white/10 hover:border-amber-400 hover:bg-[#1e1e1d] flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-9 h-9 rounded-lg bg-amber-400/10 border border-amber-400/30 group-hover:bg-amber-400/20 group-hover:border-amber-400 flex items-center justify-center transition-colors">
                         <Plus className="w-5 h-5 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -1110,7 +1110,7 @@ function LibraryPanel({
                           strokeColor: '#000000',
                         })
                       }
-                      className="group p-3.5 rounded-xl bg-[#181817] border border-white/10 hover:border-amber-400/80 hover:bg-[#1f1f1d] flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3.5 rounded-xl bg-ink-2 border border-white/10 hover:border-amber-400/80 hover:bg-ink-3 flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400 flex items-center justify-center font-black text-sm text-bone group-hover:text-amber-300">
                         H1
@@ -1133,7 +1133,7 @@ function LibraryPanel({
                           strokeColor: '#000000',
                         })
                       }
-                      className="group p-3.5 rounded-xl bg-[#181817] border border-white/10 hover:border-amber-400/80 hover:bg-[#1f1f1d] flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3.5 rounded-xl bg-ink-2 border border-white/10 hover:border-amber-400/80 hover:bg-ink-3 flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400 flex items-center justify-center font-medium text-xs text-bone group-hover:text-amber-300">
                         H2
@@ -1163,7 +1163,7 @@ function LibraryPanel({
                           },
                         })
                       }
-                      className="group p-3.5 rounded-xl bg-[#181817] border border-white/10 hover:border-amber-400/80 hover:bg-[#1f1f1d] flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                      className="group p-3.5 rounded-xl bg-ink-2 border border-white/10 hover:border-amber-400/80 hover:bg-ink-3 flex flex-col items-center justify-center gap-2 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                     >
                       <div className="w-9 h-9 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400 flex items-center justify-center text-smoke group-hover:text-amber-300">
                         <Quote className="w-4 h-4" />
@@ -1222,7 +1222,7 @@ function LibraryPanel({
                         'Key detail highlighted here',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-amber-400/15 border border-amber-400/40 group-hover:bg-amber-400/25 group-hover:border-amber-400 flex items-center justify-center transition-colors">
                       <Crosshair className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -1246,7 +1246,7 @@ function LibraryPanel({
                         'Technical parameter note',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-cyan-400/30 hover:border-cyan-400 hover:bg-[#152023] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-cyan-400/30 hover:border-cyan-400 hover:bg-[#152023] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-cyan-400/15 border border-cyan-400/40 group-hover:bg-cyan-400/25 group-hover:border-cyan-400 flex items-center justify-center transition-colors">
                       <Crosshair className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -1270,7 +1270,7 @@ function LibraryPanel({
                         'Direct vertical leader up',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-lime-400/30 hover:border-lime-400 hover:bg-[#182216] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-lime-400/30 hover:border-lime-400 hover:bg-[#182216] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-lime-400/15 border border-lime-400/40 group-hover:bg-lime-400/25 group-hover:border-lime-400 flex items-center justify-center transition-colors">
                       <Crosshair className="w-4 h-4 text-lime-400 group-hover:scale-110 transition-transform" />
@@ -1294,7 +1294,7 @@ function LibraryPanel({
                         'Direct vertical leader down',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-orange-400/30 hover:border-orange-400 hover:bg-[#221a16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-orange-400/30 hover:border-orange-400 hover:bg-[#221a16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-orange-400/15 border border-orange-400/40 group-hover:bg-orange-400/25 group-hover:border-orange-400 flex items-center justify-center transition-colors">
                       <Crosshair className="w-4 h-4 text-orange-400 group-hover:scale-110 transition-transform" />
@@ -1318,7 +1318,7 @@ function LibraryPanel({
                         'Telemetry lock • 37.77° N',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-red-500/30 hover:border-red-500 hover:bg-[#221516] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-red-500/30 hover:border-red-500 hover:bg-[#221516] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-red-500/15 border border-red-500/40 group-hover:bg-red-500/25 group-hover:border-red-500 flex items-center justify-center transition-colors">
                       <Crosshair className="w-4 h-4 text-red-400 group-hover:scale-110 transition-transform" />
@@ -1342,7 +1342,7 @@ function LibraryPanel({
                         'Precision corner bracket frame',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-sky-400/30 hover:border-sky-400 hover:bg-[#161d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#161d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-sky-400/15 border border-sky-400/40 group-hover:bg-sky-400/25 group-hover:border-sky-400 flex items-center justify-center transition-colors">
                       <span className="text-sm font-mono font-bold text-sky-400 tracking-tighter">
@@ -1368,7 +1368,7 @@ function LibraryPanel({
                         'Clean architectural callout',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-white/10 border border-white/25 group-hover:bg-white/20 group-hover:border-white flex items-center justify-center transition-colors">
                       <div className="w-4 h-4 rounded-full border border-white flex items-center justify-center">
@@ -1396,7 +1396,7 @@ function LibraryPanel({
                         'Highlight badge',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-amber-500/30 hover:border-amber-500 hover:bg-[#221c15] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-amber-500/30 hover:border-amber-500 hover:bg-[#221c15] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-amber-500/15 border border-amber-500/40 group-hover:bg-amber-500/25 group-hover:border-amber-500 flex items-center justify-center transition-colors">
                       <Sparkles className="w-4 h-4 text-amber-400 group-hover:scale-110 transition-transform" />
@@ -1439,8 +1439,8 @@ function LibraryPanel({
                 </div>
 
                 {/* Hero Feature: Model 01 - YouTube Subscribe Creator Pill */}
-                <div className="p-3.5 rounded-xl bg-[#181817] border border-red-500/30 hover:border-red-500/60 transition-all flex flex-col gap-3">
-                  <div className="p-3 rounded-lg bg-[#0e0e0d] border border-white/5 flex items-center justify-between gap-2">
+                <div className="p-3.5 rounded-xl bg-ink-2 border border-red-500/30 hover:border-red-500/60 transition-all flex flex-col gap-3">
+                  <div className="p-3 rounded-lg bg-ink border border-white/5 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-red-600 to-red-400 flex items-center justify-center shrink-0 shadow-md">
                         <YouTubeIcon className="w-5 h-5 text-white" />
@@ -1449,7 +1449,7 @@ function LibraryPanel({
                         <div className="text-xs font-bold text-white tracking-tight truncate">
                           CHANNEL NAME
                         </div>
-                        <div className="text-[10px] text-zinc-400 font-mono">1.2M SUBSCRIBERS</div>
+                        <div className="text-[10px] text-mist font-mono">1.2M SUBSCRIBERS</div>
                       </div>
                     </div>
 
@@ -1457,7 +1457,7 @@ function LibraryPanel({
                       <div className="px-2.5 py-1 rounded-full bg-red-600 text-white font-bold text-[10px] tracking-wide">
                         SUBSCRIBE
                       </div>
-                      <div className="w-6 h-6 rounded-full bg-zinc-800 flex items-center justify-center text-amber-400">
+                      <div className="w-6 h-6 rounded-full bg-ink-3 flex items-center justify-center text-amber-400">
                         <Sparkles className="w-3 h-3" />
                       </div>
                     </div>
@@ -1467,7 +1467,7 @@ function LibraryPanel({
                     <div className="text-[10.5px] text-smoke">
                       Model 01: Creator Pill · Clicks from{' '}
                       <span className="text-red-400 font-semibold">SUBSCRIBE</span> to{' '}
-                      <span className="text-zinc-300 font-semibold">SUBSCRIBED</span> + bell
+                      <span className="text-mist font-semibold">SUBSCRIBED</span> + bell
                     </div>
                     <button
                       type="button"
@@ -1494,7 +1494,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-youtube-minimal', 'SUBSCRIBE', 'CHANNEL')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center text-white shadow-sm">
                       <YouTubeIcon className="w-4 h-4" />
@@ -1514,7 +1514,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-youtube-like-bell', 'EPIC HERTZ', 'JOIN US')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-sky-400/30 hover:border-sky-400 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-lg bg-sky-500/15 border border-sky-500/40 flex items-center justify-center text-sky-400 shadow-sm">
                       <span className="text-sm font-bold">👍</span>
@@ -1540,7 +1540,7 @@ function LibraryPanel({
                         '1.2M subscribers',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-white/10 hover:border-white/40 hover:bg-[#1d1d1c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-white/10 hover:border-white/40 hover:bg-[#1d1d1c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-white shadow-sm">
                       <span className="text-xs font-bold">CARD</span>
@@ -1562,7 +1562,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-youtube-gold', 'VIP CHANNEL', 'Premium Member')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-lg bg-gradient-to-tr from-amber-500 to-yellow-300 flex items-center justify-center text-black font-black text-xs shadow-sm">
                       ★
@@ -1582,7 +1582,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-youtube-neon', 'CYBER CHANNEL', 'TECH UPLOAD')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-pink-500/30 hover:border-pink-500 hover:bg-[#22151c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-pink-500/30 hover:border-pink-500 hover:bg-[#22151c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-lg bg-pink-500/20 border border-pink-500 flex items-center justify-center text-pink-400 shadow-sm">
                       <Zap className="w-4 h-4" />
@@ -1604,7 +1604,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-youtube-end-screen', 'CHANNEL NAME', 'SUBSCRIBE')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-9 h-9 rounded-full bg-red-600/20 border-2 border-red-500 flex items-center justify-center text-red-400 shadow-sm">
                       <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -1628,7 +1628,7 @@ function LibraryPanel({
                         'Never miss an upload',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-amber-300/30 hover:border-amber-300 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center col-span-2"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-amber-300/30 hover:border-amber-300 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center col-span-2"
                   >
                     <div className="w-9 h-9 rounded-lg bg-amber-400/20 border border-amber-400 flex items-center justify-center text-amber-300 shadow-sm">
                       <Sparkles className="w-4 h-4" />
@@ -1683,7 +1683,7 @@ function LibraryPanel({
                         'instagram',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-pink-500/30 hover:border-pink-500 hover:bg-[#20151c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-pink-500/30 hover:border-pink-500 hover:bg-[#20151c] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 flex items-center justify-center text-white shadow-sm">
                       <Share2 className="w-4 h-4" />
@@ -1705,7 +1705,7 @@ function LibraryPanel({
                         'youtube',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-red-500/30 hover:border-red-500 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center text-white shadow-sm">
                       <YouTubeIcon className="w-4 h-4" />
@@ -1727,7 +1727,7 @@ function LibraryPanel({
                         'twitter',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-sky-500/30 hover:border-sky-500 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-sky-500/30 hover:border-sky-500 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white shadow-sm">
                       <span className="font-black text-xs">𝕏</span>
@@ -1749,9 +1749,9 @@ function LibraryPanel({
                         'tiktok',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-cyan-500/30 hover:border-cyan-500 hover:bg-[#152020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-cyan-500/30 hover:border-cyan-500 hover:bg-[#152020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-zinc-900 border border-cyan-400 flex items-center justify-center text-cyan-400 shadow-sm">
+                    <div className="w-8 h-8 rounded-lg bg-ink-2 border border-cyan-400 flex items-center justify-center text-cyan-400 shadow-sm">
                       <span className="font-bold text-xs">♪</span>
                     </div>
                     <span className="text-xs font-bold text-bone group-hover:text-cyan-300">
@@ -1771,7 +1771,7 @@ function LibraryPanel({
                         'whatsapp',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-emerald-500/30 hover:border-emerald-500 hover:bg-[#152018] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-emerald-500/30 hover:border-emerald-500 hover:bg-[#152018] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       💬
@@ -1793,7 +1793,7 @@ function LibraryPanel({
                         'telegram',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-sky-400/30 hover:border-sky-400 hover:bg-[#151d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#151d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       ✈
@@ -1815,7 +1815,7 @@ function LibraryPanel({
                         'discord',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-indigo-500/30 hover:border-indigo-500 hover:bg-[#181622] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-indigo-500/30 hover:border-indigo-500 hover:bg-[#181622] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       🎮
@@ -1837,7 +1837,7 @@ function LibraryPanel({
                         'facebook',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-blue-500/30 hover:border-blue-500 hover:bg-[#151922] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-blue-500/30 hover:border-blue-500 hover:bg-[#151922] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white shadow-sm font-black text-sm">
                       f
@@ -1859,7 +1859,7 @@ function LibraryPanel({
                         'linkedin',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-blue-600/30 hover:border-blue-600 hover:bg-[#151a22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-blue-600/30 hover:border-blue-600 hover:bg-[#151a22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#0A66C2] flex items-center justify-center text-white shadow-sm font-black text-xs">
                       in
@@ -1881,7 +1881,7 @@ function LibraryPanel({
                         'spotify',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-green-500/30 hover:border-green-500 hover:bg-[#152119] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-green-500/30 hover:border-green-500 hover:bg-[#152119] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#1DB954] flex items-center justify-center text-black shadow-sm font-black text-xs">
                       ♫
@@ -1903,7 +1903,7 @@ function LibraryPanel({
                         'twitch',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-purple-500/30 hover:border-purple-500 hover:bg-[#1d1522] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-purple-500/30 hover:border-purple-500 hover:bg-[#1d1522] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#9146FF] flex items-center justify-center text-white shadow-sm font-black text-xs">
                       👾
@@ -1925,7 +1925,7 @@ function LibraryPanel({
                         'snapchat',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-yellow-400/30 hover:border-yellow-400 hover:bg-[#201f15] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-yellow-400/30 hover:border-yellow-400 hover:bg-[#201f15] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#FFFC00] flex items-center justify-center text-black shadow-sm font-black text-xs">
                       👻
@@ -1947,7 +1947,7 @@ function LibraryPanel({
                         'pinterest',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-red-600/30 hover:border-red-600 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-red-600/30 hover:border-red-600 hover:bg-[#221515] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#BD081C] flex items-center justify-center text-white shadow-sm font-black text-xs">
                       P
@@ -1969,7 +1969,7 @@ function LibraryPanel({
                         'behance',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-blue-500/30 hover:border-blue-500 hover:bg-[#151922] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-blue-500/30 hover:border-blue-500 hover:bg-[#151922] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#1769FF] flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       Bē
@@ -1991,7 +1991,7 @@ function LibraryPanel({
                         'dribbble',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-pink-400/30 hover:border-pink-400 hover:bg-[#20151a] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-pink-400/30 hover:border-pink-400 hover:bg-[#20151a] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#EA4C89] flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       🏀
@@ -2013,7 +2013,7 @@ function LibraryPanel({
                         'vimeo',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-sky-400/30 hover:border-sky-400 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#151c22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-[#1AB7EA] flex items-center justify-center text-white shadow-sm font-black text-xs">
                       v
@@ -2035,9 +2035,9 @@ function LibraryPanel({
                         'github',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-zinc-800 border border-white/20 flex items-center justify-center text-white shadow-sm font-bold text-xs">
+                    <div className="w-8 h-8 rounded-lg bg-ink-3 border border-white/20 flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       🐙
                     </div>
                     <span className="text-xs font-bold text-bone group-hover:text-white">
@@ -2057,7 +2057,7 @@ function LibraryPanel({
                         'website',
                       )
                     }
-                    className="group p-3 rounded-xl bg-[#181817] border border-teal-500/30 hover:border-teal-500 hover:bg-[#15201d] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
+                    className="group p-3 rounded-xl bg-ink-2 border border-teal-500/30 hover:border-teal-500 hover:bg-[#15201d] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center"
                   >
                     <div className="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center text-white shadow-sm font-bold text-xs">
                       🌐
@@ -2110,7 +2110,7 @@ function LibraryPanel({
                   <button
                     type="button"
                     onClick={() => handleAddMogrtText('mogrt-spin-twist', 'MOTION', 'DESIGN')}
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-amber-400/15 border border-amber-400/40 group-hover:bg-amber-400/25 group-hover:border-amber-400 flex items-center justify-center transition-colors">
                       <span className="text-sm font-mono font-bold text-amber-400 tracking-tighter">
@@ -2132,7 +2132,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-mirror-splash', 'TYPE YOUR', 'TEXT HERE')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-sky-400/30 hover:border-sky-400 hover:bg-[#161d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#161d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-sky-400/15 border border-sky-400/40 group-hover:bg-sky-400/25 group-hover:border-sky-400 flex items-center justify-center transition-colors">
                       <Sparkles className="w-4 h-4 text-sky-400 group-hover:scale-110 transition-transform" />
@@ -2152,7 +2152,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-rgb-glitch', 'FUTURE VISION', 'TRENDY RGB TITLE')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-cyan-400/30 hover:border-cyan-400 hover:bg-[#152023] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-cyan-400/30 hover:border-cyan-400 hover:bg-[#152023] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-cyan-400/15 border border-cyan-400/40 group-hover:bg-cyan-400/25 group-hover:border-cyan-400 flex items-center justify-center transition-colors">
                       <Zap className="w-4 h-4 text-cyan-400 group-hover:scale-110 transition-transform" />
@@ -2172,7 +2172,7 @@ function LibraryPanel({
                     onClick={() =>
                       handleAddMogrtText('mogrt-rgb-cyber-02', 'CYBER STROBE', 'NEON FLASH INTRO')
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-yellow-400/30 hover:border-yellow-400 hover:bg-[#201f16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-yellow-400/30 hover:border-yellow-400 hover:bg-[#201f16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-yellow-400/15 border border-yellow-400/40 group-hover:bg-yellow-400/25 group-hover:border-yellow-400 flex items-center justify-center transition-colors">
                       <Zap className="w-4 h-4 text-yellow-400 group-hover:scale-110 transition-transform" />
@@ -2196,7 +2196,7 @@ function LibraryPanel({
                         'CLEAN MODERN MOTION',
                       )
                     }
-                    className="group p-3.5 rounded-xl bg-[#181817] border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden col-span-2"
+                    className="group p-3.5 rounded-xl bg-ink-2 border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden col-span-2"
                   >
                     <div className="w-9 h-9 rounded-lg bg-white/10 border border-white/25 group-hover:bg-white/20 group-hover:border-white flex items-center justify-center transition-colors">
                       <span className="text-xs font-mono font-bold text-white">—</span>
@@ -2294,7 +2294,7 @@ function LibraryPanel({
                   <button
                     type="button"
                     onClick={() => applyLookToScope(NONE_LOOK, 'None')}
-                    className="group p-2 rounded-lg bg-[#181817] border border-white/10 hover:border-amber-400 flex items-center justify-center transition-all hover:scale-102 min-h-[46px] cursor-pointer"
+                    className="group p-2 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 flex items-center justify-center transition-all hover:scale-102 min-h-[46px] cursor-pointer"
                     title="None (reset text effect)"
                     aria-label="None (reset text effect)"
                   >
@@ -2306,7 +2306,7 @@ function LibraryPanel({
                       key={eff.id}
                       type="button"
                       onClick={() => applyLookToScope(eff.look, eff.name)}
-                      className="p-2 rounded-lg bg-[#181817] border border-white/10 hover:border-amber-400 text-left transition-all hover:scale-102 flex flex-col gap-0.5 min-h-[46px] cursor-pointer"
+                      className="p-2 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 text-left transition-all hover:scale-102 flex flex-col gap-0.5 min-h-[46px] cursor-pointer"
                     >
                       <span className="text-[11px] font-bold text-bone truncate">{eff.name}</span>
                       <span className="text-[9px] text-smoke">Effect</span>

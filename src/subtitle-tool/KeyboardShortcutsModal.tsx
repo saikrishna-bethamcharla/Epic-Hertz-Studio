@@ -103,7 +103,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
             aria-modal="true"
             aria-labelledby="shortcuts-modal-title"
             tabIndex={-1}
-            className="w-full max-w-lg rounded-2xl bg-[#171716] border border-white/10 shadow-2xl p-6 flex flex-col max-h-[85vh] overflow-hidden"
+            className="w-full max-w-lg rounded-2xl bg-ink-2 border border-white/10 shadow-2xl p-6 flex flex-col max-h-[85vh] overflow-hidden"
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -139,7 +139,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
                   <h3 className="text-[11px] font-bold uppercase tracking-wider text-amber-400/90 mb-2.5">
                     {cat.title}
                   </h3>
-                  <div className="space-y-1.5 bg-[#141413] rounded-xl p-2.5 border border-white/5">
+                  <div className="space-y-1.5 bg-ink-2 rounded-xl p-2.5 border border-white/5">
                     {cat.items.map((item, idx) => (
                       <div
                         key={idx}

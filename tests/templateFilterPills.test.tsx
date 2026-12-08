@@ -150,7 +150,7 @@ describe('Template category filters', () => {
     fireEvent.click(cinBtn);
 
     // Active pill should have highlight classes
-    expect(cinBtn.className).toContain('bg-[#FFB800]');
+    expect(cinBtn.getAttribute('aria-pressed')).toBe('true');
   });
 });
 

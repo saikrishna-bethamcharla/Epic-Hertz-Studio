@@ -74,7 +74,7 @@ export default function TopBar({
     : null;
 
   return (
-    <header className="h-12 w-full bg-[#141413] border-b border-white/10 px-3 sm:px-4 flex items-center justify-between select-none z-40 shrink-0 gap-2">
+    <header className="h-13 w-full bg-ink-2 border-b border-steel px-3 sm:px-4 flex items-center justify-between select-none z-40 shrink-0 gap-2">
       {/* ── Left Side: Brand Logo, Editable Project Name, Undo/Redo & Save Status ── */}
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Back to Home Button */}
@@ -84,10 +84,10 @@ export default function TopBar({
               type="button"
               onClick={onGoHome}
               aria-label="Back to Home"
-              className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-zinc-300 hover:text-white hover:bg-white/10 rounded-lg border border-white/10 transition-all cursor-pointer group"
+              className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-mist hover:text-white hover:bg-white/10 rounded-lg border border-white/10 transition-all cursor-pointer group"
               title="Back to Home"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-zinc-400 group-hover:text-amber-400 group-hover:-translate-x-0.5 transition-transform" />
+              <ArrowLeft className="w-3.5 h-3.5 text-mist group-hover:text-amber-400 group-hover:-translate-x-0.5 transition-transform" />
               <span className="hidden sm:inline font-medium">Home</span>
             </button>
           </AstryxTooltip>
@@ -102,20 +102,20 @@ export default function TopBar({
             className="flex items-center gap-2 shrink-0 text-left hover:opacity-90 transition-opacity cursor-pointer group"
             title="Epic Hertz Studio — Back to Home"
           >
-            <div className="w-6 h-6 rounded bg-amber-400 flex items-center justify-center text-black font-bold text-[11px] shrink-0">
+            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0">
               EH
             </div>
             <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
-              Epic Hertz <span className="text-amber-400 font-normal">Studio</span>
+              Epic Hertz <span className="text-mist font-normal">Studio</span>
             </span>
           </button>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-6 h-6 rounded bg-amber-400 flex items-center justify-center text-black font-bold text-[11px] shrink-0">
+            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0">
               EH
             </div>
             <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
-              Epic Hertz <span className="text-amber-400 font-normal">Studio</span>
+              Epic Hertz <span className="text-mist font-normal">Studio</span>
             </span>
           </div>
         )}
@@ -153,7 +153,7 @@ export default function TopBar({
                 }}
                 onBlur={commitName}
                 maxLength={60}
-                className="bg-[#20201e] text-bone text-xs font-semibold px-2 py-1 rounded-md border border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400 w-36 sm:w-56"
+                className="bg-ink-3 text-bone text-xs font-semibold px-2 py-1 rounded-md border border-amber-400/60 focus:outline-none focus:ring-1 focus:ring-amber-400 w-36 sm:w-56"
               />
               <button
                 type="button"
@@ -180,7 +180,7 @@ export default function TopBar({
         <div className="h-4 w-px bg-white/10 mx-0.5 shrink-0 hidden md:block" />
 
         {/* History Undo / Redo */}
-        <div className="flex items-center gap-0.5 bg-[#1b1b1a] rounded-lg p-0.5 border border-white/5 shrink-0">
+        <div className="flex items-center gap-0.5 bg-ink-3 rounded-lg p-0.5 border border-white/5 shrink-0">
           <AstryxTooltip content="Undo" shortcut="Ctrl+Z" position="bottom">
             <button
               type="button"
@@ -267,7 +267,7 @@ export default function TopBar({
           whileTap={{ scale: 0.97 }}
           type="button"
           onClick={onOpenExport}
-          className="px-3.5 sm:px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-300 text-black font-semibold text-xs tracking-wide shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+          className="px-3.5 sm:px-4 h-8 rounded-md bg-amber-400 hover:bg-amber-300 text-ink font-semibold text-xs tracking-wide transition-all flex items-center gap-1.5 cursor-pointer"
         >
           <span>Export</span>
           <ChevronDown className="w-3.5 h-3.5" />

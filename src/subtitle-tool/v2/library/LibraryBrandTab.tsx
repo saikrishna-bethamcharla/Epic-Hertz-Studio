@@ -42,7 +42,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
           {brandColors.map((hex, i) => (
             <div
               key={i}
-              className="flex flex-col items-center gap-1 p-2 bg-[#181817] rounded-xl border border-white/5"
+              className="flex flex-col items-center gap-1 p-2 bg-ink-2 rounded-xl border border-white/5"
             >
               <div
                 style={{ backgroundColor: hex }}
@@ -96,7 +96,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
               {customFonts.map((f) => (
                 <div
                   key={f.name}
-                  className="flex items-center justify-between p-2 rounded-lg bg-[#181817] border border-white/5 text-xs text-bone"
+                  className="flex items-center justify-between p-2 rounded-lg bg-ink-2 border border-white/5 text-xs text-bone"
                 >
                   <span className="font-medium truncate">{f.name}</span>
                   <button
@@ -131,13 +131,13 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
               downloadText(json, 'epic-hertz-presets.json', 'application/json');
               if (onNotification) onNotification('Presets exported to JSON');
             }}
-            className="p-2 rounded-xl bg-[#181817] hover:bg-[#20201e] border border-white/10 hover:border-amber-400/50 flex items-center justify-center gap-1.5 text-xs font-medium text-bone transition-all cursor-pointer active:scale-95"
+            className="p-2 rounded-xl bg-ink-2 hover:bg-ink-3 border border-white/10 hover:border-amber-400/50 flex items-center justify-center gap-1.5 text-xs font-medium text-bone transition-all cursor-pointer active:scale-95"
           >
             <Download className="w-3.5 h-3.5 text-amber-400" />
             <span>Export JSON</span>
           </button>
 
-          <label className="p-2 rounded-xl bg-[#181817] hover:bg-[#20201e] border border-white/10 hover:border-amber-400/50 flex items-center justify-center gap-1.5 text-xs font-medium text-bone transition-all cursor-pointer active:scale-95 text-center">
+          <label className="p-2 rounded-xl bg-ink-2 hover:bg-ink-3 border border-white/10 hover:border-amber-400/50 flex items-center justify-center gap-1.5 text-xs font-medium text-bone transition-all cursor-pointer active:scale-95 text-center">
             <FileJson className="w-3.5 h-3.5 text-amber-400" />
             <span>Import JSON</span>
             <input

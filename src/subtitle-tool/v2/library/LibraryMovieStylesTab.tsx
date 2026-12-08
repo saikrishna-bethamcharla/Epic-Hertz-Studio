@@ -74,7 +74,7 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search movie styles…"
-          className="w-full bg-[#171716] border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
+          className="w-full bg-ink-2 border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
         />
       </div>
 
@@ -96,7 +96,7 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
                 onMouseEnter={() => setHoveredPresetId(template.id)}
                 onMouseLeave={() => setHoveredPresetId(null)}
                 title={`${template.name}${template.description ? `: ${template.description}` : ''}`}
-                className={`group relative rounded-xl bg-[#181817] border p-2 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1.5 shadow-sm ${
+                className={`group relative rounded-xl bg-ink-2 border p-2 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1.5 shadow-sm ${
                   isSelected
                     ? 'border-amber-400 ring-1 ring-amber-400/40 bg-amber-400/10'
                     : 'border-white/10 hover:border-amber-400/60 hover:bg-[#1d1d1b]'

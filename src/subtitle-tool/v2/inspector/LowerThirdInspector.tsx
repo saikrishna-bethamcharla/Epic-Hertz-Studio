@@ -301,7 +301,7 @@ export default function LowerThirdInspector({
       (typeof spec.extra === 'string' ? spec.extra : (spec.extra as any)?.platform) || 'instagram';
 
     return (
-      <div className="flex flex-col h-full overflow-y-auto bg-[#141413] text-bone text-xs select-none p-4 space-y-5">
+      <div className="flex flex-col h-full overflow-y-auto bg-ink-2 text-bone text-xs select-none p-4 space-y-5">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
@@ -407,7 +407,7 @@ export default function LowerThirdInspector({
                             : plat === 'twitter'
                               ? 'bg-sky-500/20 border-sky-500 text-sky-300 shadow-sm'
                               : 'bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-sm'
-                        : 'bg-[#1a1a18] border-white/10 text-smoke hover:text-bone hover:border-white/20'
+                        : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
                     }`}
                   >
                     {plat === 'twitter' ? 'X / Twitter' : plat}
@@ -471,7 +471,7 @@ export default function LowerThirdInspector({
                             ? 'MOTION'
                             : 'TYPE YOUR'
                 }
-                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
               />
             </div>
 
@@ -506,7 +506,7 @@ export default function LowerThirdInspector({
                             ? 'DESIGN'
                             : 'TEXT HERE'
                 }
-                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
               />
             </div>
           </div>
@@ -522,7 +522,7 @@ export default function LowerThirdInspector({
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[10px] text-smoke">Alignment</span>
-              <div className="flex items-center gap-1 bg-[#1a1a18] p-0.5 rounded-lg border border-white/10">
+              <div className="flex items-center gap-1 bg-ink-3 p-0.5 rounded-lg border border-white/10">
                 {(['left', 'center', 'right'] as const).map((align) => (
                   <button
                     key={align}
@@ -615,7 +615,7 @@ export default function LowerThirdInspector({
                 onChange={(e) =>
                   updateSpec({ start: Math.max(0, parseFloat(e.target.value) || 0) })
                 }
-                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
               />
             </div>
 
@@ -632,7 +632,7 @@ export default function LowerThirdInspector({
                     end: Math.max(s + 0.5, parseFloat(e.target.value) || s + 1),
                   });
                 }}
-                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
               />
             </div>
           </div>
@@ -642,7 +642,7 @@ export default function LowerThirdInspector({
   }
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto bg-[#141413] text-bone text-xs select-none p-4 space-y-5">
+    <div className="flex flex-col h-full overflow-y-auto bg-ink-2 text-bone text-xs select-none p-4 space-y-5">
       {/* ── Header ────────────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between border-b border-white/10 pb-3">
         <div>
@@ -677,7 +677,7 @@ export default function LowerThirdInspector({
             <button
               type="button"
               onClick={handleResetToTemplateDefaults}
-              className="p-1.5 rounded-lg border border-white/10 hover:border-amber-400/50 bg-[#1c1c1a] hover:bg-amber-400/10 text-smoke hover:text-amber-300 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-white/10 hover:border-amber-400/50 bg-ink-3 hover:bg-amber-400/10 text-smoke hover:text-amber-300 transition-colors cursor-pointer"
               title="Reset to template defaults"
               aria-label="Reset to template defaults"
             >
@@ -688,7 +688,7 @@ export default function LowerThirdInspector({
           <button
             type="button"
             onClick={handleSavePreset}
-            className="p-1.5 rounded-lg border border-white/10 hover:border-amber-400/50 bg-[#1c1c1a] hover:bg-amber-400/10 text-smoke hover:text-amber-300 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg border border-white/10 hover:border-amber-400/50 bg-ink-3 hover:bg-amber-400/10 text-smoke hover:text-amber-300 transition-colors cursor-pointer"
             title="Save this Lower Third style as preset"
           >
             <Bookmark className="w-3.5 h-3.5" />
@@ -727,7 +727,7 @@ export default function LowerThirdInspector({
               value={spec.name}
               onChange={(e) => updateSpec({ name: e.target.value })}
               placeholder="e.g. RAVI TEJA"
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
             />
           </div>
 
@@ -738,7 +738,7 @@ export default function LowerThirdInspector({
               value={spec.role}
               onChange={(e) => updateSpec({ role: e.target.value })}
               placeholder="e.g. CREATIVE DIRECTOR"
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
             />
           </div>
 
@@ -749,7 +749,7 @@ export default function LowerThirdInspector({
               value={spec.extra || ''}
               onChange={(e) => updateSpec({ extra: e.target.value || undefined })}
               placeholder="e.g. Episode 04 / Live"
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
             />
           </div>
 
@@ -760,7 +760,7 @@ export default function LowerThirdInspector({
               value={spec.handle || ''}
               onChange={(e) => updateSpec({ handle: e.target.value || undefined })}
               placeholder="e.g. @raviteja"
-              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
+              className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium"
             />
           </div>
         </div>
@@ -786,8 +786,8 @@ export default function LowerThirdInspector({
           className="hidden"
         />
 
-        <div className="flex items-center gap-3 bg-[#1a1a18] p-2.5 rounded-xl border border-white/10">
-          <div className="w-12 h-12 rounded-full border border-white/20 bg-[#242422] flex items-center justify-center overflow-hidden shrink-0">
+        <div className="flex items-center gap-3 bg-ink-3 p-2.5 rounded-xl border border-white/10">
+          <div className="w-12 h-12 rounded-full border border-white/20 bg-ink-3 flex items-center justify-center overflow-hidden shrink-0">
             {spec.photoUrl || photoImage ? (
               <img
                 src={spec.photoUrl || (photoImage ? (photoImage as HTMLImageElement).src : '')}
@@ -843,7 +843,7 @@ export default function LowerThirdInspector({
               min={0}
               value={spec.start}
               onChange={(e) => updateSpec({ start: Math.max(0, parseFloat(e.target.value) || 0) })}
-              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
             />
           </div>
 
@@ -860,7 +860,7 @@ export default function LowerThirdInspector({
                   end: Math.max(s + 0.5, parseFloat(e.target.value) || s + 1),
                 });
               }}
-              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
             />
           </div>
         </div>
@@ -893,7 +893,7 @@ export default function LowerThirdInspector({
                   className={`p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between h-[68px] cursor-pointer ${
                     isSelected
                       ? 'bg-[#272621] border-amber-400 text-amber-200 shadow-md ring-1 ring-amber-400/40'
-                      : 'bg-[#1a1a18] border-white/10 text-smoke hover:border-white/30 hover:bg-[#22221f] hover:text-bone'
+                      : 'bg-ink-3 border-white/10 text-smoke hover:border-white/30 hover:bg-[#22221f] hover:text-bone'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
@@ -931,7 +931,7 @@ export default function LowerThirdInspector({
                 onClick={() =>
                   setActiveColorTarget(activeColorTarget === 'primary' ? null : 'primary')
                 }
-                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-[#1a1a18] flex items-center gap-2 hover:border-white/30 transition-colors"
+                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-ink-3 flex items-center gap-2 hover:border-white/30 transition-colors"
               >
                 <span
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
@@ -960,7 +960,7 @@ export default function LowerThirdInspector({
                 onClick={() =>
                   setActiveColorTarget(activeColorTarget === 'secondary' ? null : 'secondary')
                 }
-                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-[#1a1a18] flex items-center gap-2 hover:border-white/30 transition-colors"
+                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-ink-3 flex items-center gap-2 hover:border-white/30 transition-colors"
               >
                 <span
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
@@ -991,7 +991,7 @@ export default function LowerThirdInspector({
                 onClick={() =>
                   setActiveColorTarget(activeColorTarget === 'textPrimary' ? null : 'textPrimary')
                 }
-                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-[#1a1a18] flex items-center gap-2 hover:border-white/30 transition-colors"
+                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-ink-3 flex items-center gap-2 hover:border-white/30 transition-colors"
               >
                 <span
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
@@ -1022,7 +1022,7 @@ export default function LowerThirdInspector({
                     activeColorTarget === 'textSecondary' ? null : 'textSecondary',
                   )
                 }
-                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-[#1a1a18] flex items-center gap-2 hover:border-white/30 transition-colors"
+                className="w-full h-8 px-2 rounded-lg border border-white/10 bg-ink-3 flex items-center gap-2 hover:border-white/30 transition-colors"
               >
                 <span
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
@@ -1073,7 +1073,7 @@ export default function LowerThirdInspector({
               <select
                 value={spec.font.family}
                 onChange={(e) => updateFont({ family: e.target.value })}
-                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium text-xs"
+                className="mt-1 w-full px-2.5 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-medium text-xs"
               >
                 {FONT_FAMILIES.map((f) => (
                   <option key={f.id} value={f.id}>
@@ -1089,7 +1089,7 @@ export default function LowerThirdInspector({
                 <select
                   value={spec.font.weight}
                   onChange={(e) => updateFont({ weight: Number(e.target.value) })}
-                  className="mt-1 w-full px-2 py-1.5 rounded-lg bg-[#1a1a18] border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-mono text-xs"
+                  className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-mono text-xs"
                 >
                   <option value={600}>SemiBold (600)</option>
                   <option value={700}>Bold (700)</option>
@@ -1147,7 +1147,7 @@ export default function LowerThirdInspector({
                 className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
                   spec.position.y <= 0.25
                     ? 'bg-sky-400/20 border-sky-400/50 text-sky-300'
-                    : 'bg-[#1a1a18] border-white/10 text-smoke hover:text-bone hover:border-white/20'
+                    : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
                 }`}
               >
                 Top (12%)
@@ -1164,7 +1164,7 @@ export default function LowerThirdInspector({
                 className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
                   spec.position.y > 0.25 && spec.position.y <= 0.65
                     ? 'bg-purple-400/20 border-purple-400/50 text-purple-300'
-                    : 'bg-[#1a1a18] border-white/10 text-smoke hover:text-bone hover:border-white/20'
+                    : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
                 }`}
               >
                 Center (50%)
@@ -1181,7 +1181,7 @@ export default function LowerThirdInspector({
                 className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
                   spec.position.y > 0.65
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-300'
-                    : 'bg-[#1a1a18] border-white/10 text-smoke hover:text-bone hover:border-white/20'
+                    : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
                 }`}
               >
                 Bottom (82%)
@@ -1189,7 +1189,7 @@ export default function LowerThirdInspector({
             </div>
 
             {/* Alignment */}
-            <div className="flex items-center gap-1 bg-[#1a1a18] p-1 rounded-lg border border-white/10">
+            <div className="flex items-center gap-1 bg-ink-3 p-1 rounded-lg border border-white/10">
               {(['left', 'center', 'right'] as const).map((align) => {
                 const isSel = spec.position.align === align;
                 return (

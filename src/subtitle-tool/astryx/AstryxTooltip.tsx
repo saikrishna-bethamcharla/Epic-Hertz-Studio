@@ -47,7 +47,7 @@ export function AstryxTooltip({
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.12 }}
             role="tooltip"
-            className={`absolute ${posClasses} z-50 flex items-center gap-1.5 px-2 py-1 rounded-md bg-[#1f1f1d] text-bone border border-white/15 text-[10px] font-medium shadow-xl pointer-events-none whitespace-nowrap`}
+            className={`absolute ${posClasses} z-50 flex items-center gap-1.5 px-2 py-1 rounded-md bg-ink-3 text-bone border border-white/15 text-[10px] font-medium shadow-xl pointer-events-none whitespace-nowrap`}
           >
             <span>{content}</span>
             {shortcut && (

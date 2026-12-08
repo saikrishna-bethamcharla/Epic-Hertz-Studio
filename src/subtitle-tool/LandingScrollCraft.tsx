@@ -239,7 +239,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className="relative w-full h-full overflow-y-auto overflow-x-hidden bg-[#09090b] text-[#f4f4f5] font-sans selection:bg-amber-400 selection:text-black"
+      className="studio-surface-scroll relative w-full h-full overflow-y-auto overflow-x-hidden bg-ink text-bone font-sans selection:bg-amber-400 selection:text-black"
       style={{ scrollBehavior: shouldReduceMotion ? 'auto' : 'smooth' }}
     >
       {/* Global Drag overlay indicator */}
@@ -255,7 +255,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
               <Upload className="w-7 h-7" />
             </div>
             <h2 className="text-lg font-bold text-white">Drop video file here</h2>
-            <p className="text-zinc-400 text-xs mt-1 font-mono">
+            <p className="text-mist text-xs mt-1 font-mono">
               Accepts MP4, MOV, WEBM, MKV · In-browser processing
             </p>
           </motion.div>
@@ -274,21 +274,21 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 1. HERO SECTION                                                        */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative min-h-[85vh] flex items-center justify-center px-6 pt-16 pb-20 border-b border-white/[0.08]">
+      <section className="studio-landing-hero relative min-h-[85vh] flex items-center justify-center px-6 pt-20 pb-20 border-b border-steel">
         <div className="w-full max-w-6xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-12 lg:gap-16">
           {/* Left Column: Direct, human value proposition */}
-          <div className="flex-1 max-w-xl text-left space-y-6">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-white/[0.04] border border-white/10 text-zinc-300 text-xs font-mono">
+          <div className="flex-1 max-w-xl text-left space-y-7">
+            <div className="inline-flex items-center gap-2 border-b border-amber-400/35 pb-2.5 text-mist text-[11px] tracking-[0.12em] uppercase">
               <span className="font-semibold text-white">Epic Hertz Studio</span>
               <span className="text-zinc-600">/</span>
               <span className="text-amber-400 font-medium">Word-level sync</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.08]">
-              Subtitles that hold attention until the last second.
+            <h1 className="text-[clamp(2.7rem,6vw,5.35rem)] font-serif font-normal tracking-tight text-bone leading-[0.98] text-balance">
+              Subtitles that <em className="text-amber-300">hold attention.</em>
             </h1>
 
-            <p className="text-zinc-400 text-base sm:text-lg leading-relaxed max-w-lg">
+            <p className="text-mist text-base sm:text-lg leading-relaxed max-w-lg">
               Kinetic, word-synced subtitles for Reels, Shorts, and vertical video. Natural
               Tanglish, Hinglish, and Indic scripts with sub-frame timing and browser-native
               rendering.
@@ -308,7 +308,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
               <button
                 type="button"
                 onClick={onTryDemo}
-                className="px-5 py-3 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 hover:border-white/20 text-zinc-200 text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="px-5 py-3 rounded-lg bg-ink-2 hover:bg-ink-3 border border-white/10 hover:border-white/20 text-bone text-sm font-medium active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
                 <span>Sample Video</span>
@@ -316,22 +316,22 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             </div>
 
             {/* Technical specifications row */}
-            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-400 font-mono">
-              <span className="text-zinc-300">Web Audio API</span>
+            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-mist font-mono">
+              <span className="text-mist">Web Audio API</span>
               <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">Tanglish & Hinglish</span>
+              <span className="text-mist">Tanglish & Hinglish</span>
               <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">Broadcast Safe Zones</span>
+              <span className="text-mist">Broadcast Safe Zones</span>
               <span className="text-zinc-600">·</span>
-              <span className="text-zinc-300">60fps Export</span>
+              <span className="text-mist">60fps Export</span>
             </div>
           </div>
 
           {/* Right Column: Studio 9:16 Monitor Preview */}
           <div className="relative w-full lg:w-[420px] flex items-center justify-center">
-            <div className="relative w-[280px] sm:w-[310px] aspect-[9/16] rounded-2xl p-2 bg-[#121215] border border-white/15 shadow-2xl">
+            <div className="studio-landing-monitor relative w-[280px] sm:w-[310px] aspect-[9/16] rounded-2xl p-2 bg-ink-2 border border-steel">
               {/* Inner Screen Display */}
-              <div className="relative w-full h-full rounded-xl overflow-hidden bg-zinc-950 flex flex-col justify-between p-4">
+              <div className="relative w-full h-full rounded-xl overflow-hidden bg-ink flex flex-col justify-between p-4">
                 {/* Background Poster Visual */}
                 <div
                   className="absolute inset-0 bg-cover bg-center filter brightness-90"
@@ -386,12 +386,12 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                 </div>
 
                 {/* Bottom Audio Scrub Bar */}
-                <div className="relative z-20 flex items-center justify-between text-[10px] text-zinc-300 bg-black/70 p-2 rounded-lg border border-white/10 font-mono">
+                <div className="relative z-20 flex items-center justify-between text-[10px] text-mist bg-black/70 p-2 rounded-lg border border-white/10 font-mono">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-emerald-400" />
                     <span>00:04.20 / 00:18.00</span>
                   </div>
-                  <span className="text-zinc-400">60fps RAF</span>
+                  <span className="text-mist">60fps RAF</span>
                 </div>
               </div>
             </div>
@@ -402,13 +402,13 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 2. INTERACTIVE SPLIT-WIPE COMPARISON                                   */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative py-20 px-6 border-b border-white/[0.08] bg-[#0c0c0e]">
+      <section className="relative py-20 px-6 border-b border-steel bg-ink">
         <div className="w-full max-w-5xl mx-auto space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif text-bone tracking-tight">
               Compare Standard Subtitles with Word-Level Sync
             </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm">
+            <p className="text-mist text-xs sm:text-sm">
               Slide the divider to compare traditional delayed block captions with 60fps kinetic
               word highlighting.
             </p>
@@ -452,36 +452,36 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                 </div>
               </div>
 
-              <div className="self-end text-[11px] text-zinc-400 font-mono">
+              <div className="self-end text-[11px] text-mist font-mono">
                 Acoustic onset alignment: <span className="text-emerald-400">Snapped</span>
               </div>
             </div>
 
             {/* LEFT LAYER: Static Block Caption (Clipped by splitPos) */}
             <div
-              className="absolute inset-0 isolate flex flex-col justify-between p-6 pointer-events-none overflow-hidden bg-zinc-950"
+              className="absolute inset-0 isolate flex flex-col justify-between p-6 pointer-events-none overflow-hidden bg-ink"
               style={{ clipPath: `inset(0 ${100 - splitPos}% 0 0)` }}
             >
               <div
                 aria-hidden="true"
-                className="absolute inset-0 -z-10 bg-zinc-950 bg-cover bg-center grayscale brightness-50"
+                className="absolute inset-0 -z-10 bg-ink bg-cover bg-center grayscale brightness-50"
                 style={{
                   backgroundImage: `url(${import.meta.env.BASE_URL}assets/landing-split-stage.jpg)`,
                 }}
               />
-              <div className="self-start px-2.5 py-1 rounded bg-black/70 border border-white/10 text-zinc-300 text-[11px] font-mono">
+              <div className="self-start px-2.5 py-1 rounded bg-black/70 border border-white/10 text-mist text-[11px] font-mono">
                 Traditional subtitle · <span className="text-red-400 font-bold">+1.5s lag</span>
               </div>
 
               <div className="my-auto text-center">
-                <div className="inline-block p-3 bg-zinc-900/95 border border-zinc-700 max-w-sm rounded">
-                  <p className="text-sm sm:text-base font-normal text-zinc-300 leading-normal">
+                <div className="inline-block p-3 bg-ink-2/95 border border-steel max-w-sm rounded">
+                  <p className="text-sm sm:text-base font-normal text-mist leading-normal">
                     the best stories are told live...
                   </p>
                 </div>
               </div>
 
-              <div className="self-start text-[11px] text-zinc-400 font-mono">
+              <div className="self-start text-[11px] text-mist font-mono">
                 Static block delay: <span className="text-red-400">+1.5s</span>
               </div>
             </div>
@@ -500,7 +500,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             </div>
           </div>
 
-          <p className="text-center text-xs text-zinc-400 font-mono">
+          <p className="text-center text-xs text-mist font-mono">
             Drag divider to compare timing precision and highlight cadence.
           </p>
         </div>
@@ -509,24 +509,24 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 3. REGIONAL DIALECT & SCRIPT ENGINE                                     */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative py-20 px-6 border-b border-white/[0.08] bg-[#09090b]">
+      <section className="relative py-20 px-6 border-b border-steel bg-ink">
         <div className="w-full max-w-4xl mx-auto space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif text-bone tracking-tight">
               Tanglish, Hinglish, and Native Indic Scripts
             </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm">
+            <p className="text-mist text-xs sm:text-sm">
               Social feeds run on conversational romanized speech. Switch between natural Tanglish,
               Hinglish, and authentic native Indic typography with accurate conjunct rendering.
             </p>
           </div>
 
           {/* Interactive Dialect Box */}
-          <div className="rounded-xl bg-[#121215] border border-white/10 p-6 shadow-xl max-w-2xl mx-auto space-y-5">
+          <div className="rounded-xl bg-ink-2 border border-white/10 p-6 shadow-xl max-w-2xl mx-auto space-y-5">
             {/* Segmented Controls */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-white/10">
               {/* Language Pills */}
-              <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-white/10">
+              <div className="flex items-center gap-1 bg-ink-2 p-1 rounded-lg border border-white/10">
                 {(['te', 'hi', 'ta', 'en'] as const).map((lang) => (
                   <button
                     key={lang}
@@ -534,8 +534,8 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                     onClick={() => setSampleLang(lang)}
                     className={`px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer ${
                       sampleLang === lang
-                        ? 'bg-zinc-800 text-white font-semibold'
-                        : 'text-zinc-400 hover:text-white'
+                        ? 'bg-ink-3 text-white font-semibold'
+                        : 'text-mist hover:text-white'
                     }`}
                   >
                     {DEMO_SCRIPTS[lang].label}
@@ -544,14 +544,14 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
               </div>
 
               {/* Script Mode Toggle */}
-              <div className="flex items-center gap-1 bg-zinc-900 p-1 rounded-lg border border-white/10">
+              <div className="flex items-center gap-1 bg-ink-2 p-1 rounded-lg border border-white/10">
                 <button
                   type="button"
                   onClick={() => setScriptMode('romanized')}
                   className={`px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer ${
                     scriptMode === 'romanized'
                       ? 'bg-amber-400 text-black font-semibold'
-                      : 'text-zinc-400 hover:text-white'
+                      : 'text-mist hover:text-white'
                   }`}
                 >
                   Tanglish / Hinglish
@@ -562,7 +562,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                   className={`px-3 py-1 rounded text-xs font-medium transition-all cursor-pointer ${
                     scriptMode === 'native'
                       ? 'bg-amber-400 text-black font-semibold'
-                      : 'text-zinc-400 hover:text-white'
+                      : 'text-mist hover:text-white'
                   }`}
                 >
                   Native Script
@@ -571,8 +571,8 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             </div>
 
             {/* Word Timing Token Readout */}
-            <div className="p-4 rounded-lg bg-zinc-950 border border-white/10 space-y-3">
-              <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400">
+            <div className="p-4 rounded-lg bg-ink border border-white/10 space-y-3">
+              <div className="flex items-center justify-between text-[11px] font-mono text-mist">
                 <span>Word-level timestamp tokens</span>
                 <span className="text-emerald-400">Aligned</span>
               </div>
@@ -580,18 +580,18 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                 {DEMO_TIMESTAMPS[sampleLang].map((t, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-zinc-900 border border-white/10 text-xs font-mono"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-ink-2 border border-white/10 text-xs font-mono"
                   >
-                    <span className="text-zinc-400 text-[10px]">{t.time}</span>
-                    <span className="text-zinc-200">{t.word}</span>
+                    <span className="text-mist text-[10px]">{t.time}</span>
+                    <span className="text-bone">{t.word}</span>
                   </span>
                 ))}
               </div>
             </div>
 
             {/* Live Visual Subtitle Preview */}
-            <div className="p-5 rounded-lg bg-zinc-950 border border-white/10 text-center space-y-1">
-              <span className="text-[10px] font-mono uppercase text-zinc-400 tracking-wider">
+            <div className="p-5 rounded-lg bg-ink border border-white/10 text-center space-y-1">
+              <span className="text-[10px] font-mono uppercase text-mist tracking-wider">
                 Rendered Subtitle Output
               </span>
               <div className="text-xl sm:text-2xl font-bold text-white leading-relaxed min-h-[3rem] flex items-center justify-center">
@@ -605,13 +605,13 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 4. PRESETS SPECIMEN SHOWCASE                                           */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative py-20 px-6 border-b border-white/[0.08] bg-[#0c0c0e]">
+      <section className="relative py-20 px-6 border-b border-steel bg-ink">
         <div className="w-full max-w-5xl mx-auto space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif text-bone tracking-tight">
               Presets Built for Vertical Video
             </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm">
+            <p className="text-mist text-xs sm:text-sm">
               Select any preset below to test its entrance, emphasis, and layout animations.
             </p>
           </div>
@@ -627,14 +627,14 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                   onClick={() => setActivePresetId(preset.id)}
                   className={`relative rounded-xl p-4 transition-all duration-150 cursor-pointer flex flex-col justify-between border ${
                     isSelected
-                      ? 'bg-zinc-900 border-amber-400/80 shadow-md ring-1 ring-amber-400/30'
-                      : 'bg-[#121215] border-white/10 hover:border-white/20'
+                      ? 'bg-ink-2 border-amber-400/80 shadow-md ring-1 ring-amber-400/30'
+                      : 'bg-ink-2 border-white/10 hover:border-white/20'
                   }`}
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white">{preset.title}</span>
-                      <span className="text-[10px] font-mono text-zinc-400">{preset.tag}</span>
+                      <span className="text-[10px] font-mono text-mist">{preset.tag}</span>
                     </div>
 
                     {/* Word Sample Preview */}
@@ -647,11 +647,11 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-zinc-400 leading-tight">{preset.description}</p>
+                    <p className="text-[11px] text-mist leading-tight">{preset.description}</p>
                   </div>
 
                   <div className="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[10px] font-mono">
-                    <span className="text-zinc-400">ID: {preset.id}</span>
+                    <span className="text-mist">ID: {preset.id}</span>
                     {isSelected && (
                       <span className="text-amber-400 font-semibold flex items-center gap-1">
                         <Check className="w-3 h-3 text-amber-400" />
@@ -669,52 +669,52 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 5. IN-BROWSER ARCHITECTURE & TECHNICAL SPECS                            */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative py-20 px-6 border-b border-white/[0.08] bg-[#09090b]">
+      <section className="relative py-20 px-6 border-b border-steel bg-ink">
         <div className="w-full max-w-5xl mx-auto space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-serif text-bone tracking-tight">
               Engineered for In-Browser Performance
             </h2>
-            <p className="text-zinc-400 text-xs sm:text-sm">
+            <p className="text-mist text-xs sm:text-sm">
               Local processing pipeline for speed, precision, and privacy.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {/* Spec 1 */}
-            <div className="p-5 rounded-xl bg-[#121215] border border-white/10 space-y-2">
+            <div className="p-5 rounded-xl bg-ink-2 border border-white/10 space-y-2">
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="text-zinc-400">01 / Audio Extraction</span>
+                <span className="text-mist">01 / Audio Extraction</span>
                 <span className="text-amber-400 font-semibold">&lt;150ms</span>
               </div>
               <h3 className="text-sm font-bold text-white">Browser-Native Web Audio</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-mist leading-relaxed">
                 Decodes and downmixes audio to 16kHz mono directly in browser memory without
                 multi-megabyte video uploads.
               </p>
             </div>
 
             {/* Spec 2 */}
-            <div className="p-5 rounded-xl bg-[#121215] border border-white/10 space-y-2">
+            <div className="p-5 rounded-xl bg-ink-2 border border-white/10 space-y-2">
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="text-zinc-400">02 / Word Alignment</span>
+                <span className="text-mist">02 / Word Alignment</span>
                 <span className="text-emerald-400 font-semibold">Sub-frame</span>
               </div>
               <h3 className="text-sm font-bold text-white">Acoustic Onset Snapping</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-mist leading-relaxed">
                 Gemini word timestamps are calibrated against local acoustic energy onsets to
                 eliminate audio-visual drift.
               </p>
             </div>
 
             {/* Spec 3 */}
-            <div className="p-5 rounded-xl bg-[#121215] border border-white/10 space-y-2">
+            <div className="p-5 rounded-xl bg-ink-2 border border-white/10 space-y-2">
               <div className="flex items-center justify-between font-mono text-xs">
-                <span className="text-zinc-400">03 / Privacy by Design</span>
-                <span className="text-zinc-300 font-semibold">0 byte video upload</span>
+                <span className="text-mist">03 / Privacy by Design</span>
+                <span className="text-mist font-semibold">0 byte video upload</span>
               </div>
               <h3 className="text-sm font-bold text-white">100% Client-Side Video</h3>
-              <p className="text-xs text-zinc-400 leading-relaxed">
+              <p className="text-xs text-mist leading-relaxed">
                 Video frames never leave your computer. Subtitle burning and MP4 export execute
                 directly on your machine.
               </p>
@@ -726,24 +726,24 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
       {/* ────────────────────────────────────────────────────────────────────── */}
       {/* 6. CLEAN DROP ZONE & CALL TO ACTION                                    */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <section className="relative py-20 px-6 bg-gradient-to-b from-[#0c0c0e] to-black">
+      <section className="relative py-20 px-6 bg-gradient-to-b from-ink to-black">
         <div className="w-full max-w-2xl mx-auto text-center space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif text-bone tracking-tight">
             Ready to Caption Your Next Video?
           </h2>
 
           <div
             onClick={() => fileInputRef.current?.click()}
-            className="group relative rounded-xl border border-dashed border-white/20 hover:border-amber-400/60 p-8 bg-[#121215]/80 hover:bg-[#161619] transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
+            className="group relative rounded-xl border border-dashed border-white/20 hover:border-amber-400/60 p-8 bg-ink-2/80 hover:bg-ink-2 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
           >
-            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/40 text-zinc-300 group-hover:text-amber-400 flex items-center justify-center transition-colors">
+            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/40 text-mist group-hover:text-amber-400 flex items-center justify-center transition-colors">
               <Upload className="w-5 h-5" />
             </div>
             <div className="space-y-1">
               <p className="text-sm font-semibold text-white">
                 Drop video file here or click to browse
               </p>
-              <p className="text-[11px] text-zinc-400 font-mono">
+              <p className="text-[11px] text-mist font-mono">
                 Supports MP4, MOV, WebM, MKV · Audio extracted in your browser
               </p>
             </div>
@@ -759,7 +759,7 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             <button
               type="button"
               onClick={onTryDemo}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-amber-300 transition-colors font-medium cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs text-mist hover:text-amber-300 transition-colors font-medium cursor-pointer"
             >
               <Play className="w-3 h-3 text-amber-400 fill-amber-400" />
               <span>Or launch editor with sample demo video</span>

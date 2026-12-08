@@ -752,7 +752,7 @@ export default function SubtitleTool({
     stage === 'burning';
 
   return (
-    <div className="h-screen h-[100dvh] w-screen bg-[#0e0e0d] text-bone flex flex-col overflow-hidden relative font-sans">
+    <div className="h-screen h-[100dvh] w-screen bg-ink text-bone flex flex-col overflow-hidden relative font-sans">
       {/* Background grain */}
       <div className="grain" aria-hidden />
 
@@ -843,7 +843,7 @@ export default function SubtitleTool({
 
       {/* ── Top Header Navigation Bar (Shown on Landing / Idle / Config Stages) ── */}
       {stage !== 'editing' && (
-        <header className="h-14 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 border-b border-white/10 bg-[#141413]/90 backdrop-blur-md z-30">
+        <header className="h-14 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-5 border-b border-white/10 bg-ink-2/90 backdrop-blur-md z-30">
           <div className="flex items-center gap-3 min-w-0">
             <span className="font-display text-lg sm:text-xl whitespace-nowrap text-amber-400 tracking-wider">
               EPIC HERTZ
@@ -893,7 +893,7 @@ export default function SubtitleTool({
                 <button
                   type="button"
                   onClick={handleTryDemo}
-                  className="px-3.5 py-1.5 text-xs text-zinc-300 hover:text-white hover:bg-white/5 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 text-xs text-mist hover:text-white hover:bg-white/5 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
                 >
                   <Play className="w-3 h-3 text-amber-400 fill-amber-400" />
                   <span>Try Demo</span>
@@ -966,7 +966,7 @@ export default function SubtitleTool({
                 <div
                   role="region"
                   aria-label="Saved project draft banner"
-                  className="bg-gradient-to-r from-amber-500/15 via-[#181816] to-[#181816] border-b border-amber-400/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0"
+                  className="bg-gradient-to-r from-amber-500/15 via-ink-2 to-ink-2 border-b border-amber-400/25 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20 shrink-0"
                 >
                   <div className="flex items-center gap-2.5 text-xs">
                     <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
@@ -1004,7 +1004,7 @@ export default function SubtitleTool({
               <div className="flex-1 min-h-0 w-full h-full overflow-hidden">
                 <Suspense
                   fallback={
-                    <div className="h-full w-full flex items-center justify-center bg-[#09090b]">
+                    <div className="h-full w-full flex items-center justify-center bg-ink">
                       <div className="w-8 h-8 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
                     </div>
                   }
@@ -1132,7 +1132,7 @@ export default function SubtitleTool({
                     )}
 
                     {/* Zone 2: Center Player */}
-                    <div className="flex-1 h-full overflow-hidden bg-[#0c0c0b] flex flex-col items-center justify-center relative p-2 min-w-0">
+                    <div className="flex-1 h-full overflow-hidden bg-ink flex flex-col items-center justify-center relative p-2 min-w-0">
                       <VideoPreview
                         ref={videoRef}
                         videoFile={videoFile}
@@ -1281,7 +1281,7 @@ export default function SubtitleTool({
                   {/* Zone 4: Bottom Multi-track Audio Timeline */}
                   <div
                     style={{ height: `${layout.timelineHeight}px` }}
-                    className="shrink-0 w-full overflow-hidden bg-[#121211]"
+                    className="shrink-0 w-full overflow-hidden bg-ink-2"
                   >
                     <Timeline
                       duration={duration}
@@ -1314,7 +1314,7 @@ export default function SubtitleTool({
               ) : (
                 /* Phones & small tablets: preview on top, one panel at a time below */
                 <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
-                  <div className="shrink-0 h-[52%] min-h-[280px] max-h-[500px] bg-[#0c0c0b] flex items-center justify-center relative p-2 overflow-hidden">
+                  <div className="shrink-0 h-[52%] min-h-[280px] max-h-[500px] bg-ink flex items-center justify-center relative p-2 overflow-hidden">
                     <VideoPreview
                       ref={videoRef}
                       videoFile={videoFile}
@@ -1348,7 +1348,7 @@ export default function SubtitleTool({
                   <div
                     role="tablist"
                     aria-label="Editor panels"
-                    className="shrink-0 grid grid-cols-4 border-y border-white/10 bg-[#141413]"
+                    className="shrink-0 grid grid-cols-4 border-y border-white/10 bg-ink-2"
                   >
                     {(['captions', 'styles', 'inspector', 'timeline'] as const).map((tab) => (
                       <button
@@ -1515,7 +1515,7 @@ export default function SubtitleTool({
         {toastMessage && (
           <motion.div
             role="status"
-            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-xl bg-[#1c1c1b] border border-amber-400/40 text-bone text-xs shadow-2xl backdrop-blur-md"
+            className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2.5 px-4 py-2 rounded-xl bg-ink-3 border border-amber-400/40 text-bone text-xs shadow-2xl backdrop-blur-md"
             initial={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 15 }}
@@ -1540,7 +1540,7 @@ export default function SubtitleTool({
         {stage === 'done' && (
           <motion.div
             role="status"
-            className="fixed bottom-48 left-1/2 -translate-x-1/2 bg-[#1a1a18] border border-amber-400/40 text-bone text-xs px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 z-50"
+            className="fixed bottom-48 left-1/2 -translate-x-1/2 bg-ink-3 border border-amber-400/40 text-bone text-xs px-5 py-3 rounded-full shadow-2xl flex items-center gap-3 z-50"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}

@@ -161,7 +161,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
         </div>
 
         {/* Center: Editing tools (+ Text, Split, Merge, Delete, Snap, Ripple, Undo/Redo, Dictionary) */}
-        <div className="flex items-center gap-1 bg-[#1a1a18] p-1 rounded-xl border border-white/10">
+        <div className="flex items-center gap-1 bg-ink-3 p-1 rounded-xl border border-white/10">
           {/* Add Text */}
           <AstryxTooltip content="Add Text" position="bottom">
             <button
@@ -354,7 +354,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
 
       {/* Dictionary Modal (Find & Replace) */}
       {showDictionary && (
-        <div className="flex items-center gap-3 px-6 py-2.5 bg-[#181816] border-b border-amber-400/20 text-xs">
+        <div className="flex items-center gap-3 px-6 py-2.5 bg-ink-2 border-b border-amber-400/20 text-xs">
           <span className="text-amber-300 font-semibold">Bulk Replace:</span>
           <input
             type="text"

@@ -68,9 +68,9 @@ export default function SpeakerListModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-[#18181b] border border-white/10 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-md bg-ink-2 border border-white/10 rounded-xl shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#121211]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-ink-2">
           <div className="flex items-center gap-2">
             <Users className="w-4 h-4 text-amber-400" />
             <span className="text-xs font-semibold text-bone">Paste Speaker Roster</span>
@@ -97,7 +97,7 @@ export default function SpeakerListModal({
             onChange={(e) => setInputText(e.target.value)}
             rows={6}
             aria-label="Speaker list input"
-            className="w-full bg-[#121211] border border-white/10 rounded-lg p-2.5 text-xs text-bone font-mono focus:outline-none focus:border-amber-400 resize-none"
+            className="w-full bg-ink-2 border border-white/10 rounded-lg p-2.5 text-xs text-bone font-mono focus:outline-none focus:border-amber-400 resize-none"
           />
 
           <div className="grid grid-cols-2 gap-3 text-xs">
@@ -110,7 +110,7 @@ export default function SpeakerListModal({
                 step={0.5}
                 value={durationPerItem}
                 onChange={(e) => setDurationPerItem(parseFloat(e.target.value) || 4)}
-                className="bg-[#121211] border border-white/10 rounded p-1.5 text-xs text-bone focus:outline-none focus:border-amber-400"
+                className="bg-ink-2 border border-white/10 rounded p-1.5 text-xs text-bone focus:outline-none focus:border-amber-400"
               />
             </label>
             <label className="flex flex-col gap-1 text-[11px] text-smoke">
@@ -122,14 +122,14 @@ export default function SpeakerListModal({
                 step={0.5}
                 value={gapBetween}
                 onChange={(e) => setGapBetween(parseFloat(e.target.value) || 2)}
-                className="bg-[#121211] border border-white/10 rounded p-1.5 text-xs text-bone focus:outline-none focus:border-amber-400"
+                className="bg-ink-2 border border-white/10 rounded p-1.5 text-xs text-bone focus:outline-none focus:border-amber-400"
               />
             </label>
           </div>
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-white/10 bg-[#121211]">
+        <div className="flex items-center justify-end gap-2 px-4 py-3 border-t border-white/10 bg-ink-2">
           <button
             type="button"
             onClick={onClose}

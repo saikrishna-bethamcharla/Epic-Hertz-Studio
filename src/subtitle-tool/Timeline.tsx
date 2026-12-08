@@ -172,7 +172,7 @@ const TimelineSegmentBlock = React.memo(function TimelineSegmentBlock({
             ? 'bg-[#2b2a26] border-amber-400 text-amber-200 ring-1 ring-amber-400/50'
             : isStoreActive
               ? 'bg-[#232321] border-amber-400/40 text-bone ring-1 ring-amber-400/20'
-              : 'bg-[#1c1c1a] border-white/15 text-bone hover:border-white/35 hover:bg-[#222220]'
+              : 'bg-ink-3 border-white/15 text-bone hover:border-white/35 hover:bg-[#222220]'
         }`}
         style={{
           left: `${left}px`,
@@ -298,7 +298,7 @@ export const TimelinePlayhead = React.memo(function TimelinePlayhead({
         {/* Invisible enlarged hit target for easy grabbing */}
         <div className="absolute -inset-3" />
       </div>
-      <div className="w-[1.5px] h-full bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.8)] mx-auto" />
+      <div className="w-[1.5px] h-full bg-amber-400 shadow-[0_0_6px_rgba(233,199,125,0.42)] mx-auto" />
     </div>
   );
 });
@@ -988,7 +988,7 @@ function Timeline({
   const numRulerTicks = Math.ceil(totalDuration / rulerInterval);
 
   return (
-    <div className="h-full w-full flex flex-col bg-[#121211] border-t border-white/10 select-none overflow-hidden">
+    <div className="h-full w-full flex flex-col bg-ink-2 border-t border-white/10 select-none overflow-hidden">
       {/* ── Timeline Toolbar ──────────────────────────────────────────────── */}
       <TimelineToolbar
         currentTime={currentTime}
@@ -1024,11 +1024,11 @@ function Timeline({
       />
 
       {/* ── Multi-Track Timeline: Left Track Headers Sidebar + Scrollable Tracks Canvas ── */}
-      <div className="flex-1 min-h-0 flex relative overflow-hidden bg-[#0a0a09]">
+      <div className="flex-1 min-h-0 flex relative overflow-hidden bg-ink">
         {/* Pinned Left Track Headers Sidebar (TCP - Track Control Panel) */}
         <div
           ref={leftSidebarRef}
-          className="w-28 sm:w-32 shrink-0 border-r border-white/10 bg-[#121211] p-1.5 flex flex-col gap-2 z-20 select-none overflow-y-hidden"
+          className="w-28 sm:w-32 shrink-0 border-r border-white/10 bg-ink-2 p-1.5 flex flex-col gap-2 z-20 select-none overflow-y-hidden"
         >
           {/* Ruler Header */}
           <div className="h-6 shrink-0 flex items-center justify-between border-b border-white/10 px-1 text-[9.5px] font-mono font-semibold text-smoke uppercase tracking-wider">
@@ -1093,7 +1093,7 @@ function Timeline({
           ref={containerRef}
           onMouseDown={handleTimelineMouseDown}
           onScroll={handleTracksScroll}
-          className="flex-1 min-h-0 relative overflow-x-auto overflow-y-auto cursor-crosshair bg-[#0a0a09] px-2 py-1.5"
+          className="flex-1 min-h-0 relative overflow-x-auto overflow-y-auto cursor-crosshair bg-ink px-2 py-1.5"
           style={{ scrollBehavior: 'auto' }}
         >
           <div
@@ -1120,9 +1120,9 @@ function Timeline({
             </div>
 
             {/* 2. Caption Track (Segment blocks with resize/drag handles & gap bridges) */}
-            <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-[#121211]/85 shadow-inner">
+            <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-ink-2/85 shadow-inner">
               <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-400/70 inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-mist/70 inline-block" />
                 <span>Captions (Subtitles)</span>
               </div>
               {segments.map((seg, sIdx) => {
@@ -1147,7 +1147,7 @@ function Timeline({
             {/* 3. Lower Thirds & Text Overlays Track */}
             <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-[#0f0f0e]/85 shadow-inner">
               <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-400/70 inline-block" />
+                <span className="w-1.5 h-1.5 rounded-full bg-mist/70 inline-block" />
                 <span>Lower Thirds &amp; Custom Text Overlays</span>
               </div>
               {lowerThirds && lowerThirds.length > 0 ? (
@@ -1163,7 +1163,7 @@ function Timeline({
                       className={`timeline-segment absolute top-3 h-9 rounded-lg px-2 text-xs font-medium cursor-grab active:cursor-grabbing transition-colors border flex items-center justify-between overflow-hidden group shadow-md select-none ${
                         isActive
                           ? 'bg-[#272621] border-amber-400 text-amber-200 ring-1 ring-amber-400/50 z-20'
-                          : 'bg-[#181816] border-white/15 text-bone hover:border-white/35 hover:bg-[#1f1f1d] z-10'
+                          : 'bg-ink-2 border-white/15 text-bone hover:border-white/35 hover:bg-ink-3 z-10'
                       }`}
                       style={{
                         left: `${left}px`,
@@ -1240,7 +1240,7 @@ function Timeline({
             </div>
 
             {/* 4. Audio Waveform Track */}
-            <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-[#0d0d0c]/90 overflow-hidden shadow-inner">
+            <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-ink/90 overflow-hidden shadow-inner">
               <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70 inline-block" />
                 <span>Speech Audio Waveform</span>

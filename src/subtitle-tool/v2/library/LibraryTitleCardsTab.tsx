@@ -67,7 +67,7 @@ export const LibraryTitleCardsTab: React.FC<LibraryTitleCardsTabProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search title cards (spin & twist, splash, cinema, noir...)"
-          className="w-full bg-[#171716] border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
+          className="w-full bg-ink-2 border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
         />
       </div>
 
@@ -95,11 +95,11 @@ export const LibraryTitleCardsTab: React.FC<LibraryTitleCardsTabProps> = ({
               className={`group relative rounded-xl border p-2 flex flex-col gap-1.5 transition-all cursor-pointer text-left ${
                 isSelected
                   ? 'bg-amber-400/10 border-amber-400 ring-1 ring-amber-400/50 shadow-md'
-                  : 'bg-[#181817] border-white/10 hover:border-white/20 hover:bg-[#1e1e1d]'
+                  : 'bg-ink-2 border-white/10 hover:border-white/20 hover:bg-[#1e1e1d]'
               }`}
             >
               {/* Thumbnail with real canvas rendering parity */}
-              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-[#0d0d0c] border border-white/5 flex items-center justify-center">
+              <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-ink border border-white/5 flex items-center justify-center">
                 <StyleThumbnail
                   style={item.style}
                   sampleSegment={sampleSegment}

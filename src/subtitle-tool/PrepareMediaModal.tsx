@@ -160,7 +160,7 @@ export default function PrepareMediaModal({
         aria-modal="true"
         aria-labelledby="prepare-media-title"
         tabIndex={-1}
-        className="w-full max-w-md rounded-2xl bg-[#171716] border border-white/[0.12] shadow-2xl p-6 sm:p-7 flex flex-col my-auto"
+        className="w-full max-w-md rounded-2xl bg-ink-2 border border-white/[0.12] shadow-2xl p-6 sm:p-7 flex flex-col my-auto"
         initial={{ opacity: 0, scale: 0.95, y: 15 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -246,13 +246,13 @@ export default function PrepareMediaModal({
           {/* Caption Output Toggle (Tanglish vs Native Script) */}
           <div>
             <label className="text-xs text-mist block mb-2 font-medium">Caption output</label>
-            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#121211] border border-white/10 gap-1">
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-ink-2 border border-white/10 gap-1">
               <button
                 type="button"
                 onClick={() => handleScriptChange('romanized')}
                 className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
                   scriptOutput === 'romanized'
-                    ? 'bg-[#292826] text-amber-200 border border-amber-300/30 shadow-sm'
+                    ? 'bg-ink-3 text-amber-200 border border-amber-300/30 shadow-sm'
                     : 'text-smoke hover:text-bone'
                 }`}
               >
@@ -263,7 +263,7 @@ export default function PrepareMediaModal({
                 onClick={() => handleScriptChange('native')}
                 className={`py-2.5 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
                   scriptOutput === 'native'
-                    ? 'bg-[#292826] text-amber-200 border border-amber-300/30 shadow-sm'
+                    ? 'bg-ink-3 text-amber-200 border border-amber-300/30 shadow-sm'
                     : 'text-smoke hover:text-bone'
                 }`}
               >

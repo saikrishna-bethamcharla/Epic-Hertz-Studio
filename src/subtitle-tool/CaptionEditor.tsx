@@ -612,7 +612,7 @@ function CaptionEditor({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#141413] border-r border-white/10 select-none">
+    <div className="flex flex-col h-full bg-ink-2 border-r border-white/10 select-none">
       {/* Header matching ReplixCaptions */}
       <div className="p-4 border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2 mb-1.5">
@@ -640,7 +640,7 @@ function CaptionEditor({
             }}
             placeholder="Search dialogue…"
             aria-label="Search caption dialogue"
-            className="w-full bg-[#1f1f1d] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-bone placeholder:text-smoke focus:outline-none focus:border-amber-400/60 focus:ring-1 focus:ring-amber-400/40"
+            className="w-full bg-ink-3 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-bone placeholder:text-smoke focus:outline-none focus:border-amber-400/60 focus:ring-1 focus:ring-amber-400/40"
           />
           {searchQuery && (
             <button
@@ -676,7 +676,7 @@ function CaptionEditor({
                 setReplacement(event.target.value);
                 setReplaceStatus('');
               }}
-              className="w-full rounded-lg border border-white/10 bg-[#1f1f1d] px-3 py-1.5 text-xs"
+              className="w-full rounded-lg border border-white/10 bg-ink-3 px-3 py-1.5 text-xs"
             />
             <p className="text-xs text-smoke">Replace one word at a time to keep its timing.</p>
             <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -757,7 +757,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleTransformCasing('upper')}
-                className="px-2 py-1 rounded bg-[#191918] hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-bold tracking-wider transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-bold tracking-wider transition-colors cursor-pointer"
               >
                 CAPS
               </button>
@@ -767,7 +767,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleTransformCasing('title')}
-                className="px-2 py-1 rounded bg-[#191918] hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-medium transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-medium transition-colors cursor-pointer"
               >
                 Aa
               </button>
@@ -777,7 +777,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={handleStripPunctuation}
-                className="px-2 py-1 rounded bg-[#191918] hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-mono transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-mono transition-colors cursor-pointer"
               >
                 No [.,]
               </button>
@@ -814,7 +814,7 @@ function CaptionEditor({
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="px-3 py-2 bg-gradient-to-r from-amber-500/15 via-[#1a1a18] to-[#1a1a18] border-b border-amber-400/30 flex items-center justify-between gap-2 text-xs shrink-0"
+            className="px-3 py-2 bg-gradient-to-r from-amber-500/15 via-ink-3 to-ink-3 border-b border-amber-400/30 flex items-center justify-between gap-2 text-xs shrink-0"
           >
             <div className="flex items-center gap-2 font-medium text-amber-300 text-[11px]">
               <CheckSquare className="w-3.5 h-3.5" />

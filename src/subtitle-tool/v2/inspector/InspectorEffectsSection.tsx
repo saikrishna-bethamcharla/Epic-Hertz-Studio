@@ -55,7 +55,7 @@ export const InspectorEffectsSection: React.FC<InspectorEffectsSectionProps> = (
             <button
               type="button"
               onClick={() => setActiveColorTarget(activeColorTarget === 'stroke' ? null : 'stroke')}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#181817] border border-white/10 hover:border-amber-400 text-xs text-bone cursor-pointer transition-colors"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 text-xs text-bone cursor-pointer transition-colors"
             >
               <div
                 style={{ backgroundColor: effectiveStrokeColor }}

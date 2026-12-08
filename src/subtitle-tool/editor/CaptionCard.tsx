@@ -135,7 +135,7 @@ export const CaptionCard = React.memo(function CaptionCard({
             ? 'border-amber-400/80 bg-[#252420] shadow-md ring-1 ring-amber-400/40'
             : isSelected
               ? 'border-amber-400/40 bg-[#1e1e1b] ring-1 ring-amber-400/20'
-              : 'border-white/[0.08] bg-[#1a1a18] hover:border-white/20 hover:bg-[#20201d]'
+              : 'border-white/[0.08] bg-ink-3 hover:border-white/20 hover:bg-ink-3'
       }`}
     >
       {/* NLE-style active playhead edge indicator */}
@@ -215,43 +215,8 @@ export const CaptionCard = React.memo(function CaptionCard({
           </span>
         )}
 
-        {/* Caption text display or edit with Enter/Backspace shortcuts */}
-        <div className="flex-1 min-w-0">
-          <textarea
-            value={seg.text}
-            onChange={(e) => onUpdateSegment(seg.id, { text: e.target.value })}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                onSplitAtCursor(seg.id, e.currentTarget.selectionStart);
-              } else if (
-                e.key === 'Backspace' &&
-                e.currentTarget.selectionStart === 0 &&
-                e.currentTarget.selectionEnd === 0
-              ) {
-                if (onMergeWithPrevious(seg.id)) {
-                  e.preventDefault();
-                }
-              }
-            }}
-            rows={2}
-            aria-label={`Caption ${seg.index} text (${formatTimecode(seg.start)})`}
-            className="w-full resize-none bg-transparent text-bone text-sm leading-relaxed outline-none focus:outline-none rounded hover:bg-white/5 focus:bg-white/5 focus:ring-1 focus:ring-amber-400/30 p-1 transition-colors cursor-text"
-            placeholder="Caption text…"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectSegment?.(seg.id);
-              onSeek(seg.start);
-            }}
-            onFocus={() => {
-              onSelectSegment?.(seg.id);
-              onSeek(seg.start);
-            }}
-          />
-        </div>
-
         {/* Actions & Toggles: Style Override, Words, Add, Delete */}
-        <div className="flex items-center gap-1 shrink-0 text-smoke opacity-70 group-hover:opacity-100 transition-opacity">
+        <div className="ml-auto flex items-center gap-1 shrink-0 text-smoke opacity-70 group-hover:opacity-100 transition-opacity">
           {/* Style Override Drawer Trigger */}
           <AstryxTooltip content="Style Overrides">
             <button
@@ -347,6 +312,41 @@ export const CaptionCard = React.memo(function CaptionCard({
             </button>
           </AstryxTooltip>
         </div>
+      </div>
+
+      {/* Caption text display or edit with Enter/Backspace shortcuts */}
+      <div className="mt-1 min-w-0">
+        <textarea
+          value={seg.text}
+          onChange={(e) => onUpdateSegment(seg.id, { text: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              onSplitAtCursor(seg.id, e.currentTarget.selectionStart);
+            } else if (
+              e.key === 'Backspace' &&
+              e.currentTarget.selectionStart === 0 &&
+              e.currentTarget.selectionEnd === 0
+            ) {
+              if (onMergeWithPrevious(seg.id)) {
+                e.preventDefault();
+              }
+            }
+          }}
+          rows={2}
+          aria-label={`Caption ${seg.index} text (${formatTimecode(seg.start)})`}
+          className="w-full resize-none bg-transparent text-bone text-sm leading-relaxed outline-none focus:outline-none rounded hover:bg-white/5 focus:bg-white/5 focus:ring-1 focus:ring-amber-400/30 p-1 transition-colors cursor-text"
+          placeholder="Caption text…"
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectSegment?.(seg.id);
+            onSeek(seg.start);
+          }}
+          onFocus={() => {
+            onSelectSegment?.(seg.id);
+            onSeek(seg.start);
+          }}
+        />
       </div>
 
       {/* ── Per-Caption Style Overrides Drawer ────────────────── */}

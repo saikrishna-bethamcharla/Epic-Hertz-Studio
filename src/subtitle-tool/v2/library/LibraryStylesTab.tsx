@@ -189,7 +189,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search styles and templates..."
-          className="w-full bg-[#171716] border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-16 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
+          className="w-full bg-ink-2 border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-16 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
         />
         <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
           <input
@@ -232,11 +232,12 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
             <button
               key={cat}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setSelectedCategory(cat)}
               className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 isActive
-                  ? 'bg-[#FFB800] text-black shadow-xs font-bold'
-                  : 'bg-[#222221] text-[#A0A09F] hover:text-white hover:bg-[#2c2c2b]'
+                  ? 'bg-amber-400 text-black shadow-xs font-bold'
+                  : 'bg-ink-3 text-mist hover:text-white hover:bg-ink-3'
               }`}
             >
               {cat}
@@ -273,7 +274,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
               onMouseEnter={() => setHoveredPresetId(up.id)}
               onMouseLeave={() => setHoveredPresetId(null)}
               title={up.name}
-              className="group relative rounded-lg bg-[#181817] border border-amber-400/30 hover:border-amber-400 p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs"
+              className="group relative rounded-lg bg-ink-2 border border-amber-400/30 hover:border-amber-400 p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs"
             >
               <StyleThumbnail
                 style={up.style}
@@ -311,7 +312,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 onMouseEnter={() => setHoveredPresetId(template.id)}
                 onMouseLeave={() => setHoveredPresetId(null)}
                 title={`${template.name}${template.description ? `: ${template.description}` : ''}`}
-                className={`group relative rounded-lg bg-[#181817] border p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs ${
+                className={`group relative rounded-lg bg-ink-2 border p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs ${
                   isSelected
                     ? 'border-amber-400 ring-1 ring-amber-400/40 bg-amber-400/10'
                     : 'border-white/10 hover:border-white/20'
@@ -359,7 +360,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 onMouseEnter={() => setHoveredPresetId(p.style.id)}
                 onMouseLeave={() => setHoveredPresetId(null)}
                 title={`${p.style.name}: ${p.blurb}`}
-                className={`group relative rounded-lg bg-[#181817] border p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs ${
+                className={`group relative rounded-lg bg-ink-2 border p-1.5 cursor-pointer transition-all hover:scale-102 flex flex-col gap-1 shadow-xs ${
                   isSelected
                     ? 'border-amber-400 ring-1 ring-amber-400/40 bg-amber-400/10'
                     : 'border-white/10 hover:border-white/20'

@@ -210,7 +210,7 @@ function InspectorPanel({
   }, [activeSegment, activeLowerThirdId]);
 
   return (
-    <aside className="h-full flex flex-col bg-[#141413] border-l border-white/10 select-none overflow-hidden">
+    <aside className="h-full flex flex-col bg-ink-2 border-l border-white/10 select-none overflow-hidden">
       {/* ── Top-level Tab Switcher: Captions vs Lower Thirds ── */}
       <div className="flex items-center border-b border-white/10 bg-[#10100f] px-3 pt-2 gap-2 shrink-0">
         <button
@@ -277,7 +277,7 @@ function InspectorPanel({
             </div>
 
             {lowerThirds.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3 bg-[#181816] rounded-2xl border border-white/5 my-auto">
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-6 space-y-3 bg-ink-2 rounded-2xl border border-white/5 my-auto">
                 <div className="w-10 h-10 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-400 flex items-center justify-center">
                   <Layout className="w-5 h-5" />
                 </div>
@@ -308,7 +308,7 @@ function InspectorPanel({
                     key={lt.id}
                     type="button"
                     onClick={() => onSelectLowerThird?.(lt.id)}
-                    className="w-full p-3 rounded-xl bg-[#1a1a18] hover:bg-[#22221f] border border-white/10 hover:border-amber-400/40 text-left transition-all flex items-center justify-between group"
+                    className="w-full p-3 rounded-xl bg-ink-3 hover:bg-[#22221f] border border-white/10 hover:border-amber-400/40 text-left transition-all flex items-center justify-between group"
                   >
                     <div className="min-w-0 pr-2">
                       <div className="flex items-center gap-2">
@@ -335,10 +335,10 @@ function InspectorPanel({
       ) : (
         <>
           {/* ── 4.1 Contextual Header & Scope Switch ── */}
-          <div className="p-3 border-b border-white/10 bg-[#121211] shrink-0 space-y-2">
+          <div className="p-3 border-b border-white/10 bg-ink-2 shrink-0 space-y-2">
             <div className="flex items-center justify-between text-[11px] font-semibold text-smoke">
               <span className="uppercase tracking-wider">Editing Scope</span>
-              <div className="flex items-center gap-1 bg-[#181817] p-0.5 rounded-lg border border-white/5">
+              <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5">
                 {(['all', 'caption', 'words'] as const).map((sc) => (
                   <button
                     key={sc}
@@ -357,7 +357,7 @@ function InspectorPanel({
             </div>
 
             {/* Target indicator */}
-            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-[#181817] border border-white/5 text-xs">
+            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-ink-2 border border-white/5 text-xs">
               <span className="font-semibold text-bone truncate">
                 {scope === 'all'
                   ? `All ${totalSegmentsCount} captions`
@@ -387,7 +387,7 @@ function InspectorPanel({
             </div>
 
             {/* ── 4.2 Main Tabs: Text · Animation · Timing · Layout · Overlays ── */}
-            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg bg-[#181817] border border-white/5 text-[11px] font-bold">
+            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg bg-ink-2 border border-white/5 text-[11px] font-bold">
               {[
                 { id: 'text', label: 'Text', icon: Type },
                 { id: 'animation', label: 'Anim', icon: Zap },
@@ -424,7 +424,7 @@ function InspectorPanel({
             {tab === 'text' && (
               <div className="space-y-3">
                 {/* Sub-tabs: Basic · Fill & outline · Effects · Background */}
-                <div className="flex items-center gap-1 bg-[#121211] p-0.5 rounded-lg border border-white/5 text-[11px]">
+                <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5 text-[11px]">
                   {(['basic', 'fill', 'effects', 'background'] as const).map((st) => (
                     <button
                       key={st}
@@ -514,7 +514,7 @@ function InspectorPanel({
                         className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold capitalize transition-colors ${
                           effectiveStyle.motion.in === ea
                             ? 'bg-amber-400 text-black font-bold'
-                            : 'bg-[#181817] text-smoke hover:text-bone border border-white/5'
+                            : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
                         }`}
                       >
                         {ea}
@@ -542,7 +542,7 @@ function InspectorPanel({
                         className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold capitalize transition-colors ${
                           effectiveStyle.highlight.mode === hl
                             ? 'bg-amber-400 text-black font-bold'
-                            : 'bg-[#181817] text-smoke hover:text-bone border border-white/5'
+                            : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
                         }`}
                       >
                         {hl}
@@ -592,7 +592,7 @@ function InspectorPanel({
                 </span>
 
                 {/* Global Voice Sync Offset Slider */}
-                <div className="p-3 bg-[#181817] rounded-xl border border-white/5 space-y-2">
+                <div className="p-3 bg-ink-2 rounded-xl border border-white/5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-mist font-medium">Voice Sync Offset</span>
                     <span className="font-mono text-amber-400 font-bold">
@@ -657,13 +657,13 @@ function InspectorPanel({
                   <>
                     {/* Timecode Steppers */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
-                      <div className="p-2 bg-[#181817] rounded-lg border border-white/5 space-y-1">
+                      <div className="p-2 bg-ink-2 rounded-lg border border-white/5 space-y-1">
                         <span className="text-smoke text-[10px]">Start Time</span>
                         <span className="font-mono text-bone font-bold block">
                           {formatTimecode(activeSegment.start)}
                         </span>
                       </div>
-                      <div className="p-2 bg-[#181817] rounded-lg border border-white/5 space-y-1">
+                      <div className="p-2 bg-ink-2 rounded-lg border border-white/5 space-y-1">
                         <span className="text-smoke text-[10px]">End Time</span>
                         <span className="font-mono text-bone font-bold block">
                           {formatTimecode(activeSegment.end)}
@@ -693,7 +693,7 @@ function InspectorPanel({
                             <span>Fix timings</span>
                           </button>
                         </div>
-                        <div className="flex items-center gap-1.5 flex-wrap p-2 bg-[#181817] rounded-xl border border-white/5">
+                        <div className="flex items-center gap-1.5 flex-wrap p-2 bg-ink-2 rounded-xl border border-white/5">
                           {activeSegment.words.map((w, idx) => {
                             const isSelected = selectedWordIndices.includes(idx);
                             return (
@@ -717,7 +717,7 @@ function InspectorPanel({
 
                     {/* Diagnostics Card */}
                     {diag && (
-                      <div className="p-3 bg-[#181817] rounded-xl border border-white/5 space-y-1.5 text-xs">
+                      <div className="p-3 bg-ink-2 rounded-xl border border-white/5 space-y-1.5 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="text-smoke">Reading Speed</span>
                           <span
@@ -735,7 +735,7 @@ function InspectorPanel({
                     )}
                   </>
                 ) : (
-                  <div className="p-3 bg-[#181817] rounded-xl border border-white/5 text-center text-xs text-smoke">
+                  <div className="p-3 bg-ink-2 rounded-xl border border-white/5 text-center text-xs text-smoke">
                     Select a caption on the left to inspect and adjust individual word timing
                     precision.
                   </div>
@@ -775,7 +775,7 @@ function InspectorPanel({
                             layout: { ...s.layout, x: anchor.x, y: anchor.y },
                           }));
                         }}
-                        className="p-1.5 rounded-lg bg-[#181817] hover:bg-white/10 text-smoke hover:text-bone text-[10px] font-semibold border border-white/5"
+                        className="p-1.5 rounded-lg bg-ink-2 hover:bg-white/10 text-smoke hover:text-bone text-[10px] font-semibold border border-white/5"
                       >
                         {anchor.label}
                       </button>
@@ -826,7 +826,7 @@ function InspectorPanel({
           </div>
 
           {/* ── 4.13 Sticky Footer: Reset & Save as Preset ── */}
-          <div className="p-3 border-t border-white/10 bg-[#121211] flex items-center justify-between shrink-0 gap-2">
+          <div className="p-3 border-t border-white/10 bg-ink-2 flex items-center justify-between shrink-0 gap-2">
             <div className="relative">
               <button
                 type="button"
@@ -838,7 +838,7 @@ function InspectorPanel({
                 <ChevronUp className="w-3 h-3 ml-0.5" />
               </button>
               {isResetMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-1.5 w-44 rounded-xl bg-[#1c1c1b] border border-white/15 shadow-xl p-1 text-xs text-bone z-50">
+                <div className="absolute bottom-full left-0 mb-1.5 w-44 rounded-xl bg-ink-3 border border-white/15 shadow-xl p-1 text-xs text-bone z-50">
                   <button
                     type="button"
                     onClick={() => {

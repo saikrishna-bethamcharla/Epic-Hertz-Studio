@@ -49,7 +49,7 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
         <motion.div
           role="dialog"
           aria-modal="true"
-          className="w-full max-w-sm rounded-2xl bg-[#171716] border border-white/10 shadow-2xl p-5 flex flex-col gap-4 text-bone text-xs"
+          className="w-full max-w-sm rounded-2xl bg-ink-2 border border-white/10 shadow-2xl p-5 flex flex-col gap-4 text-bone text-xs"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -87,7 +87,7 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Amber Glow Reels"
                 autoFocus
-                className="w-full bg-[#121211] border border-white/15 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-bone focus:outline-none"
+                className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-bone focus:outline-none"
               />
             </div>
 

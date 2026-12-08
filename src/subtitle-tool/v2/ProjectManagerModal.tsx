@@ -119,7 +119,7 @@ export default function ProjectManagerModal({
         aria-modal="true"
         aria-labelledby="project-manager-title"
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl bg-[#171716] border border-white/10 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
+        className="w-full max-w-2xl rounded-2xl bg-ink-2 border border-white/10 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -164,7 +164,7 @@ export default function ProjectManagerModal({
         </div>
 
         {/* Search & Storage stats bar */}
-        <div className="px-5 py-3 border-b border-white/5 bg-[#141413] flex items-center justify-between gap-3 shrink-0">
+        <div className="px-5 py-3 border-b border-white/5 bg-ink-2 flex items-center justify-between gap-3 shrink-0">
           <div className="relative flex-1 max-w-sm">
             <Search className="w-3.5 h-3.5 text-smoke absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -172,7 +172,7 @@ export default function ProjectManagerModal({
               placeholder="Search projects or dialogue…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-[#1c1c1a] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400/60"
+              className="w-full bg-ink-3 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400/60"
             />
           </div>
 
@@ -202,7 +202,7 @@ export default function ProjectManagerModal({
                   className={`p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
                     isCurrent
                       ? 'bg-[#22211c] border-amber-400/50 shadow-xs'
-                      : 'bg-[#1a1a18] border-white/5 hover:border-white/15'
+                      : 'bg-ink-3 border-white/5 hover:border-white/15'
                   }`}
                 >
                   {/* Left: Info & Title */}
@@ -218,7 +218,7 @@ export default function ProjectManagerModal({
                             if (e.key === 'Escape') setEditingId(null);
                           }}
                           autoFocus
-                          className="bg-[#20201d] text-bone text-xs font-semibold px-2 py-1 rounded border border-amber-400 focus:outline-none flex-1 max-w-xs"
+                          className="bg-ink-3 text-bone text-xs font-semibold px-2 py-1 rounded border border-amber-400 focus:outline-none flex-1 max-w-xs"
                         />
                         <button
                           type="button"

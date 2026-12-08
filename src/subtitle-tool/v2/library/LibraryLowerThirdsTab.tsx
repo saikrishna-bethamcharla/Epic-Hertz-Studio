@@ -116,9 +116,9 @@ export default function LibraryLowerThirdsTab({
   };
 
   return (
-    <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#141413]">
+    <div className="flex-1 flex flex-col h-full overflow-hidden bg-ink-2">
       {/* Top Controls: Search & Action Buttons */}
-      <div className="p-3 border-b border-white/10 flex flex-col gap-2 shrink-0 bg-[#121211]">
+      <div className="p-3 border-b border-white/10 flex flex-col gap-2 shrink-0 bg-ink-2">
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-smoke" />
           <input
@@ -127,7 +127,7 @@ export default function LibraryLowerThirdsTab({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={`Search ${allTemplates.length} lower thirds...`}
             aria-label="Search lower third templates"
-            className="w-full bg-[#18181b] border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400"
+            className="w-full bg-ink-2 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400"
           />
         </div>
 

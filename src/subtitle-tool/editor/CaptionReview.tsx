@@ -86,7 +86,7 @@ export function CaptionReview({
         Review flagged words ({flagged.length})
       </button>
       {open && (
-        <div className="mt-2 space-y-2 rounded-lg border border-amber-300/25 bg-[#1f1f1d] p-2">
+        <div className="mt-2 space-y-2 rounded-lg border border-amber-300/25 bg-ink-3 p-2">
           {current ? (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs">

@@ -66,7 +66,7 @@ export default function InspectorOverlaysSection({
   return (
     <div className="space-y-4 text-xs">
       {/* ── 1. Video Progress Bar ── */}
-      <div className="p-3.5 rounded-xl bg-[#181817] border border-white/10 space-y-3.5 shadow-sm">
+      <div className="p-3.5 rounded-xl bg-ink-2 border border-white/10 space-y-3.5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sliders className="w-3.5 h-3.5 text-amber-400" />
@@ -139,7 +139,7 @@ export default function InspectorOverlaysSection({
       </div>
 
       {/* ── 2. Sticky Headline / Topic Banner ── */}
-      <div className="p-3.5 rounded-xl bg-[#181817] border border-white/10 space-y-3.5 shadow-sm">
+      <div className="p-3.5 rounded-xl bg-ink-2 border border-white/10 space-y-3.5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Type className="w-3.5 h-3.5 text-[#ffd700]" />
@@ -162,7 +162,7 @@ export default function InspectorOverlaysSection({
                 value={hb.text}
                 onChange={(e) => updateHeadline({ text: e.target.value })}
                 placeholder="e.g. 3 CRITICAL MISTAKES TO AVOID"
-                className="w-full bg-[#121211] border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-bone focus:outline-none focus:border-[#ffd700] transition-colors"
+                className="w-full bg-ink-2 border border-white/10 rounded-md px-2.5 py-1.5 text-xs text-bone focus:outline-none focus:border-[#ffd700] transition-colors"
               />
             </div>
 
@@ -203,7 +203,7 @@ export default function InspectorOverlaysSection({
       </div>
 
       {/* ── 3. Speech Audio Waveform Visualizer ── */}
-      <div className="p-3.5 rounded-xl bg-[#181817] border border-white/10 space-y-3.5 shadow-sm">
+      <div className="p-3.5 rounded-xl bg-ink-2 border border-white/10 space-y-3.5 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-3.5 h-3.5 text-[#00f2fe]" />

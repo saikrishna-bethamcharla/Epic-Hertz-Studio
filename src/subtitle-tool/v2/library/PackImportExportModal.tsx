@@ -78,9 +78,9 @@ export default function PackImportExportModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-      <div className="w-full max-w-lg bg-[#18181b] border border-white/10 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-lg bg-ink-2 border border-white/10 rounded-xl shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-[#121211]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-ink-2">
           <span className="text-xs font-semibold text-bone">Import / Export Lower Third Packs</span>
           <button
             type="button"
@@ -109,7 +109,7 @@ export default function PackImportExportModal({
           )}
 
           {/* Import Section */}
-          <div className="flex flex-col gap-2 p-3 rounded-lg bg-[#121211] border border-white/10">
+          <div className="flex flex-col gap-2 p-3 rounded-lg bg-ink-2 border border-white/10">
             <span className="text-xs font-semibold text-bone">Import Custom Pack (JSON)</span>
             <p className="text-[11px] text-smoke">
               Upload a valid LowerThirdPack JSON file (max 2 MB, up to 100 templates).
@@ -132,7 +132,7 @@ export default function PackImportExportModal({
           </div>
 
           {/* Export Section */}
-          <div className="flex flex-col gap-2 p-3 rounded-lg bg-[#121211] border border-white/10">
+          <div className="flex flex-col gap-2 p-3 rounded-lg bg-ink-2 border border-white/10">
             <span className="text-xs font-semibold text-bone">Export Built-in Packs</span>
             <div className="grid grid-cols-2 gap-2 mt-1">
               {LOWER_THIRD_PACKS.map((pack) => (
@@ -151,7 +151,7 @@ export default function PackImportExportModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-end px-4 py-3 border-t border-white/10 bg-[#121211]">
+        <div className="flex items-center justify-end px-4 py-3 border-t border-white/10 bg-ink-2">
           <button
             type="button"
             onClick={onClose}

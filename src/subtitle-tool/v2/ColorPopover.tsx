@@ -130,11 +130,11 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
   return (
     <div
       ref={popoverRef}
-      className="absolute right-0 top-full mt-2 z-50 w-72 rounded-xl bg-[#1c1c1b] border border-white/15 shadow-2xl p-3 text-xs text-bone animate-in fade-in zoom-in-95 duration-100"
+      className="absolute right-0 top-full mt-2 z-50 w-72 rounded-xl bg-ink-3 border border-white/15 shadow-2xl p-3 text-xs text-bone animate-in fade-in zoom-in-95 duration-100"
     >
       {/* Header Tabs: Solid / Gradient */}
       <div className="flex items-center justify-between pb-2 border-b border-white/10 mb-2.5">
-        <div className="flex items-center gap-1 bg-[#141413] p-0.5 rounded-lg border border-white/5">
+        <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5">
           <button
             type="button"
             onClick={() => {
@@ -204,7 +204,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
                     onChange(e.target.value);
                   }
                 }}
-                className="w-full bg-[#141413] border border-white/15 focus:border-amber-400 rounded-md px-2 py-1 text-xs font-mono text-bone focus:outline-none uppercase"
+                className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-md px-2 py-1 text-xs font-mono text-bone focus:outline-none uppercase"
               />
             </div>
           </div>
