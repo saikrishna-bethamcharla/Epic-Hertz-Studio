@@ -4031,6 +4031,35 @@ export const CAPTION_TEMPLATES: CaptionTemplate[] = [
 ];
 
 /** Quick lookup map by template ID */
+// Gallery order is editorial. Keep catalog IDs available for saved projects,
+// imports, favourites, and the archive.
+export const FEATURED_CAPTION_TEMPLATE_IDS = [
+  'editorial-cut',
+  'impact-stack',
+  'studio-duet',
+  'minimal-pill',
+  'karaoke-highlight',
+  'studio-voice',
+  'word-pop',
+  'highlighter-box',
+  'documentary-pro',
+  'speaker-tag',
+  'underline-draw',
+  'one-word-punch',
+  'wave-motion',
+  'pastel-candy',
+  'blockbuster-trailer',
+  'cinema-letterbox',
+  'blockbuster-yellow',
+  'breaking-yellow',
+  'broadcast-split',
+  'glitch-kinetic',
+  'ambient-sunset',
+  'mirror-splash',
+  'premium-multicolor-bold',
+  'spin-and-twist',
+] as const;
+
 export const TEMPLATE_BY_ID = new Map<string, CaptionTemplate>(
   CAPTION_TEMPLATES.map((t) => [t.id, t]),
 );

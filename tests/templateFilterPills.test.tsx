@@ -68,8 +68,8 @@ const mockUserPresets: UserPreset[] = [
   },
 ];
 
-describe('Template Category Filter Pills (All, Cinematic, Premium, Yours, Favourites)', () => {
-  it('renders all 5 category pills in LibraryStylesTab', () => {
+describe('Template category filters', () => {
+  it('keeps the featured gallery focused and makes older templates available in Archive', () => {
     render(
       <LibraryStylesTab
         style={DEFAULT_STYLE}
@@ -81,7 +81,14 @@ describe('Template Category Filter Pills (All, Cinematic, Premium, Yours, Favour
       />,
     );
 
-    expect(screen.getByRole('button', { name: /^all$/i })).toBeDefined();
+    expect(screen.getByRole('button', { name: /^featured$/i })).toBeDefined();
+    expect(screen.getByText('Editorial Cut')).toBeDefined();
+    expect(screen.queryByText('Hormozi Box')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^archive$/i }));
+    expect(screen.getByText('Hormozi Box')).toBeDefined();
+    expect(screen.queryByText('Editorial Cut')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /^favourites$/i }));
+    expect(screen.getByText('Pulse')).toBeDefined();
     expect(screen.getByRole('button', { name: /^cinematic$/i })).toBeDefined();
     expect(screen.getByRole('button', { name: /^premium$/i })).toBeDefined();
     expect(screen.getByRole('button', { name: /^yours$/i })).toBeDefined();

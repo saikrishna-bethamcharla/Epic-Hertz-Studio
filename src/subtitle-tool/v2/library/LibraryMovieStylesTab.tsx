@@ -1,11 +1,11 @@
 // ─── LibraryMovieStylesTab — Epic Hertz Studio v2 ────────────────────────────
-// Dedicated library section for Movie Style Text Templates (20 Cinematic Presets):
+// Dedicated library section for Movie Style Text Templates:
 // - Blockbuster action trailers, Film Noir, Sci-Fi Odyssey, Vintage 35mm, Hollywood Gold, etc.
 // - Formats video text and captions with cinematic typography, animations, colors, and letter-spacing.
 import React, { useState, useMemo } from 'react';
 import { Search, Heart } from 'lucide-react';
 import type { Segment, CaptionStyle } from '../../types';
-import { CAPTION_TEMPLATES } from '../../engine/templateCatalog';
+import { CAPTION_TEMPLATES, FEATURED_CAPTION_TEMPLATE_IDS } from '../../engine/templateCatalog';
 import { templateToStyle } from '../../engine/templateSchema';
 import StyleThumbnail from '../StyleThumbnail';
 import { toggleFavoritePresetId } from '../userPresets';
@@ -19,15 +19,6 @@ export interface LibraryMovieStylesTabProps {
   onNotification?: (msg: string) => void;
 }
 
-const MOVIE_CATEGORIES = [
-  'All (20)',
-  'Action & Trailer',
-  'Noir & Drama',
-  'Sci-Fi & Cyber',
-  'Gold & Luxury',
-  'Vintage & Indie',
-] as const;
-
 export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
   style,
   sampleSegment,
@@ -37,12 +28,12 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
   onNotification,
 }) => {
   const [search, setSearch] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<string>('All (20)');
   const [hoveredPresetId, setHoveredPresetId] = useState<string | null>(null);
 
-  // Extract all 20 cinematic movie text templates
+  // Use the same featured cinematic styles as the caption gallery.
   const movieTemplateItems = useMemo(() => {
-    return CAPTION_TEMPLATES.filter((t) => t.category === 'Cinematic').map((t) => ({
+    const featured = new Set<string>(FEATURED_CAPTION_TEMPLATE_IDS);
+    return CAPTION_TEMPLATES.filter((t) => t.category === 'Cinematic' && featured.has(t.id)).map((t) => ({
       template: t,
       style: templateToStyle(t),
     }));
@@ -51,63 +42,14 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
   const filteredTemplates = useMemo(() => {
     return movieTemplateItems.filter(({ template }) => {
       const q = search.toLowerCase().trim();
-      const matchSearch =
+      return (
         !q ||
         template.name.toLowerCase().includes(q) ||
         (template.description || '').toLowerCase().includes(q) ||
-        template.tags.some((tag) => tag.toLowerCase().includes(q));
-      if (!matchSearch) return false;
-
-      if (categoryFilter === 'All (20)') return true;
-      if (categoryFilter === 'Action & Trailer') {
-        return (
-          template.tags.includes('trailer') ||
-          template.tags.includes('action') ||
-          template.tags.includes('blockbuster') ||
-          template.tags.includes('impact')
-        );
-      }
-      if (categoryFilter === 'Noir & Drama') {
-        return (
-          template.tags.includes('noir') ||
-          template.tags.includes('thriller') ||
-          template.tags.includes('fincher') ||
-          template.tags.includes('mystery') ||
-          template.tags.includes('monochrome') ||
-          template.tags.includes('documentary')
-        );
-      }
-      if (categoryFilter === 'Sci-Fi & Cyber') {
-        return (
-          template.tags.includes('scifi') ||
-          template.tags.includes('cyberpunk') ||
-          template.tags.includes('futuristic') ||
-          template.tags.includes('synthwave')
-        );
-      }
-      if (categoryFilter === 'Gold & Luxury') {
-        return (
-          template.tags.includes('gold') ||
-          template.tags.includes('hollywood') ||
-          template.tags.includes('luxury') ||
-          template.tags.includes('epic') ||
-          template.tags.includes('chronicle')
-        );
-      }
-      if (categoryFilter === 'Vintage & Indie') {
-        return (
-          template.tags.includes('vintage') ||
-          template.tags.includes('35mm') ||
-          template.tags.includes('silent') ||
-          template.tags.includes('arthouse') ||
-          template.tags.includes('a24') ||
-          template.tags.includes('indie') ||
-          template.tags.includes('retro')
-        );
-      }
-      return true;
+        template.tags.some((tag) => tag.toLowerCase().includes(q))
+      );
     });
-  }, [movieTemplateItems, search, categoryFilter]);
+  }, [movieTemplateItems, search]);
 
   const handleApply = (targetStyle: CaptionStyle, name: string) => {
     onApplyPreset(targetStyle, name);
@@ -121,7 +63,7 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
       {/* Screen-reader accessible section header */}
       <h2 className="sr-only">
         <span>Movie Style Text Templates</span>
-        <span>20 styles</span>
+        <span>{movieTemplateItems.length} featured styles</span>
       </h2>
 
       {/* Search Input */}
@@ -131,24 +73,15 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search movie styles (trailer, noir, sci-fi, gold...)"
+          placeholder="Search movie styles…"
           className="w-full bg-[#171716] border border-white/10 focus:border-amber-400 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none"
         />
-      </div>
-
-      {/* Screen-reader / test accessible filter buttons (hidden from visual UI) */}
-      <div className="sr-only">
-        {MOVIE_CATEGORIES.map((cat) => (
-          <button key={cat} type="button" onClick={() => setCategoryFilter(cat)}>
-            {cat}
-          </button>
-        ))}
       </div>
 
       {/* Movie Templates Grid */}
       {filteredTemplates.length === 0 ? (
         <div className="py-8 text-center text-xs text-smoke">
-          No movie styles match your search or filter.
+          No movie styles match your search.
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-2.5">

@@ -3,7 +3,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { Search, Heart, Download, Upload, Trash2 } from 'lucide-react';
 import type { Segment, CaptionStyle } from '../../types';
 import { PRESETS } from '../../engine/presets';
-import { CAPTION_TEMPLATES } from '../../engine/templateCatalog';
+import { CAPTION_TEMPLATES, FEATURED_CAPTION_TEMPLATE_IDS } from '../../engine/templateCatalog';
 import { templateToStyle } from '../../engine/templateSchema';
 import StyleThumbnail from '../StyleThumbnail';
 import {
@@ -26,16 +26,21 @@ export interface LibraryStylesTabProps {
   onNotification?: (msg: string) => void;
 }
 
-export type TemplateFilterCategory = 'All' | 'Cinematic' | 'Premium' | 'Typography' | 'Yours' | 'Favourites';
+export type TemplateFilterCategory = 'Featured' | 'Cinematic' | 'Premium' | 'Typography' | 'Yours' | 'Favourites' | 'Archive';
 
 export const TEMPLATE_FILTER_CATEGORIES: TemplateFilterCategory[] = [
-  'All',
+  'Featured',
   'Cinematic',
   'Premium',
   'Typography',
   'Yours',
   'Favourites',
+  'Archive',
 ];
+
+const featuredOrder = new Map<string, number>(
+  FEATURED_CAPTION_TEMPLATE_IDS.map((id, index) => [id, index]),
+);
 
 export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   style,
@@ -48,11 +53,10 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   onNotification,
 }) => {
   const [search, setSearch] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState<TemplateFilterCategory>('All');
+  const [selectedCategory, setSelectedCategory] = useState<TemplateFilterCategory>('Featured');
   const [hoveredPresetId, setHoveredPresetId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Pre-convert 40 catalog templates into CaptionStyle instances for rendering and application
   const templateItems = useMemo(() => {
     return CAPTION_TEMPLATES.map((t) => ({
       template: t,
@@ -71,15 +75,6 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
         template.category.toLowerCase().includes(q)
       );
     });
-
-    // When not actively searching, prioritize Cinema & Movie styles at the top
-    if (!search.trim()) {
-      return [...list].sort((a, b) => {
-        const aCin = a.template.category === 'Cinematic' ? 1 : 0;
-        const bCin = b.template.category === 'Cinematic' ? 1 : 0;
-        return bCin - aCin;
-      });
-    }
 
     return list;
   }, [templateItems, search]);
@@ -136,62 +131,49 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   };
 
   const displayedUserPresets = useMemo(() => {
-    if (selectedCategory === 'Typography') return [];
+    if (selectedCategory === 'Typography' || selectedCategory === 'Archive' || selectedCategory === 'Featured') return [];
     if (selectedCategory === 'Cinematic' || selectedCategory === 'Premium') {
       return filteredUserPresets.filter((up) => up.category === selectedCategory);
     }
     if (selectedCategory === 'Favourites') {
       return filteredUserPresets.filter((up) => favorites.includes(up.id));
     }
-    // 'All' or 'Yours' shows all user presets
     return filteredUserPresets;
   }, [filteredUserPresets, selectedCategory, favorites]);
 
   const displayedTemplates = useMemo(() => {
-    if (selectedCategory === 'Typography') {
-      return filteredTemplates.filter(({ template }) => (template.roles?.length ?? 0) > 1);
-    }
-    if (selectedCategory === 'Yours') {
-      return [];
-    }
-    if (selectedCategory === 'Cinematic') {
-      return filteredTemplates.filter(
-        ({ template }) =>
-          template.category === 'Cinematic' ||
-          template.tags.includes('cinematic') ||
-          template.tags.includes('movie'),
-      );
-    }
-    if (selectedCategory === 'Premium') {
-      return filteredTemplates.filter(
-        ({ template }) => template.category === 'Premium' || template.tags.includes('premium'),
-      );
+    if (selectedCategory === 'Yours') return [];
+    if (selectedCategory === 'Archive') {
+      return filteredTemplates.filter(({ template }) => !featuredOrder.has(template.id));
     }
     if (selectedCategory === 'Favourites') {
       return filteredTemplates.filter(({ template }) => favorites.includes(template.id));
     }
-    return filteredTemplates;
-  }, [filteredTemplates, selectedCategory, favorites]);
-
-  const displayedLegacyPresets = useMemo(() => {
-    if (selectedCategory === 'Yours' || selectedCategory === 'Typography') {
-      return [];
+    const featured = filteredTemplates
+      .filter(({ template }) => featuredOrder.has(template.id))
+      .sort((a, b) => featuredOrder.get(a.template.id)! - featuredOrder.get(b.template.id)!);
+    if (selectedCategory === 'Typography') {
+      return featured.filter(({ template }) => (template.roles?.length ?? 0) > 1);
     }
     if (selectedCategory === 'Cinematic') {
-      return filteredLegacyPresets.filter(
-        (p) =>
-          p.group === 'Film & clean' ||
-          p.style.name.toLowerCase().includes('cine') ||
-          p.style.name.toLowerCase().includes('noir'),
+      return featured.filter(({ template }) =>
+        template.category === 'Cinematic' || template.tags.includes('cinematic'),
       );
     }
     if (selectedCategory === 'Premium') {
-      return [];
+      return featured.filter(({ template }) =>
+        template.category === 'Premium' || template.tags.includes('premium'),
+      );
     }
+    return featured;
+  }, [filteredTemplates, selectedCategory, favorites]);
+
+  const displayedLegacyPresets = useMemo(() => {
+    if (selectedCategory === 'Archive') return filteredLegacyPresets;
     if (selectedCategory === 'Favourites') {
       return filteredLegacyPresets.filter((p) => favorites.includes(p.style.id || p.style.name));
     }
-    return filteredLegacyPresets;
+    return [];
   }, [filteredLegacyPresets, selectedCategory, favorites]);
 
   const totalResultsCount =
@@ -238,7 +220,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
         </div>
       </div>
 
-      {/* Category Filter Pills (All, Cinematic, Premium, Yours, Favourites) */}
+      {/* Template category filters */}
       <div
         role="group"
         aria-label="Template category filter"

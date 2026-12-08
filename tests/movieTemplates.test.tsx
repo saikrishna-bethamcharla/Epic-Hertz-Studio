@@ -106,7 +106,7 @@ describe('Movie Style Text Templates Suite (20 Cinematic Presets)', () => {
     }
   });
 
-  it('renders dedicated LibraryMovieStylesTab with 20 cards and applies preset on click', () => {
+  it('shows featured movie styles and applies a preset on click', () => {
     const handleApply = vi.fn();
     render(
       <LibraryMovieStylesTab
@@ -118,20 +118,11 @@ describe('Movie Style Text Templates Suite (20 Cinematic Presets)', () => {
       />,
     );
 
-    // Verify header and 20 styles count badge
     expect(screen.getByText(/Movie Style Text Templates/i)).toBeDefined();
-    expect(screen.getByText(/20 styles/i)).toBeDefined();
-
-    // Verify filter buttons exist
-    expect(screen.getByRole('button', { name: /All \(20\)/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Action & Trailer/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Noir & Drama/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /Sci-Fi & Cyber/i })).toBeDefined();
-
-    // Verify specific movie templates are rendered
+    expect(screen.getByText('4 featured styles')).toBeDefined();
     expect(screen.getByText('Blockbuster Trailer')).toBeDefined();
-    expect(screen.getByText('Film Noir Classic')).toBeDefined();
-    expect(screen.getByText('Sci-Fi Odyssey')).toBeDefined();
+    expect(screen.queryByText('Film Noir Classic')).toBeNull();
+    expect(screen.queryByText('Sci-Fi Odyssey')).toBeNull();
 
     // Click on Blockbuster Trailer card
     fireEvent.click(screen.getByText('Blockbuster Trailer'));
