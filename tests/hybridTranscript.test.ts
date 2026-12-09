@@ -25,6 +25,30 @@ describe('wording and timing alignment', () => {
     ]);
   });
 
+  it('corrects a code-switched spelling and keeps the measured word interval', () => {
+    const output = replaceWordingOnTimeline(
+      timing('cinema', 'lo', 'ekutors', 'unnaru'),
+      'Cinema lo actors unnaru.',
+    );
+    expect(output?.flatMap((segment) => segment.words)[2]).toEqual({
+      word: 'actors',
+      start: 0.6,
+      end: 0.8999999999999999,
+      review: { reason: 'model-disagreement', alternative: 'ekutors' },
+    });
+  });
+
+  it('retains timed speech at the edges of a partial wording transcript', () => {
+    const output = replaceWordingOnTimeline(
+      timing('mundhu', 'cinema', 'lo', 'ekutors', 'unnaru', 'kadha'),
+      'Cinema lo actors unnaru',
+    );
+    const words = output?.flatMap((segment) => segment.words);
+    expect(words?.map(({ word }) => word)).toEqual([
+      'mundhu', 'Cinema', 'lo', 'actors', 'unnaru', 'kadha',
+    ]);
+  });
+
   it('keeps an inserted word without moving the neighboring onsets', () => {
     const output = replaceWordingOnTimeline(timing('nenu', 'intaanu'), 'Nenu kooda intaanu.');
     const words = output?.flatMap((segment) => segment.words);

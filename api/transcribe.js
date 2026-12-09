@@ -258,7 +258,7 @@ ${scriptDirective}
 VERBATIM ACCURACY (CRITICAL):
 - Transcribe 100% of spoken words verbatim. Do NOT skip, summarize, or extrapolate words.
 - Do NOT omit small or unstressed words (e.g. "the", "a", "is", "in", "to", "lo", "ki", "ko").
-- Preserve natural punctuation and capitalization.
+- Preserve natural punctuation and capitalization. Use standard English spelling for code-switched English words in Romanized captions.
 - EXHAUSTIVE AUDIO COVERAGE: Listen to the ENTIRE audio from 0:00 to the end. Transcribe EVERY spoken line, chant, recitation, sloka, mantra, and dialogue. NEVER output only the first sentence and stop.
 - SANSKRIT SLOKAS & QUOTATIONS: If the audio recites Bhagavad Gita, Vedic, or Sanskrit slokas/verses alongside Telugu or Hindi commentary (e.g. "సంజయ ఉవాచ..."), YOU MUST TRANSCRIBE THE ENTIRE SLOKA IN FULL AS WELL! Do not stop after the intro phrase. Transcribe every verse line-by-line.
 
@@ -288,6 +288,27 @@ Return ONLY a JSON array with this exact structure:
   }
 ]
 Output valid JSON only.`;
+}
+
+function buildWordingPrompt(langName, isAutoDetect) {
+  const language = isAutoDetect
+    ? 'Identify the spoken languages from the audio.'
+    : `The primary spoken language is ${langName}. Listen for language switches.`;
+  return `Listen to the entire audio and transcribe the exact spoken words in order.
+${language}
+Use natural Latin-script transliteration for Indic words. Use standard English spelling for words spoken in English, including when the speaker switches languages within a sentence.
+Before returning, check unfamiliar phonetic spellings against the surrounding sentence and the audio.
+Keep names, slang, repetitions, and short words. Do not translate, paraphrase, fix grammar, or guess missing speech from context alone.
+Return a JSON object with one field, "transcript", containing the full text, or an empty string for silence. Do not generate timestamps or segment the transcript.`;
+}
+
+function readWording(text) {
+  try {
+    const result = JSON.parse(text);
+    return typeof result?.transcript === 'string' ? result.transcript : '';
+  } catch {
+    return '';
+  }
 }
 
 // ─── Gemini call with model fallback and a hard deadline ────────────────────
@@ -413,36 +434,41 @@ export default async function handler(req, res) {
       : LANGUAGE_LABELS.auto;
     const isRomanized = scriptOutput !== 'native';
 
-    const remaining = startedAt + DEADLINE_MS - Date.now();
+    const deadlineAt = startedAt + DEADLINE_MS;
+    const remaining = deadlineAt - Date.now();
     if (deepgramKey && remaining > 0 && supportsDeepgram(spokenLanguage, isRomanized)) {
-      try {
-        const segments = await transcribeWithDeepgram({
-          apiKey: deepgramKey,
-          buffer,
-          mimeType,
-          spokenLanguage,
-          romanized: isRomanized,
-          timeoutMs: hasGemini ? Math.min(18_000, remaining) : remaining,
-        });
-        if (hasGemini && spokenLanguage === 'te' && isRomanized && segments.length) {
-          const prompt = buildPrompt(langName, true) +
-            '\nTreat this as conversational Telugu, including code-switched English, slang, and names. ' +
-            'Keep English words in standard English spelling. Copy the actual spoken wording without translation.';
-          const wording = await transcribeWithFallback(
+      const timing = transcribeWithDeepgram({
+        apiKey: deepgramKey,
+        buffer,
+        mimeType,
+        spokenLanguage,
+        romanized: isRomanized,
+        timeoutMs: hasGemini ? Math.min(18_000, remaining) : remaining,
+      });
+      const wording = hasGemini && (isRomanized || spokenLanguage === 'en')
+        ? transcribeWithFallback(
             new GoogleGenAI({ apiKey }),
-            { base64: buffer.toString('base64'), mimeType, prompt },
-            startedAt + DEADLINE_MS,
-          );
-          const text = parseSegmentsFromResponse(wording.text).map((segment) => segment.text).join(' ');
-          try {
-            const aligned = replaceWordingOnTimeline(segments, text);
-            if (aligned) {
-              res.status(200).json({ segments: aligned, model: 'nova-3', wordingModel: wording.model });
-              return;
+            { base64: buffer.toString('base64'), mimeType, prompt: buildWordingPrompt(langName, isAutoDetect) },
+            deadlineAt,
+          ).catch(() => null)
+        : null;
+      try {
+        const segments = await timing;
+        if (wording && segments.length) {
+          const result = await wording;
+          const text = readWording(result?.text);
+          if (text) {
+            try {
+              const aligned = replaceWordingOnTimeline(segments, text);
+              if (aligned) {
+                res.status(200).json({ segments: aligned, model: 'nova-3', wordingModel: result.model });
+                return;
+              }
+            } catch {
+              console.warn('[transcribe] Corrected wording could not be placed on the speech timeline.');
             }
-          } catch {
-            console.warn('[transcribe] Corrected wording could not be placed on the speech timeline.');
           }
+          console.info('[transcribe] Using speech recognition wording because Gemini wording was unavailable or could not be aligned.');
         }
         res.status(200).json({ segments, model: 'nova-3' });
         return;

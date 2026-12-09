@@ -89,6 +89,10 @@ export function replaceWordingOnTimeline(segments, correctedText) {
     const slots = reference.slice(previousSource + 1, source);
     const next = reference[source];
     let nextStart = next?.start;
+    // A partial transcript must not erase a timed opening or ending.
+    if (!unmatched.length && (previousSource === -1 || !next)) {
+      words.push(...slots);
+    }
     if (unmatched.length) {
       if (unmatched.length === slots.length) {
         words.push(...unmatched.map((word, i) => correctedWord(slots[i], word)));
