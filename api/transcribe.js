@@ -296,7 +296,9 @@ function buildWordingPrompt(langName, isAutoDetect) {
     : `The primary spoken language is ${langName}. Listen for language switches.`;
   return `Listen to the entire audio and transcribe the exact spoken words in order.
 ${language}
-Use natural Latin-script transliteration for Indic words. Use standard English spelling for words spoken in English, including when the speaker switches languages within a sentence.
+Use natural Latin-script transliteration for Indic words. Use standard English spelling and preserve singular or plural forms for English words, even inside an Indic sentence.
+Keep English initialisms in uppercase when the audio contains individually spoken letter names. Keep a separately audible Indic particle after an English word or initialism as a separate Romanized token, as in "AI thone" when those words are spoken.
+Preserve short spoken Indic sounds and interjections. Write a single heard syllable as a single Romanized syllable. Expand it to a multi-letter English initialism only when all the individual letter names are distinctly heard in the audio.
 Before returning, check unfamiliar phonetic spellings against the surrounding sentence and the audio.
 Keep names, slang, repetitions, and short words. Do not translate, paraphrase, fix grammar, or guess missing speech from context alone.
 Return a JSON object with one field, "transcript", containing the full text, or an empty string for silence. Do not generate timestamps or segment the transcript.`;

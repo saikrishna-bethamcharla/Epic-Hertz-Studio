@@ -38,6 +38,21 @@ describe('wording and timing alignment', () => {
     });
   });
 
+  it('aligns mixed Telugu, English plurals, and a short interjection', () => {
+    const output = replaceWordingOnTimeline(
+      timing('ippudu', 'aithone', 'manam', 'risorses', 'inka', 'lokashuns', 'choosam', 'seegeei', 'kadha'),
+      'Ippudu AI thone manam resources inka locations choosam chi kadha.',
+    );
+    const words = output?.flatMap((segment) => segment.words);
+    expect(words?.map(({ word }) => word)).toEqual([
+      'Ippudu', 'AI', 'thone', 'manam', 'resources', 'inka', 'locations', 'choosam', 'chi', 'kadha.',
+    ]);
+    expect(words?.find(({ word }) => word === 'resources')?.start).toBeCloseTo(0.9);
+    expect(words?.find(({ word }) => word === 'locations')?.start).toBeCloseTo(1.5);
+    expect(words?.find(({ word }) => word === 'chi')?.start).toBeCloseTo(2.1);
+    expect(words?.find(({ word }) => word === 'chi')?.end).toBeCloseTo(2.4);
+  });
+
   it('retains timed speech at the edges of a partial wording transcript', () => {
     const output = replaceWordingOnTimeline(
       timing('mundhu', 'cinema', 'lo', 'ekutors', 'unnaru', 'kadha'),
