@@ -17,7 +17,7 @@
     "verify:actions": "node scripts/verify-action-shas.mjs"
   },
   "dependencies": {
-    "@google/genai": "^2.30.0",
+    "@google/genai": "^3.8.0",
     "@supabase/supabase-js": "^2.120.0",
     "framer-motion": "11.18.2",
     "lucide-react": "^1.66.0",
