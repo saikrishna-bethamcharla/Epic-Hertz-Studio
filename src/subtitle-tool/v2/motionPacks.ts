@@ -1,3 +1,4 @@
+import { workspaceKey } from '../../account/workspace';
 // ─── Installed Motion Packs — Epic Hertz Studio ─────────────────────────────
 // Motion packs are user-installed JSON files. They live in localStorage so a
 // pack survives reloads and can be removed again from the Animations tab.
@@ -17,7 +18,7 @@ export interface InstalledMotionPack {
 
 function readPacks(): InstalledMotionPack[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY));
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : [];
@@ -29,7 +30,7 @@ function readPacks(): InstalledMotionPack[] {
 
 function writePacks(packs: InstalledMotionPack[]): InstalledMotionPack[] {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(packs.slice(0, MAX_PACKS)));
+    localStorage.setItem(workspaceKey(STORAGE_KEY), JSON.stringify(packs.slice(0, MAX_PACKS)));
   } catch (err) {
     console.warn('Failed to save installed motion packs:', err);
   }

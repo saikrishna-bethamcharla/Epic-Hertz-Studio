@@ -1,7 +1,7 @@
 // ─── useProjectAutosave Hook — Epic Hertz Studio ────────────────────────────
 // Handles IndexedDB v2 debounced autosave, project restoration, and multi-project lifecycle.
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type {
   AppStage,
   Segment,
@@ -71,6 +71,7 @@ export function useProjectAutosave({
   setStatusText,
   setError,
 }: UseProjectAutosaveParams) {
+  const allowAuthNavigation = useRef(false);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [savedDraft, setSavedDraft] = useState<SavedProjectMeta | null>(null);
@@ -93,9 +94,11 @@ export function useProjectAutosave({
   useEffect(() => {
     if (stage !== 'editing' || !videoFile || segments.length === 0) return;
     setSaveStatus('saving');
+    const id = getActiveProjectId();
     const timer = setTimeout(async () => {
       try {
         await saveProjectMeta({
+          id,
           name: projectName,
           videoName: videoFile.name,
           videoType: videoFile.type || 'video/mp4',
@@ -129,7 +132,7 @@ export function useProjectAutosave({
   ]);
 
   // Explicitly flush active project to IndexedDB immediately (e.g. before navigating to Home)
-  const flushAutosaveNow = useCallback(async () => {
+  const flushAutosaveNow = useCallback(async (requireSuccess = false) => {
     if (stage !== 'editing' || !videoFile || segments.length === 0) return;
     try {
       await saveProjectMeta({
@@ -149,6 +152,8 @@ export function useProjectAutosave({
       setLastSavedAt(Date.now());
     } catch (err) {
       console.warn('Manual save before exit failed:', err);
+      setSaveStatus('error');
+      if (requireSuccess) throw new Error('Could not save your open project. Try again before switching workspaces.');
     }
   }, [
     stage,
@@ -166,6 +171,7 @@ export function useProjectAutosave({
   useEffect(() => {
     if (stage !== 'editing' && stage !== 'burning') return;
     const warn = (e: BeforeUnloadEvent) => {
+      if (allowAuthNavigation.current) return;
       e.preventDefault();
       e.returnValue = '';
     };
@@ -222,12 +228,13 @@ export function useProjectAutosave({
     async (projectId: string) => {
       try {
         setStatusText('Loading project…');
-        setActiveProjectId(projectId);
+        await flushAutosaveNow(true);
         const project = await loadProjectWithMedia(projectId);
         if (!project) {
           setError('Could not load project media from browser storage.');
           return;
         }
+        setActiveProjectId(projectId);
         setVideoFile(project.videoFile);
         setSegments(project.segments);
         setHistory([]);
@@ -249,6 +256,7 @@ export function useProjectAutosave({
       }
     },
     [
+      flushAutosaveNow,
       setStatusText,
       setError,
       setVideoFile,
@@ -289,6 +297,10 @@ export function useProjectAutosave({
     handleDiscardDraft,
     refreshDraft,
     flushAutosaveNow,
+    navigateToSignIn(url: string) {
+      allowAuthNavigation.current = true;
+      window.location.assign(url);
+    },
     activeProjectId: getActiveProjectId(),
   };
 }

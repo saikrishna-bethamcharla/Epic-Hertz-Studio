@@ -1,3 +1,5 @@
+import CloudProjects from '../../account/CloudProjects';
+import { saveBackup } from '../../account/backups';
 // ─── Project Manager Modal — Epic Hertz Studio v2 ───────────────────────────
 // Multiple projects manager: search, open, duplicate, rename, delete, and view storage usage.
 
@@ -19,6 +21,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import {
+  getProject,
   listProjects,
   deleteProject,
   duplicateProject,
@@ -34,6 +37,8 @@ interface ProjectManagerModalProps {
   currentProjectId?: string;
   onSelectProject: (id: string) => void;
   onNewProject: () => void;
+  accountId?: string;
+  onPrepareBackup?: () => Promise<void>;
 }
 
 export default function ProjectManagerModal({
@@ -42,7 +47,13 @@ export default function ProjectManagerModal({
   currentProjectId,
   onSelectProject,
   onNewProject,
+  accountId,
+  onPrepareBackup,
 }: ProjectManagerModalProps) {
+  const [showCloud, setShowCloud] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
+  const [backupMessage, setBackupMessage] = useState('');
+  const [backupError, setBackupError] = useState('');
   const [projects, setProjects] = useState<ProjectRecord[]>([]);
   const [search, setSearch] = useState('');
   const [storageInfo, setStorageInfo] = useState<{ usageMB?: number; quotaMB?: number }>({});
@@ -85,6 +96,24 @@ export default function ProjectManagerModal({
   }, [projects, search]);
 
   if (!isOpen) return null;
+
+  const handleBackup = async (id: string) => {
+    if (!accountId) return;
+    setBackingUp(true);
+    setBackupMessage('');
+    setBackupError('');
+    try {
+      if (id === currentProjectId) await onPrepareBackup?.();
+      const project = await getProject(id);
+      if (!project) throw new Error('Project no longer exists.');
+      await saveBackup(accountId, project);
+      setBackupMessage(`Backup saved for ${project.name}.`);
+    } catch {
+      setBackupError('Could not save the account backup. Try again.');
+    } finally {
+      setBackingUp(false);
+    }
+  };
 
   const handleStartRename = (p: ProjectRecord) => {
     setEditingId(p.id);
@@ -163,153 +192,203 @@ export default function ProjectManagerModal({
           </div>
         </div>
 
-        {/* Search & Storage stats bar */}
-        <div className="px-5 py-3 border-b border-white/5 bg-ink-2 flex items-center justify-between gap-3 shrink-0">
-          <div className="relative flex-1 max-w-sm">
-            <Search className="w-3.5 h-3.5 text-smoke absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              placeholder="Search projects or dialogue…"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-ink-3 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400/60"
-            />
+        {accountId && (
+          <div className="flex gap-1 border-b border-steel px-5 py-2">
+            {(
+              [
+                ['This device', false],
+                ['Account backups', true],
+              ] as const
+            ).map(([label, cloud]) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={showCloud === cloud}
+                disabled={backingUp}
+                onClick={() => setShowCloud(cloud)}
+                className={`rounded-md px-3 py-2 text-xs font-medium ${showCloud === cloud ? 'bg-ink-3 text-amber-400' : 'text-mist hover:text-bone'}`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
+        )}
+        {showCloud && accountId ? (
+          <CloudProjects accountId={accountId} onOpen={onSelectProject} />
+        ) : (
+          <>
+            {/* Search & Storage stats bar */}
+            <div className="px-5 py-3 border-b border-white/5 bg-ink-2 flex items-center justify-between gap-3 shrink-0">
+              <div className="relative flex-1 max-w-sm">
+                <Search className="w-3.5 h-3.5 text-smoke absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  placeholder="Search projects or dialogue…"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="w-full bg-ink-3 border border-white/10 rounded-lg pl-8 pr-3 py-1.5 text-xs text-bone placeholder:text-smoke/60 focus:outline-none focus:border-amber-400/60"
+                />
+              </div>
 
-          {storageInfo.usageMB !== undefined && (
-            <div className="flex items-center gap-1.5 text-[11px] text-smoke font-mono shrink-0">
-              <HardDrive className="w-3 h-3 text-smoke/70" />
-              <span>{storageInfo.usageMB} MB stored</span>
+              {storageInfo.usageMB !== undefined && (
+                <div className="flex items-center gap-1.5 text-[11px] text-smoke font-mono shrink-0">
+                  <HardDrive className="w-3 h-3 text-smoke/70" />
+                  <span>{storageInfo.usageMB} MB stored</span>
+                </div>
+              )}
             </div>
-          )}
-        </div>
 
-        {/* Projects List */}
-        <div className="p-5 overflow-y-auto space-y-2 flex-1 min-h-[240px]">
-          {filtered.length === 0 ? (
-            <div className="text-center py-12 text-smoke text-xs space-y-2">
-              <Film className="w-8 h-8 text-smoke/40 mx-auto" />
-              <p>{search ? 'No projects matching your search.' : 'No saved projects found.'}</p>
-            </div>
-          ) : (
-            filtered.map((proj) => {
-              const isCurrent = proj.id === currentProjectId;
-              const isEditing = editingId === proj.id;
+            {backupMessage && (
+              <p role="status" className="px-5 pt-2 text-xs text-mist">
+                {backupMessage}
+              </p>
+            )}
+            {backupError && (
+              <p role="alert" className="px-5 pt-2 text-xs text-crimson-2">
+                {backupError}
+              </p>
+            )}
+            {/* Projects List */}
+            <div className="p-5 overflow-y-auto space-y-2 flex-1 min-h-[240px]">
+              {filtered.length === 0 ? (
+                <div className="text-center py-12 text-smoke text-xs space-y-2">
+                  <Film className="w-8 h-8 text-smoke/40 mx-auto" />
+                  <p>{search ? 'No projects matching your search.' : 'No saved projects found.'}</p>
+                </div>
+              ) : (
+                filtered.map((proj) => {
+                  const isCurrent = proj.id === currentProjectId;
+                  const isEditing = editingId === proj.id;
 
-              return (
-                <div
-                  key={proj.id}
-                  className={`p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                    isCurrent
-                      ? 'bg-[#22211c] border-amber-400/50 shadow-xs'
-                      : 'bg-ink-3 border-white/5 hover:border-white/15'
-                  }`}
-                >
-                  {/* Left: Info & Title */}
-                  <div className="min-w-0 flex-1">
-                    {isEditing ? (
-                      <div className="flex items-center gap-1.5">
-                        <input
-                          type="text"
-                          value={editName}
-                          onChange={(e) => setEditName(e.target.value)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveRename(proj.id);
-                            if (e.key === 'Escape') setEditingId(null);
-                          }}
-                          autoFocus
-                          className="bg-ink-3 text-bone text-xs font-semibold px-2 py-1 rounded border border-amber-400 focus:outline-none flex-1 max-w-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() => handleSaveRename(proj.id)}
-                          className="p-1 rounded text-amber-400 hover:bg-white/10"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setEditingId(null)}
-                          className="p-1 rounded text-smoke hover:bg-white/10"
-                        >
-                          <X className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold text-xs text-bone truncate">
-                          {proj.name}
-                        </span>
-                        {isCurrent && (
-                          <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-mono shrink-0">
-                            Current
+                  return (
+                    <div
+                      key={proj.id}
+                      className={`p-3.5 rounded-xl border transition-all flex flex-wrap items-center justify-between gap-3 ${
+                        isCurrent
+                          ? 'bg-[#22211c] border-amber-400/50 shadow-xs'
+                          : 'bg-ink-3 border-white/5 hover:border-white/15'
+                      }`}
+                    >
+                      {/* Left: Info & Title */}
+                      <div className="min-w-0 flex-1 basis-36">
+                        {isEditing ? (
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="text"
+                              value={editName}
+                              onChange={(e) => setEditName(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') handleSaveRename(proj.id);
+                                if (e.key === 'Escape') setEditingId(null);
+                              }}
+                              autoFocus
+                              className="bg-ink-3 text-bone text-xs font-semibold px-2 py-1 rounded border border-amber-400 focus:outline-none flex-1 max-w-xs"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleSaveRename(proj.id)}
+                              className="p-1 rounded text-amber-400 hover:bg-white/10"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setEditingId(null)}
+                              className="p-1 rounded text-smoke hover:bg-white/10"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-xs text-bone truncate">
+                              {proj.name}
+                            </span>
+                            {isCurrent && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-mono shrink-0">
+                                Current
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleStartRename(proj)}
+                              className="p-1 rounded text-smoke/60 hover:text-bone transition-colors"
+                              title="Rename project"
+                            >
+                              <Edit2 className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-smoke font-mono">
+                          <span className="truncate max-w-[160px] sm:max-w-xs text-smoke/80">
+                            {proj.videoName}
                           </span>
+                          <span>·</span>
+                          <span>{proj.segmentCount} captions</span>
+                          <span>·</span>
+                          <span className="flex items-center gap-1 text-smoke/70">
+                            <Clock className="w-2.5 h-2.5" />
+                            <span>{formatRelativeTime(proj.updatedAt)}</span>
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Right: Actions */}
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {accountId && (
+                          <button
+                            type="button"
+                            disabled={backingUp}
+                            onClick={() => {
+                              void handleBackup(proj.id);
+                            }}
+                            aria-label={`Back up ${proj.name} to account`}
+                            className="rounded-lg px-2 py-1.5 text-xs text-mist hover:text-amber-400 disabled:opacity-50"
+                          >
+                            Back up
+                          </button>
                         )}
                         <button
                           type="button"
-                          onClick={() => handleStartRename(proj)}
-                          className="p-1 rounded text-smoke/60 hover:text-bone transition-colors"
-                          title="Rename project"
+                          onClick={() => handleDuplicate(proj.id)}
+                          className="p-2 rounded-lg text-smoke hover:text-bone hover:bg-white/5 transition-colors cursor-pointer"
+                          title="Duplicate project"
                         >
-                          <Edit2 className="w-3 h-3" />
+                          <Copy className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(proj.id, proj.name)}
+                          className="p-2 rounded-lg text-smoke hover:text-crimson-2 hover:bg-white/5 transition-colors cursor-pointer"
+                          title="Delete project"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectProject(proj.id);
+                            onClose();
+                          }}
+                          disabled={isCurrent}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
+                            isCurrent
+                              ? 'bg-white/5 text-smoke cursor-default'
+                              : 'bg-amber-400/15 border border-amber-400/30 text-amber-300 hover:bg-amber-400/30 cursor-pointer active:scale-95'
+                          }`}
+                        >
+                          <span>{isCurrent ? 'Active' : 'Open'}</span>
+                          {!isCurrent && <ArrowRight className="w-3 h-3" />}
                         </button>
                       </div>
-                    )}
-
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-smoke font-mono">
-                      <span className="truncate max-w-[160px] sm:max-w-xs text-smoke/80">
-                        {proj.videoName}
-                      </span>
-                      <span>·</span>
-                      <span>{proj.segmentCount} captions</span>
-                      <span>·</span>
-                      <span className="flex items-center gap-1 text-smoke/70">
-                        <Clock className="w-2.5 h-2.5" />
-                        <span>{formatRelativeTime(proj.updatedAt)}</span>
-                      </span>
                     </div>
-                  </div>
-
-                  {/* Right: Actions */}
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleDuplicate(proj.id)}
-                      className="p-2 rounded-lg text-smoke hover:text-bone hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Duplicate project"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(proj.id, proj.name)}
-                      className="p-2 rounded-lg text-smoke hover:text-crimson-2 hover:bg-white/5 transition-colors cursor-pointer"
-                      title="Delete project"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSelectProject(proj.id);
-                        onClose();
-                      }}
-                      disabled={isCurrent}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 transition-all ${
-                        isCurrent
-                          ? 'bg-white/5 text-smoke cursor-default'
-                          : 'bg-amber-400/15 border border-amber-400/30 text-amber-300 hover:bg-amber-400/30 cursor-pointer active:scale-95'
-                      }`}
-                    >
-                      <span>{isCurrent ? 'Active' : 'Open'}</span>
-                      {!isCurrent && <ArrowRight className="w-3 h-3" />}
-                    </button>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
+                  );
+                })
+              )}
+            </div>
+          </>
+        )}
       </motion.div>
     </div>
   );

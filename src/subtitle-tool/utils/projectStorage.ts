@@ -1,3 +1,4 @@
+import { workspaceKey } from '../../account/workspace';
 // ─── IndexedDB Project Storage (v2) — Epic Hertz Studio ─────────────────────
 // Multi-project persistent storage for video media + captions + styling.
 // Separates media blob (written once on load) from project metadata (debounced autosave)
@@ -150,7 +151,7 @@ export function openDB(): Promise<IDBDatabase> {
       return reject(new Error('IndexedDB not supported in this environment'));
     }
 
-    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    const req = indexedDB.open(workspaceKey(DB_NAME), DB_VERSION);
 
     req.onupgradeneeded = (e) => {
       const db = (e.target as IDBOpenDBRequest).result;
@@ -302,7 +303,8 @@ export async function saveProjectRecord(project: ProjectRecord): Promise<void> {
       };
       const req = store.put(updated);
 
-      req.onsuccess = () => resolve();
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
       req.onerror = () => {
         if (req.error?.name === 'QuotaExceededError') {
           reject(
@@ -338,7 +340,8 @@ export async function saveProjectMedia(id: string, file: File | Blob, name: stri
       };
       const req = store.put(record);
 
-      req.onsuccess = () => resolve();
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
       req.onerror = () => {
         if (req.error?.name === 'QuotaExceededError') {
           reject(

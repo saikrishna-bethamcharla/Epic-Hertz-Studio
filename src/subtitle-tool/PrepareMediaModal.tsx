@@ -1,3 +1,4 @@
+import { workspaceKey } from '../account/workspace';
 // ─── PrepareMediaModal ────────────────────────────────────────────────────────
 // ReplixCaptions-style pre-processing modal: video thumbnail preview, spoken language
 // selector, and Romanized (Tanglish/Hinglish) vs Native Script output toggle.
@@ -30,7 +31,7 @@ const LANGUAGES: Array<{ code: SpokenLanguage; label: string; nativeName: string
 
 function getInitialLanguage(): SpokenLanguage {
   try {
-    const saved = localStorage.getItem(PREF_LANG_KEY) as SpokenLanguage | null;
+    const saved = localStorage.getItem(workspaceKey(PREF_LANG_KEY)) as SpokenLanguage | null;
     if (saved && ['auto', 'en', 'te', 'hi', 'ta', 'kn', 'ml', 'mr', 'bn'].includes(saved)) {
       return saved;
     }
@@ -40,7 +41,7 @@ function getInitialLanguage(): SpokenLanguage {
 
 function getInitialScript(): ScriptOutput {
   try {
-    const saved = localStorage.getItem(PREF_SCRIPT_KEY) as ScriptOutput | null;
+    const saved = localStorage.getItem(workspaceKey(PREF_SCRIPT_KEY)) as ScriptOutput | null;
     if (saved === 'romanized' || saved === 'native') return saved;
   } catch {}
   return 'romanized';
@@ -63,14 +64,14 @@ export default function PrepareMediaModal({
   const handleLanguageChange = (lang: SpokenLanguage) => {
     setSpokenLanguage(lang);
     try {
-      localStorage.setItem(PREF_LANG_KEY, lang);
+      localStorage.setItem(workspaceKey(PREF_LANG_KEY), lang);
     } catch {}
   };
 
   const handleScriptChange = (script: ScriptOutput) => {
     setScriptOutput(script);
     try {
-      localStorage.setItem(PREF_SCRIPT_KEY, script);
+      localStorage.setItem(workspaceKey(PREF_SCRIPT_KEY), script);
     } catch {}
   };
 

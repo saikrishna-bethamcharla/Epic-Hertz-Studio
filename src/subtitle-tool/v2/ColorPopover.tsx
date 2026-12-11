@@ -1,3 +1,4 @@
+import { workspaceKey } from '../../account/workspace';
 // ─── Color Popover — Epic Hertz Studio v2 ─────────────────────────────────────
 import { useState, useEffect, useRef } from 'react';
 import { Pipette } from 'lucide-react';
@@ -15,7 +16,7 @@ const RECENT_COLORS_KEY = 'ehs.recent_colors.v2';
 
 function getRecentColors(): string[] {
   try {
-    const raw = localStorage.getItem(RECENT_COLORS_KEY);
+    const raw = localStorage.getItem(workspaceKey(RECENT_COLORS_KEY));
     if (raw) return JSON.parse(raw);
   } catch {}
   return ['#FFFFFF', '#FFE14D', '#F59E0B', '#EF4444', '#10B981', '#3B82F6', '#EC4899', '#000000'];
@@ -25,7 +26,7 @@ function addRecentColor(hex: string) {
   const current = getRecentColors().filter((c) => c.toLowerCase() !== hex.toLowerCase());
   const next = [hex, ...current].slice(0, 12);
   try {
-    localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(next));
+    localStorage.setItem(workspaceKey(RECENT_COLORS_KEY), JSON.stringify(next));
   } catch {}
 }
 

@@ -1,3 +1,4 @@
+import { workspaceKey } from '../../account/workspace';
 // ─── Font Popover — Epic Hertz Studio v2 ──────────────────────────────────────
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Star, Upload, Loader2, Check } from 'lucide-react';
@@ -16,7 +17,7 @@ const RECENT_FONTS_KEY = 'ehs.recent_fonts.v2';
 
 function getFavoriteFonts(): string[] {
   try {
-    const raw = localStorage.getItem(FAVORITE_FONTS_KEY);
+    const raw = localStorage.getItem(workspaceKey(FAVORITE_FONTS_KEY));
     if (raw) return JSON.parse(raw);
   } catch {}
   return ['montserrat', 'anton', 'poppins'];
@@ -24,7 +25,7 @@ function getFavoriteFonts(): string[] {
 
 function getRecentFonts(): string[] {
   try {
-    const raw = localStorage.getItem(RECENT_FONTS_KEY);
+    const raw = localStorage.getItem(workspaceKey(RECENT_FONTS_KEY));
     if (raw) return JSON.parse(raw);
   } catch {}
   return ['montserrat', 'anton', 'inter'];
@@ -66,7 +67,7 @@ export default function FontPopover({
     const next = favorites.includes(id) ? favorites.filter((f) => f !== id) : [...favorites, id];
     setFavorites(next);
     try {
-      localStorage.setItem(FAVORITE_FONTS_KEY, JSON.stringify(next));
+      localStorage.setItem(workspaceKey(FAVORITE_FONTS_KEY), JSON.stringify(next));
     } catch {}
   };
 
@@ -75,7 +76,7 @@ export default function FontPopover({
     const nextRecents = [id, ...recents.filter((r) => r !== id)].slice(0, 8);
     setRecents(nextRecents);
     try {
-      localStorage.setItem(RECENT_FONTS_KEY, JSON.stringify(nextRecents));
+      localStorage.setItem(workspaceKey(RECENT_FONTS_KEY), JSON.stringify(nextRecents));
     } catch {}
 
     setLoadingMap((prev) => ({ ...prev, [id]: true }));

@@ -1,3 +1,4 @@
+import { initializeWorkspace, workspaceKey } from '../src/account/workspace';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import {
@@ -69,6 +70,47 @@ describe('projectStorage: v2 Multi-project CRUD', () => {
     expect(list.length).toBe(2);
     expect(list[0].id).toBe('p2'); // most recently updated first
     expect(list[1].id).toBe('p1');
+  });
+
+  it('separates guest and signed-in projects even when their IDs match', async () => {
+    const record: ProjectRecord = {
+      id: 'project-default',
+      name: 'Guest project',
+      videoName: 'test.mp4',
+      videoType: 'video/mp4',
+      segmentCount: 0,
+      segments: [],
+      style: structuredClone(DEFAULT_STYLE),
+      spokenLanguage: 'en',
+      scriptOutput: 'native',
+      aspectRatio: '9:16',
+      schemaVersion: 4,
+      createdAt: 1,
+      updatedAt: 1,
+    };
+    const firstAccount = crypto.randomUUID();
+    const secondAccount = crypto.randomUUID();
+    try {
+      await saveProjectRecord(record);
+      expect(workspaceKey('preferences')).toBe('preferences');
+
+      initializeWorkspace(firstAccount);
+      expect(await listProjects()).toEqual([]);
+      await saveProjectRecord({ ...record, name: 'Account A project' });
+      await saveProjectMedia(record.id, new Blob(['A']), 'test.mp4');
+      expect(workspaceKey('preferences')).toContain(firstAccount);
+      expect((await loadProjectWithMedia(record.id))?.name).toBe('Account A project');
+
+      initializeWorkspace(secondAccount);
+      expect(await listProjects()).toEqual([]);
+      expect(await loadProjectWithMedia(record.id)).toBeNull();
+      expect(workspaceKey('preferences')).toContain(secondAccount);
+
+      initializeWorkspace(null);
+      expect((await listProjects()).map((project) => project.name)).toEqual(['Guest project']);
+    } finally {
+      initializeWorkspace(null);
+    }
   });
 
   it('saves and loads project with media file blob', async () => {

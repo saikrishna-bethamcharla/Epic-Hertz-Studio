@@ -1,3 +1,6 @@
+import type { User } from '@supabase/supabase-js';
+import AccountDialog from '../account/AccountDialog';
+import { UserRound } from 'lucide-react';
 // ─── SubtitleTool — Epic Hertz Studio ─────────────────────────────────────────
 // Full professional realtime auto-captioning studio matching ReplixCaptions reference:
 // - "Prepare your media" pre-processing modal with thumbnail, language selector & Tanglish toggle
@@ -65,16 +68,21 @@ import { DEFAULT_LOWER_THIRD } from './constants';
 import { getPhotoBlob, deletePhotoBlob } from './utils/projectStorage';
 
 export interface SubtitleToolProps {
+  accountUser?: User | null;
+  accountSignInFailed?: boolean;
   initialStage?: AppStage;
   initialVideoFile?: File | null;
   initialSegments?: Segment[];
 }
 
 export default function SubtitleTool({
+  accountUser,
+  accountSignInFailed = false,
   initialStage = 'idle',
   initialVideoFile = null,
   initialSegments = [],
 }: SubtitleToolProps = {}) {
+  const [isAccountOpen, setIsAccountOpen] = useState(accountSignInFailed);
   const [stage, setStage] = useState<AppStage>(initialStage);
   const [statusText, setStatusText] = useState('');
   const [burnProgress, setBurnProgress] = useState(0);
@@ -145,6 +153,7 @@ export default function SubtitleTool({
     handleDiscardDraft,
     refreshDraft,
     flushAutosaveNow,
+    navigateToSignIn,
     activeProjectId,
   } = useProjectAutosave({
     stage,
@@ -751,6 +760,21 @@ export default function SubtitleTool({
     stage === 'transcribing' ||
     stage === 'burning';
 
+  const openProjects = async () => {
+    await flushAutosaveNow();
+    setIsProjectManagerOpen(true);
+  };
+
+  const accountControl = accountUser !== undefined && (
+    <button type="button" onClick={() => setIsAccountOpen(true)}
+      aria-label={accountUser ? 'Your account' : 'Sign in'}
+      title={accountUser ? 'Your account' : 'Sign in'}
+      className="flex shrink-0 items-center gap-1.5 rounded-md border border-steel px-2 py-1.5 text-xs text-mist hover:text-amber-400">
+      <UserRound className="size-3.5" aria-hidden="true" />
+      <span className="hidden lg:inline">{accountUser ? 'Account' : 'Sign in'}</span>
+    </button>
+  );
+
   return (
     <div className="h-screen h-[100dvh] w-screen bg-ink text-bone flex flex-col overflow-hidden relative font-sans">
       {/* Background grain */}
@@ -825,6 +849,12 @@ export default function SubtitleTool({
         </Suspense>
       )}
 
+      {isAccountOpen && accountUser !== undefined && (
+        <AccountDialog user={accountUser} onClose={() => setIsAccountOpen(false)} beforeAccountChange={() => flushAutosaveNow(true)}
+          onOAuthRedirect={navigateToSignIn}
+          initialError={accountSignInFailed ? 'Sign-in did not complete. Choose a provider to try again.' : undefined} />
+      )}
+
       {/* ── Project Manager Modal ───────────────────────────────────────── */}
       {isProjectManagerOpen && (
         <Suspense fallback={null}>
@@ -837,6 +867,8 @@ export default function SubtitleTool({
               handleReset();
             }}
             currentProjectId={activeProjectId}
+            accountId={accountUser?.id}
+            onPrepareBackup={() => flushAutosaveNow(true)}
           />
         </Suspense>
       )}
@@ -856,6 +888,7 @@ export default function SubtitleTool({
 
           {/* Action Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5">
+            {accountControl}
             {stage === 'idle' && (
               <>
                 {videoFile && segments.length > 0 && (
@@ -871,7 +904,7 @@ export default function SubtitleTool({
                 )}
                 <button
                   type="button"
-                  onClick={() => setIsProjectManagerOpen(true)}
+                  onClick={openProjects}
                   className="px-3 py-1.5 text-xs text-smoke hover:text-bone hover:bg-white/10 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5 font-medium"
                   title="Manage all saved projects"
                 >
@@ -893,7 +926,7 @@ export default function SubtitleTool({
                 <button
                   type="button"
                   onClick={handleTryDemo}
-                  className="px-3.5 py-1.5 text-xs text-mist hover:text-white hover:bg-white/5 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5"
+                  className={`px-3.5 py-1.5 text-xs text-mist hover:text-white hover:bg-white/5 rounded-lg border border-white/10 transition-colors cursor-pointer items-center gap-1.5 ${accountUser === undefined ? 'flex' : 'hidden sm:flex'}`}
                 >
                   <Play className="w-3 h-3 text-amber-400 fill-amber-400" />
                   <span>Try Demo</span>
@@ -1037,9 +1070,10 @@ export default function SubtitleTool({
                 lastSavedAt={lastSavedAt}
                 onGoHome={handleGoHome}
                 onNewVideo={handleReset}
-                onOpenProjects={() => setIsProjectManagerOpen(true)}
+                onOpenProjects={openProjects}
                 onOpenShortcuts={() => setIsShortcutsOpen(true)}
                 onOpenExport={() => setIsExportModalOpen(true)}
+                accountControl={accountControl}
               />
 
               {isDesktop ? (

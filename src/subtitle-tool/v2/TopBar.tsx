@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 // ─── Workspace TopBar — Epic Hertz Studio v2 ──────────────────────────────────
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
@@ -30,6 +31,7 @@ interface TopBarProps {
   onOpenProjects?: () => void;
   onOpenShortcuts: () => void;
   onOpenExport: () => void;
+  accountControl?: ReactNode;
 }
 
 export default function TopBar({
@@ -46,6 +48,7 @@ export default function TopBar({
   onOpenProjects,
   onOpenShortcuts,
   onOpenExport,
+  accountControl,
 }: TopBarProps) {
   const [isEditingName, setIsEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(projectName);
@@ -262,6 +265,7 @@ export default function TopBar({
           </button>
         </AstryxTooltip>
 
+        {accountControl}
         <motion.button
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.97 }}
