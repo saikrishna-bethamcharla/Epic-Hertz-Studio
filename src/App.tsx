@@ -1,3 +1,4 @@
+import { loadPreferences } from './account/preferences';
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { hasAuthCallback, supabase } from './account/client';
@@ -7,6 +8,7 @@ import SubtitleTool from './subtitle-tool/SubtitleTool';
 export default function App() {
   const [session, setSession] = useState<Session | null>();
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false);
+  const [preferencesReady, setPreferencesReady] = useState(false);
   const workspace = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
@@ -31,10 +33,24 @@ export default function App() {
     if (switchingWorkspace) window.location.reload();
   }, [switchingWorkspace]);
 
-  if (supabase && (session === undefined || switchingWorkspace)) {
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadPreferences(userId)
+      .catch((error) => console.warn('Could not sync preferences', error))
+      .finally(() => {
+        if (active) setPreferencesReady(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
+
+  if (supabase && (session === undefined || switchingWorkspace || (userId && !preferencesReady))) {
     return (
       <main className="min-h-dvh grid place-items-center bg-ink text-mist" role="status">
-        Opening Epic Hertzâ€¦
+        Opening Epic Hertz...
       </main>
     );
   }

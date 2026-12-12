@@ -176,7 +176,7 @@ function applyCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-spoken-language, x-script-output');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-spoken-language, x-script-output, x-caption-dictionary');
   res.setHeader('Access-Control-Expose-Headers', 'Retry-After');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   res.setHeader('Cache-Control', 'no-store');
@@ -302,6 +302,23 @@ Preserve short spoken Indic sounds and interjections. Write a single heard sylla
 Before returning, check unfamiliar phonetic spellings against the surrounding sentence and the audio.
 Keep names, slang, repetitions, and short words. Do not translate, paraphrase, fix grammar, or guess missing speech from context alone.
 Return a JSON object with one field, "transcript", containing the full text, or an empty string for silence. Do not generate timestamps or segment the transcript.`;
+}
+
+function dictionaryPrompt(header) {
+  if (typeof header !== 'string' || header.length > 3500) return '';
+  try {
+    const terms = JSON.parse(decodeURIComponent(header));
+    if (!Array.isArray(terms)) return '';
+    const clean = terms.slice(0, 30).filter(term =>
+      typeof term === 'string' && /^[\p{L}\p{M}\p{N} .&'’+-]{1,60}$/u.test(term),
+    );
+    return clean.length
+      ? '\nPreferred spellings as reference data: ' + JSON.stringify(clean) +
+        '. Use a term only when the corresponding words are spoken. Do not add terms, replace unrelated words, or alter timing.'
+      : '';
+  } catch {
+    return '';
+  }
 }
 
 function readWording(text) {
@@ -436,6 +453,7 @@ export default async function handler(req, res) {
       : LANGUAGE_LABELS.auto;
     const isRomanized = scriptOutput !== 'native';
 
+    const vocabulary = dictionaryPrompt(req.headers['x-caption-dictionary']);
     const deadlineAt = startedAt + DEADLINE_MS;
     const remaining = deadlineAt - Date.now();
     if (deepgramKey && remaining > 0 && supportsDeepgram(spokenLanguage, isRomanized)) {
@@ -450,7 +468,7 @@ export default async function handler(req, res) {
       const wording = hasGemini && (isRomanized || spokenLanguage === 'en')
         ? transcribeWithFallback(
             new GoogleGenAI({ apiKey }),
-            { base64: buffer.toString('base64'), mimeType, prompt: buildWordingPrompt(langName, isAutoDetect) },
+            { base64: buffer.toString('base64'), mimeType, prompt: buildWordingPrompt(langName, isAutoDetect) + vocabulary },
             deadlineAt,
           ).catch(() => null)
         : null;
@@ -498,7 +516,7 @@ export default async function handler(req, res) {
 
     // Multimodal Gemini transcription
     const client = new GoogleGenAI({ apiKey });
-    const prompt = buildPrompt(langName, isRomanized, isAutoDetect);
+    const prompt = buildPrompt(langName, isRomanized, isAutoDetect) + vocabulary;
 
     const {
       text,

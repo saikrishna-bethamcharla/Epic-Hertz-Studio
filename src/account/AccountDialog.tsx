@@ -1,6 +1,10 @@
+import { readDictionary, writePreference } from './preferences';
+import { exportAccountData } from './accountData';
+import { removeAccountMedia } from './backups';
+import { clearWorkspaceOnDevice } from '../subtitle-tool/utils/projectStorage';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import type { User } from '@supabase/supabase-js';
+import type { User, UserIdentity } from '@supabase/supabase-js';
 import { X } from 'lucide-react';
 import { accountProviders, supabase } from './client';
 import { useModalA11y } from '../subtitle-tool/hooks/useModalA11y';
@@ -21,6 +25,8 @@ export default function AccountDialog({
   initialError?: string;
   onOAuthRedirect: (url: string) => void;
 }) {
+  const [dictionary, setDictionary] = useState(() => readDictionary().join('\n'));
+  const [confirmDelete, setConfirmDelete] = useState('');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -71,13 +77,68 @@ export default function AccountDialog({
     });
   }
 
-  function signOut() {
+  function signOut(scope: 'local' | 'global' = 'local') {
     if (!supabase) return;
     const auth = supabase.auth;
     void run(async () => {
       await beforeAccountChange();
-      const { error } = await auth.signOut({ scope: 'local' });
+      const { error } = await auth.signOut({ scope });
       if (error) throw error;
+    });
+  }
+
+  function unlinkMethod(identity: UserIdentity) {
+    const client = supabase;
+    if (!client || (user?.identities?.length ?? 0) < 2) return;
+    if (!window.confirm(`Remove ${identity.provider} as a sign-in method?`)) return;
+    void run(async () => {
+      const { error } = await client.auth.unlinkIdentity(identity);
+      if (error) throw error;
+      await client.auth.refreshSession();
+      setMessage('Sign-in method removed.');
+    });
+  }
+
+  function saveDictionary(event: FormEvent) {
+    event.preventDefault();
+    void run(async () => {
+      const terms = [
+        ...new Set(
+          dictionary
+            .split('\n')
+            .map((term) => term.trim())
+            .filter(Boolean),
+        ),
+      ];
+      if (
+        terms.length > 30 ||
+        encodeURIComponent(JSON.stringify(terms)).length > 3500 ||
+        terms.some((term) => !/^[\p{L}\p{M}\p{N} .&'’+-]{1,60}$/u.test(term))
+      ) {
+        throw new Error(
+          'Use up to 30 short terms, one per line, using letters, numbers, spaces or basic punctuation.',
+        );
+      }
+      await writePreference('dictionary', terms.join('\n'));
+      setDictionary(terms.join('\n'));
+      setMessage('Dictionary saved.');
+    });
+  }
+
+  function deleteAccount(event: FormEvent) {
+    event.preventDefault();
+    const client = supabase;
+    if (!client || !user || confirmDelete !== 'DELETE') return;
+    void run(async () => {
+      await beforeAccountChange();
+      await removeAccountMedia(user.id);
+      const { error } = await client.rpc('studio_delete_account');
+      if (error) throw error;
+      try {
+        clearWorkspaceOnDevice();
+      } finally {
+        await client.auth.signOut({ scope: 'local' });
+      }
     });
   }
 
@@ -89,7 +150,7 @@ export default function AccountDialog({
         aria-modal="true"
         aria-labelledby="account-title"
         tabIndex={-1}
-        className="w-full max-w-sm rounded-2xl border border-steel bg-ink-2 p-6 shadow-2xl sm:p-8"
+        className="max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-steel bg-ink-2 p-6 shadow-2xl sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <span className="grid size-10 place-items-center rounded-lg border border-amber-400/45 bg-ink text-xs font-bold tracking-wider text-amber-400">
@@ -114,9 +175,107 @@ export default function AccountDialog({
             : 'Save caption project backups to your account and keep your workspace separate on this device.'}
         </p>
         {user ? (
-          <button type="button" className={actionClass} onClick={signOut} disabled={busy}>
-            Sign out
-          </button>
+          <div className="space-y-5">
+            <form onSubmit={saveDictionary} className="space-y-2">
+              <label htmlFor="account-dictionary" className="block text-sm font-semibold text-bone">
+                Transcription dictionary
+              </label>
+              <p id="dictionary-help" className="text-xs text-mist">
+                Add names and preferred spellings, one per line. Terms help when they are spoken in
+                the audio.
+              </p>
+              <textarea
+                id="account-dictionary"
+                aria-describedby="dictionary-help"
+                rows={4}
+                value={dictionary}
+                onChange={(event) => setDictionary(event.target.value)}
+                className="w-full resize-y rounded-lg border border-steel bg-ink p-3 text-sm text-bone"
+                placeholder={'Epic Hertz\nAI thone'}
+              />
+              <button className={actionClass} disabled={busy}>
+                Save dictionary
+              </button>
+            </form>
+            <div className="space-y-2 border-t border-steel pt-4">
+              <h3 className="text-sm font-semibold text-bone">Sign-in methods</h3>
+              {user.identities?.map((identity) => (
+                <div
+                  key={identity.id}
+                  className="flex items-center justify-between gap-2 text-sm text-mist"
+                >
+                  <span className="capitalize">{identity.provider}</span>
+                  {(user.identities?.length ?? 0) > 1 && (
+                    <button
+                      type="button"
+                      className="rounded px-2 py-1 text-xs hover:bg-white/10"
+                      disabled={busy}
+                      onClick={() => unlinkMethod(identity)}
+                      aria-label={`Remove ${identity.provider} sign-in`}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </div>
+              ))}
+
+              <button
+                type="button"
+                className={actionClass}
+                onClick={() => signOut()}
+                disabled={busy}
+              >
+                Sign out
+              </button>
+              <button
+                type="button"
+                className={actionClass}
+                onClick={() => signOut('global')}
+                disabled={busy}
+              >
+                Sign out all devices
+              </button>
+              <button
+                type="button"
+                className={actionClass}
+                disabled={busy}
+                onClick={() => {
+                  void run(async () => {
+                    await beforeAccountChange();
+                    await exportAccountData(user);
+                    setMessage('Account data exported.');
+                  });
+                }}
+              >
+                Export account data
+              </button>
+              <p className="text-xs text-mist">
+                The export includes preferences, captions, and history as JSON. Source video files
+                are separate.
+              </p>
+            </div>
+            <details className="border-t border-steel pt-4">
+              <summary className="cursor-pointer text-sm text-crimson-2">Delete account</summary>
+              <form className="mt-3 space-y-2" onSubmit={deleteAccount}>
+                <label htmlFor="account-delete" className="block text-xs text-mist">
+                  Type DELETE to permanently remove your account, backups, and cloud media.
+                </label>
+                <input
+                  id="account-delete"
+                  autoComplete="off"
+                  value={confirmDelete}
+                  onChange={(event) => setConfirmDelete(event.target.value)}
+                  className="w-full rounded border border-steel bg-ink p-2 text-sm text-bone"
+                />
+                <button
+                  className={`${actionClass} text-crimson-2`}
+                  disabled={busy || confirmDelete !== 'DELETE'}
+                >
+                  Permanently delete account
+                </button>
+              </form>
+            </details>
+          </div>
         ) : (
           <div className="space-y-3">
             <button

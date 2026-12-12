@@ -66,15 +66,11 @@ export interface FullProject {
 // Backwards-compatible interface alias
 export type SavedProjectMeta = ProjectRecord;
 
-let activeDb: IDBDatabase | null = null;
+const activeDbs = new Map<string, IDBDatabase>();
 
 export function closeDB(): void {
-  if (activeDb) {
-    try {
-      activeDb.close();
-    } catch {}
-    activeDb = null;
-  }
+  for (const db of activeDbs.values()) db.close();
+  activeDbs.clear();
 }
 
 async function migrateLegacyIfPresent(db: IDBDatabase): Promise<void> {
@@ -145,13 +141,15 @@ async function migrateLegacyIfPresent(db: IDBDatabase): Promise<void> {
   });
 }
 
-export function openDB(): Promise<IDBDatabase> {
+export function openDB(databaseName = workspaceKey(DB_NAME)): Promise<IDBDatabase> {
+  const existing = activeDbs.get(databaseName);
+  if (existing) return Promise.resolve(existing);
   return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
       return reject(new Error('IndexedDB not supported in this environment'));
     }
 
-    const req = indexedDB.open(workspaceKey(DB_NAME), DB_VERSION);
+    const req = indexedDB.open(databaseName, DB_VERSION);
 
     req.onupgradeneeded = (e) => {
       const db = (e.target as IDBOpenDBRequest).result;
@@ -176,13 +174,25 @@ export function openDB(): Promise<IDBDatabase> {
 
     req.onsuccess = async () => {
       const db = req.result;
-      activeDb = db;
+      const current = activeDbs.get(databaseName);
+      if (current) {
+        db.close();
+        resolve(current);
+        return;
+      }
       db.onversionchange = () => {
         db.close();
-        activeDb = null;
+        activeDbs.delete(databaseName);
       };
       await migrateLegacyIfPresent(db);
-      resolve(db);
+      const ready = activeDbs.get(databaseName);
+      if (ready) {
+        db.close();
+        resolve(ready);
+      } else {
+        activeDbs.set(databaseName, db);
+        resolve(db);
+      }
     };
 
     req.onerror = () => reject(req.error);
@@ -192,6 +202,61 @@ export function openDB(): Promise<IDBDatabase> {
 /**
  * Requests browser persistent storage to prevent eviction under disk pressure.
  */
+export async function importGuestProjects(): Promise<number> {
+  const destinationName = workspaceKey(DB_NAME);
+  if (destinationName === DB_NAME) throw new Error('Sign in before importing guest projects.');
+  const guest = await openDB(DB_NAME);
+  const stores = [PROJECTS_STORE, MEDIA_STORE, CUSTOM_FONTS_STORE, PHOTOS_STORE];
+  try {
+    const source = guest.transaction(stores, 'readonly');
+    const records = await Promise.all(stores.map((name) => new Promise<any[]>((resolve, reject) => {
+      const req = source.objectStore(name).getAll();
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    })));
+    const db = await openDB(destinationName);
+    return await new Promise<number>((resolve, reject) => {
+      const tx = db.transaction(stores, 'readwrite');
+      let imported = 0;
+      const check = tx.objectStore(PROJECTS_STORE).getAllKeys();
+      check.onsuccess = () => {
+        const existing = new Set(check.result);
+        const media = new Map(records[1].map((item) => [item.id, item]));
+        for (const project of records[0]) {
+          const id = `guest-${project.id}`;
+          if (existing.has(id) || !media.has(project.id)) continue;
+          tx.objectStore(PROJECTS_STORE).add({ ...project, id });
+          tx.objectStore(MEDIA_STORE).add({ ...media.get(project.id), id });
+          imported++;
+        }
+        if (!imported) return;
+        for (const [index, key] of [[2, 'name'], [3, 'id']] as const) {
+          const store = tx.objectStore(stores[index]);
+          for (const asset of records[index]) {
+            const req = store.getKey(asset[key]);
+            req.onsuccess = () => { if (req.result === undefined) store.add(asset); };
+          }
+        }
+      };
+      tx.oncomplete = () => resolve(imported);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    guest.close();
+    activeDbs.delete(DB_NAME);
+  }
+}
+
+export function clearWorkspaceOnDevice() {
+  const name = workspaceKey(DB_NAME);
+  if (name === DB_NAME) return;
+  closeDB();
+  indexedDB.deleteDatabase(name);
+  for (const key of Object.keys(localStorage)) {
+    if (key.endsWith(name.slice(DB_NAME.length))) localStorage.removeItem(key);
+  }
+}
+
 export async function requestPersistentStorage(): Promise<{
   persisted: boolean;
   usageBytes?: number;

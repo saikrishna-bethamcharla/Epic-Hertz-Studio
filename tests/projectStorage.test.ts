@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import 'fake-indexeddb/auto';
 import {
   openDB,
+  importGuestProjects,
   closeDB,
   listProjects,
   saveProjectRecord,
@@ -108,6 +109,28 @@ describe('projectStorage: v2 Multi-project CRUD', () => {
 
       initializeWorkspace(null);
       expect((await listProjects()).map((project) => project.name)).toEqual(['Guest project']);
+    } finally {
+      initializeWorkspace(null);
+    }
+  });
+
+  it('imports a guest draft with source media once and preserves the guest copy', async () => {
+    const id = 'guest-source';
+    const record: ProjectRecord = {
+      id, name: 'Guest draft', videoName: 'test.mp4', videoType: 'video/mp4',
+      segments: [], segmentCount: 0, style: structuredClone(DEFAULT_STYLE),
+      spokenLanguage: 'te', scriptOutput: 'romanized', aspectRatio: '9:16',
+      schemaVersion: 4, createdAt: 1, updatedAt: 1,
+    };
+    try {
+      await saveProjectRecord(record);
+      await saveProjectMedia(id, new Blob(['video'], { type: 'video/mp4' }), 'test.mp4');
+      initializeWorkspace(crypto.randomUUID());
+      expect(await importGuestProjects()).toBe(1);
+      expect(await importGuestProjects()).toBe(0);
+      expect((await loadProjectWithMedia(`guest-${id}`))?.videoFile.size).toBe(5);
+      initializeWorkspace(null);
+      expect((await listProjects()).map((project) => project.id)).toEqual([id]);
     } finally {
       initializeWorkspace(null);
     }

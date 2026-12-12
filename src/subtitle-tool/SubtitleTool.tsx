@@ -1,3 +1,4 @@
+import MyStudio from '../account/MyStudio';
 import type { User } from '@supabase/supabase-js';
 import AccountDialog from '../account/AccountDialog';
 import { UserRound } from 'lucide-react';
@@ -46,7 +47,7 @@ import {
 } from './constants';
 
 import { createDemoVideo } from './utils/createDemoVideo';
-import { saveMediaAsset, formatRelativeTime, listCustomFonts } from './utils/projectStorage';
+import { saveMediaAsset, setActiveProjectId, formatRelativeTime, listCustomFonts } from './utils/projectStorage';
 import { extractAudio } from './utils/extractAudio';
 import { refineSegmentsFromAudioWithMetrics } from './utils/alignWords';
 import { usePlayback } from './hooks/usePlayback';
@@ -82,6 +83,7 @@ export default function SubtitleTool({
   initialVideoFile = null,
   initialSegments = [],
 }: SubtitleToolProps = {}) {
+  const [cloudProjectsFirst, setCloudProjectsFirst] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(accountSignInFailed);
   const [stage, setStage] = useState<AppStage>(initialStage);
   const [statusText, setStatusText] = useState('');
@@ -143,6 +145,7 @@ export default function SubtitleTool({
   });
 
   const {
+    backupStatus,
     saveStatus,
     lastSavedAt,
     savedDraft,
@@ -156,6 +159,7 @@ export default function SubtitleTool({
     navigateToSignIn,
     activeProjectId,
   } = useProjectAutosave({
+    accountId: accountUser?.id,
     stage,
     videoFile,
     segments,
@@ -655,6 +659,11 @@ export default function SubtitleTool({
 
   // ── 1. File Selected → Go to 'configuring' modal ─────────────────────────
   const handleFileDrop = useCallback((file: File) => {
+    setActiveProjectId(`proj-${crypto.randomUUID()}`);
+    setSegments([]);
+    setHistory([]);
+    setRedoStack([]);
+    setLowerThirds([]);
     setVideoFile(file);
     setProjectName(file.name.replace(/\.[^/.]+$/, ''));
     setError(null);
@@ -677,6 +686,9 @@ export default function SubtitleTool({
     try {
       setError(null);
       const file = await createDemoVideo();
+      setActiveProjectId(`proj-${crypto.randomUUID()}`);
+      setProjectName('Sample Video');
+      setLowerThirds([]);
       setVideoFile(file);
       saveMediaAsset(file, file.name);
       setSpokenLanguage('te');
@@ -760,7 +772,8 @@ export default function SubtitleTool({
     stage === 'transcribing' ||
     stage === 'burning';
 
-  const openProjects = async () => {
+  const openProjects = async (cloudFirst = false) => {
+    setCloudProjectsFirst(cloudFirst);
     await flushAutosaveNow();
     setIsProjectManagerOpen(true);
   };
@@ -771,7 +784,7 @@ export default function SubtitleTool({
       title={accountUser ? 'Your account' : 'Sign in'}
       className="flex shrink-0 items-center gap-1.5 rounded-md border border-steel px-2 py-1.5 text-xs text-mist hover:text-amber-400">
       <UserRound className="size-3.5" aria-hidden="true" />
-      <span className="hidden lg:inline">{accountUser ? 'Account' : 'Sign in'}</span>
+      <span className={stage === 'editing' ? 'hidden lg:inline' : ''}>{accountUser ? 'Account' : 'Sign in'}</span>
     </button>
   );
 
@@ -868,6 +881,7 @@ export default function SubtitleTool({
             }}
             currentProjectId={activeProjectId}
             accountId={accountUser?.id}
+            cloudFirst={cloudProjectsFirst}
             onPrepareBackup={() => flushAutosaveNow(true)}
           />
         </Suspense>
@@ -889,7 +903,7 @@ export default function SubtitleTool({
           {/* Action Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5">
             {accountControl}
-            {stage === 'idle' && (
+            {stage === 'idle' && accountUser === undefined && (
               <>
                 {videoFile && segments.length > 0 && (
                   <button
@@ -904,7 +918,7 @@ export default function SubtitleTool({
                 )}
                 <button
                   type="button"
-                  onClick={openProjects}
+                  onClick={() => { void openProjects(); }}
                   className="px-3 py-1.5 text-xs text-smoke hover:text-bone hover:bg-white/10 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5 font-medium"
                   title="Manage all saved projects"
                 >
@@ -995,7 +1009,7 @@ export default function SubtitleTool({
               transition={{ duration: 0.25 }}
             >
               {/* Saved Project Draft Recovery Banner */}
-              {savedDraft && (
+              {savedDraft && accountUser === undefined && (
                 <div
                   role="region"
                   aria-label="Saved project draft banner"
@@ -1042,7 +1056,22 @@ export default function SubtitleTool({
                     </div>
                   }
                 >
-                  <LandingScrollCraft onFileSelect={handleFileDrop} onTryDemo={handleTryDemo} />
+                  {accountUser ? (
+                    <MyStudio
+                      onNewVideo={handleFileDrop}
+                      onOpenProject={handleSelectProject}
+                      onOpenCloud={() => { void openProjects(true); }}
+                      onManageProjects={() => { void openProjects(); }}
+                      onTryDemo={handleTryDemo}
+                      onResume={videoFile && segments.length ? () => setStage('editing') : savedDraft ? handleResumeProject : undefined}
+                    />
+                  ) : (
+                    <LandingScrollCraft
+                      onFileSelect={handleFileDrop}
+                      onTryDemo={handleTryDemo}
+                      onSignIn={accountUser === null ? () => setIsAccountOpen(true) : undefined}
+                    />
+                  )}
                 </Suspense>
               </div>
             </motion.div>
@@ -1067,10 +1096,11 @@ export default function SubtitleTool({
                 onUndo={handleUndo}
                 onRedo={handleRedo}
                 saveStatus={saveStatus}
+                backupStatus={accountUser ? backupStatus : undefined}
                 lastSavedAt={lastSavedAt}
                 onGoHome={handleGoHome}
                 onNewVideo={handleReset}
-                onOpenProjects={openProjects}
+                onOpenProjects={() => { void openProjects(); }}
                 onOpenShortcuts={() => setIsShortcutsOpen(true)}
                 onOpenExport={() => setIsExportModalOpen(true)}
                 accountControl={accountControl}
@@ -1116,7 +1146,10 @@ export default function SubtitleTool({
                             onSegmentOverrideChange={handleSegmentOverride}
                             spokenLanguage={spokenLanguage}
                             scriptOutput={scriptOutput}
-                            onRetranscribe={() => setStage('configuring')}
+                            onRetranscribe={async () => {
+                              await flushAutosaveNow();
+                              setStage('configuring');
+                            }}
                             scope={scope}
                             onScopeChange={setScope}
                             onClearAllOverrides={handleClearAllOverrides}

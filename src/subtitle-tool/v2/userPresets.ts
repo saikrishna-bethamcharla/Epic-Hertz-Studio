@@ -1,4 +1,4 @@
-import { workspaceKey } from '../../account/workspace';
+import { readPreference, setPreference } from '../../account/preferences';
 // ─── User Presets & Brand Storage — Epic Hertz Studio v2 ──────────────────────
 import type { CaptionStyle, LowerThirdSpec } from '../engine/spec';
 import type { CaptionTemplate } from '../engine/templateSchema';
@@ -16,7 +16,7 @@ export interface LowerThirdPreset {
 
 export function getLowerThirdPresets(): LowerThirdPreset[] {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_LOWER_THIRD_PRESETS));
+    const raw = readPreference(STORAGE_KEY_LOWER_THIRD_PRESETS);
     if (raw) return JSON.parse(raw);
   } catch (e) {
     console.warn('Failed to load lower third presets:', e);
@@ -28,7 +28,7 @@ export function saveLowerThirdPreset(preset: LowerThirdPreset): LowerThirdPreset
   const current = getLowerThirdPresets().filter((p) => p.id !== preset.id);
   const updated = [preset, ...current];
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_LOWER_THIRD_PRESETS), JSON.stringify(updated));
+    setPreference(STORAGE_KEY_LOWER_THIRD_PRESETS, JSON.stringify(updated));
   } catch (e) {
     console.warn('Failed to save lower third preset:', e);
   }
@@ -38,7 +38,7 @@ export function saveLowerThirdPreset(preset: LowerThirdPreset): LowerThirdPreset
 export function deleteLowerThirdPreset(id: string): LowerThirdPreset[] {
   const updated = getLowerThirdPresets().filter((p) => p.id !== id);
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_LOWER_THIRD_PRESETS), JSON.stringify(updated));
+    setPreference(STORAGE_KEY_LOWER_THIRD_PRESETS, JSON.stringify(updated));
   } catch (e) {
     console.warn('Failed to delete lower third preset:', e);
   }
@@ -78,7 +78,7 @@ export const DEFAULT_LAYOUT: WorkspaceLayout = {
 
 export function getStoredLayout(): WorkspaceLayout {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_LAYOUT));
+    const raw = readPreference(STORAGE_KEY_LAYOUT);
     if (raw) {
       const parsed = JSON.parse(raw);
       const timelineHeight =
@@ -95,7 +95,7 @@ export function getStoredLayout(): WorkspaceLayout {
 
 export function saveStoredLayout(layout: WorkspaceLayout) {
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_LAYOUT), JSON.stringify(layout));
+    setPreference(STORAGE_KEY_LAYOUT, JSON.stringify(layout));
   } catch (e) {
     console.warn('Failed to save layout to storage:', e);
   }
@@ -103,7 +103,7 @@ export function saveStoredLayout(layout: WorkspaceLayout) {
 
 export function getUserPresets(): UserPreset[] {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_PRESETS));
+    const raw = readPreference(STORAGE_KEY_PRESETS);
     if (raw) return JSON.parse(raw);
   } catch (e) {
     console.warn('Failed to load user presets:', e);
@@ -115,7 +115,7 @@ export function saveUserPreset(preset: UserPreset): UserPreset[] {
   const current = getUserPresets().filter((p) => p.id !== preset.id);
   const updated = [preset, ...current];
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_PRESETS), JSON.stringify(updated));
+    setPreference(STORAGE_KEY_PRESETS, JSON.stringify(updated));
   } catch (e) {
     console.warn('Failed to save user preset:', e);
   }
@@ -125,7 +125,7 @@ export function saveUserPreset(preset: UserPreset): UserPreset[] {
 export function deleteUserPreset(id: string): UserPreset[] {
   const updated = getUserPresets().filter((p) => p.id !== id);
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_PRESETS), JSON.stringify(updated));
+    setPreference(STORAGE_KEY_PRESETS, JSON.stringify(updated));
   } catch (e) {
     console.warn('Failed to delete user preset:', e);
   }
@@ -134,7 +134,7 @@ export function deleteUserPreset(id: string): UserPreset[] {
 
 export function getFavoritePresetIds(): string[] {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_FAVORITES));
+    const raw = readPreference(STORAGE_KEY_FAVORITES);
     if (raw) return JSON.parse(raw);
   } catch (e) {
     console.warn('Failed to load favorites:', e);
@@ -146,7 +146,7 @@ export function toggleFavoritePresetId(id: string): string[] {
   const current = getFavoritePresetIds();
   const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id];
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_FAVORITES), JSON.stringify(next));
+    setPreference(STORAGE_KEY_FAVORITES, JSON.stringify(next));
   } catch (e) {
     console.warn('Failed to update favorites:', e);
   }
@@ -155,7 +155,7 @@ export function toggleFavoritePresetId(id: string): string[] {
 
 export function getRecentPresetIds(): string[] {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_RECENTS));
+    const raw = readPreference(STORAGE_KEY_RECENTS);
     if (raw) return JSON.parse(raw);
   } catch (e) {
     console.warn('Failed to load recents:', e);
@@ -167,7 +167,7 @@ export function addRecentPresetId(id: string): string[] {
   const current = getRecentPresetIds().filter((x) => x !== id);
   const next = [id, ...current].slice(0, 8);
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_RECENTS), JSON.stringify(next));
+    setPreference(STORAGE_KEY_RECENTS, JSON.stringify(next));
   } catch (e) {
     console.warn('Failed to save recent presets:', e);
   }
@@ -187,7 +187,7 @@ export const DEFAULT_BRAND_COLORS = [
 
 export function getBrandColors(): string[] {
   try {
-    const raw = localStorage.getItem(workspaceKey(STORAGE_KEY_BRAND_COLORS));
+    const raw = readPreference(STORAGE_KEY_BRAND_COLORS);
     if (raw) return JSON.parse(raw);
   } catch (e) {
     console.warn('Failed to load brand colors:', e);
@@ -197,7 +197,7 @@ export function getBrandColors(): string[] {
 
 export function saveBrandColors(colors: string[]): string[] {
   try {
-    localStorage.setItem(workspaceKey(STORAGE_KEY_BRAND_COLORS), JSON.stringify(colors));
+    setPreference(STORAGE_KEY_BRAND_COLORS, JSON.stringify(colors));
   } catch (e) {
     console.warn('Failed to save brand colors:', e);
   }
@@ -272,7 +272,7 @@ export function importUserPresetsFromJson(jsonStr: string): {
     }
 
     try {
-      localStorage.setItem(workspaceKey(STORAGE_KEY_PRESETS), JSON.stringify(Array.from(presetMap.values())));
+      setPreference(STORAGE_KEY_PRESETS, JSON.stringify(Array.from(presetMap.values())));
     } catch (e) {
       console.warn('Failed to batch save imported presets:', e);
     }
@@ -304,8 +304,7 @@ export function importUserPresetsFromJson(jsonStr: string): {
     }
 
     try {
-      localStorage.setItem(
-        workspaceKey(STORAGE_KEY_LOWER_THIRD_PRESETS),
+      setPreference(STORAGE_KEY_LOWER_THIRD_PRESETS,
         JSON.stringify(Array.from(ltMap.values())),
       );
     } catch (e) {

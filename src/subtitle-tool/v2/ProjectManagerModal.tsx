@@ -1,5 +1,5 @@
 import CloudProjects from '../../account/CloudProjects';
-import { saveBackup } from '../../account/backups';
+import { saveBackup, uploadCloudMedia } from '../../account/backups';
 // ─── Project Manager Modal — Epic Hertz Studio v2 ───────────────────────────
 // Multiple projects manager: search, open, duplicate, rename, delete, and view storage usage.
 
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import {
   getProject,
+  loadProjectWithMedia,
   listProjects,
   deleteProject,
   duplicateProject,
@@ -38,6 +39,7 @@ interface ProjectManagerModalProps {
   onSelectProject: (id: string) => void;
   onNewProject: () => void;
   accountId?: string;
+  cloudFirst?: boolean;
   onPrepareBackup?: () => Promise<void>;
 }
 
@@ -48,9 +50,10 @@ export default function ProjectManagerModal({
   onSelectProject,
   onNewProject,
   accountId,
+  cloudFirst = false,
   onPrepareBackup,
 }: ProjectManagerModalProps) {
-  const [showCloud, setShowCloud] = useState(false);
+  const [showCloud, setShowCloud] = useState(cloudFirst);
   const [backingUp, setBackingUp] = useState(false);
   const [backupMessage, setBackupMessage] = useState('');
   const [backupError, setBackupError] = useState('');
@@ -97,7 +100,7 @@ export default function ProjectManagerModal({
 
   if (!isOpen) return null;
 
-  const handleBackup = async (id: string) => {
+  const handleBackup = async (id: string, includeMedia = false) => {
     if (!accountId) return;
     setBackingUp(true);
     setBackupMessage('');
@@ -107,9 +110,19 @@ export default function ProjectManagerModal({
       const project = await getProject(id);
       if (!project) throw new Error('Project no longer exists.');
       await saveBackup(accountId, project);
+      if (includeMedia) {
+        const full = await loadProjectWithMedia(id);
+        if (!full) throw new Error('The source media is unavailable on this device.');
+        await uploadCloudMedia(accountId, id, full.videoFile, (percent) =>
+          setBackupMessage(`Uploading media… ${percent}%`),
+        );
+      }
       setBackupMessage(`Backup saved for ${project.name}.`);
-    } catch {
-      setBackupError('Could not save the account backup. Try again.');
+    } catch (error) {
+      setBackupError(
+        error instanceof Error ? error.message : 'Could not save the account backup. Try again.',
+      );
+      setBackupMessage('');
     } finally {
       setBackingUp(false);
     }
@@ -337,17 +350,29 @@ export default function ProjectManagerModal({
                       {/* Right: Actions */}
                       <div className="flex items-center gap-1.5 shrink-0">
                         {accountId && (
-                          <button
-                            type="button"
-                            disabled={backingUp}
-                            onClick={() => {
-                              void handleBackup(proj.id);
-                            }}
-                            aria-label={`Back up ${proj.name} to account`}
-                            className="rounded-lg px-2 py-1.5 text-xs text-mist hover:text-amber-400 disabled:opacity-50"
-                          >
-                            Back up
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={backingUp}
+                              onClick={() => {
+                                void handleBackup(proj.id);
+                              }}
+                              aria-label={`Back up ${proj.name} to account`}
+                              className="rounded-lg px-2 py-1.5 text-xs text-mist hover:text-amber-400 disabled:opacity-50"
+                            >
+                              Back up
+                            </button>
+                            <button
+                              type="button"
+                              disabled={backingUp}
+                              onClick={() => {
+                                void handleBackup(proj.id, true);
+                              }}
+                              className="rounded-lg px-2 py-1.5 text-xs text-mist hover:text-amber-400 disabled:opacity-50"
+                            >
+                              Upload source
+                            </button>
+                          </>
                         )}
                         <button
                           type="button"

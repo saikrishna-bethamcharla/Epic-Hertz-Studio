@@ -24,6 +24,7 @@ interface TopBarProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
+  backupStatus?: 'idle' | 'saved' | 'error';
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   lastSavedAt: number | null;
   onGoHome?: () => void;
@@ -42,6 +43,7 @@ export default function TopBar({
   onUndo,
   onRedo,
   saveStatus,
+  backupStatus,
   lastSavedAt,
   onGoHome,
   onNewVideo,
@@ -265,6 +267,7 @@ export default function TopBar({
           </button>
         </AstryxTooltip>
 
+        {backupStatus === 'error' && <span role="status" className="hidden text-xs text-crimson-2 sm:inline">Cloud backup pending</span>}
         {accountControl}
         <motion.button
           whileHover={{ scale: 1.03 }}

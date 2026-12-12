@@ -1,3 +1,4 @@
+import { readDictionary } from '../../account/preferences';
 // ─── Epic Hertz Studio Cloud AI Client ──────────────────────────────────────
 // Routes audio through the serverless proxy (/api/transcribe).
 // Long audio is split at natural pauses into upload-sized chunks, transcribed
@@ -133,6 +134,9 @@ export async function transcribeAudio(
     'x-spoken-language': spokenLanguage,
     'x-script-output': scriptOutput,
   };
+
+  const terms = readDictionary();
+  if (terms.length) headers['x-caption-dictionary'] = encodeURIComponent(JSON.stringify(terms));
 
   // Split at pauses so every piece fits the server's request-size limit.
   const chunks: AudioChunk[] = await splitWavForUpload(audioBlob);

@@ -1,3 +1,4 @@
+import { saveBackup } from '../../account/backups';
 // ─── useProjectAutosave Hook — Epic Hertz Studio ────────────────────────────
 // Handles IndexedDB v2 debounced autosave, project restoration, and multi-project lifecycle.
 
@@ -13,6 +14,7 @@ import type {
 } from '../types';
 import {
   saveProjectMeta,
+  getProject,
   getSavedProjectMeta,
   restoreFullProject,
   clearSavedProject,
@@ -23,6 +25,7 @@ import {
 } from '../utils/projectStorage';
 
 export interface UseProjectAutosaveParams {
+  accountId?: string;
   stage: AppStage;
   videoFile: File | null;
   segments: Segment[];
@@ -48,6 +51,7 @@ export interface UseProjectAutosaveParams {
 }
 
 export function useProjectAutosave({
+  accountId,
   stage,
   videoFile,
   segments,
@@ -72,6 +76,7 @@ export function useProjectAutosave({
   setError,
 }: UseProjectAutosaveParams) {
   const allowAuthNavigation = useRef(false);
+  const [backupStatus, setBackupStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [lastSavedAt, setLastSavedAt] = useState<number | null>(null);
   const [savedDraft, setSavedDraft] = useState<SavedProjectMeta | null>(null);
@@ -131,6 +136,21 @@ export function useProjectAutosave({
     lowerThirds,
   ]);
 
+  useEffect(() => {
+    if (!accountId || stage !== 'editing' || !videoFile || !lastSavedAt) return;
+    const id = getActiveProjectId();
+    const timer = setTimeout(async () => {
+      try {
+        const project = await getProject(id);
+        if (project) await saveBackup(accountId, project);
+        setBackupStatus('saved');
+      } catch {
+        setBackupStatus('error');
+      }
+    }, 5_000);
+    return () => clearTimeout(timer);
+  }, [accountId, lastSavedAt, stage, videoFile]);
+
   // Explicitly flush active project to IndexedDB immediately (e.g. before navigating to Home)
   const flushAutosaveNow = useCallback(async (requireSuccess = false) => {
     if (stage !== 'editing' || !videoFile || segments.length === 0) return;
@@ -148,6 +168,15 @@ export function useProjectAutosave({
         lowerThirds,
         updatedAt: Date.now(),
       });
+      if (accountId) {
+        const project = await getProject(getActiveProjectId());
+        if (project) {
+          await saveBackup(accountId, project).then(
+            () => setBackupStatus('saved'),
+            () => setBackupStatus('error'),
+          );
+        }
+      }
       setSaveStatus('saved');
       setLastSavedAt(Date.now());
     } catch (err) {
@@ -156,6 +185,7 @@ export function useProjectAutosave({
       if (requireSuccess) throw new Error('Could not save your open project. Try again before switching workspaces.');
     }
   }, [
+    accountId,
     stage,
     videoFile,
     segments,
@@ -286,6 +316,7 @@ export function useProjectAutosave({
   }, []);
 
   return {
+    backupStatus,
     saveStatus,
     lastSavedAt,
     savedDraft,

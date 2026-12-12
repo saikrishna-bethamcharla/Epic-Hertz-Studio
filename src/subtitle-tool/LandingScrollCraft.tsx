@@ -16,6 +16,7 @@ import type { ScriptOutput } from './types';
 interface LandingScrollCraftProps {
   onFileSelect: (file: File) => void;
   onTryDemo?: () => void;
+  onSignIn?: () => void;
 }
 
 const DEMO_SCRIPTS: Record<
@@ -135,7 +136,7 @@ const SHOWCASE_STYLES: Array<{
   },
 ];
 
-export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingScrollCraftProps) {
+export default function LandingScrollCraft({ onFileSelect, onTryDemo, onSignIn }: LandingScrollCraftProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -236,9 +237,9 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
 
   return (
     <div
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
+      onDragOver={onSignIn ? undefined : handleDragOver}
+      onDragLeave={onSignIn ? undefined : handleDragLeave}
+      onDrop={onSignIn ? undefined : handleDrop}
       className="studio-surface-scroll relative w-full h-full overflow-y-auto overflow-x-hidden bg-ink text-bone font-sans selection:bg-amber-400 selection:text-black"
       style={{ scrollBehavior: shouldReduceMotion ? 'auto' : 'smooth' }}
     >
@@ -298,11 +299,11 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <button
                 type="button"
-                onClick={() => fileInputRef.current?.click()}
+                onClick={onSignIn ?? (() => fileInputRef.current?.click())}
                 className="px-6 py-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-semibold text-sm tracking-wide shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Upload className="w-4 h-4 text-black" />
-                <span>Upload Video</span>
+                <span>{onSignIn ? 'Sign in' : 'Upload Video'}</span>
               </button>
 
               <button
@@ -711,12 +712,11 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             <div className="p-5 rounded-xl bg-ink-2 border border-white/10 space-y-2">
               <div className="flex items-center justify-between font-mono text-xs">
                 <span className="text-mist">03 / Privacy by Design</span>
-                <span className="text-mist font-semibold">0 byte video upload</span>
+                <span className="text-mist font-semibold">Optional cloud storage</span>
               </div>
-              <h3 className="text-sm font-bold text-white">100% Client-Side Video</h3>
+              <h3 className="text-sm font-bold text-white">Local Video Editing</h3>
               <p className="text-xs text-mist leading-relaxed">
-                Video frames never leave your computer. Subtitle burning and MP4 export execute
-                directly on your machine.
+                Subtitle burning and MP4 export run on your device. Signed-in users can choose to upload a private source copy.
               </p>
             </div>
           </div>
@@ -732,6 +732,9 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
             Ready to Caption Your Next Video?
           </h2>
 
+          {onSignIn ? (
+            <button type="button" onClick={onSignIn} className="rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-ink hover:bg-amber-300">Sign in</button>
+          ) : (
           <div
             onClick={() => fileInputRef.current?.click()}
             className="group relative rounded-xl border border-dashed border-white/20 hover:border-amber-400/60 p-8 bg-ink-2/80 hover:bg-ink-2 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
@@ -754,6 +757,8 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo }: LandingS
               Select Video File
             </button>
           </div>
+
+          )}
 
           <div>
             <button
