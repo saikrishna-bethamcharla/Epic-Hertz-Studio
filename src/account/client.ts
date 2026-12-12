@@ -20,4 +20,5 @@ export const supabase =
 export const accountProviders = {
   github: import.meta.env.VITE_AUTH_GITHUB === 'true',
   email: import.meta.env.VITE_AUTH_EMAIL === 'true',
+  phone: import.meta.env.VITE_AUTH_PHONE === 'true',
 };

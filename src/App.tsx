@@ -1,3 +1,5 @@
+import PasswordRecovery from './account/PasswordRecovery';
+import { phoneRecoveryKey } from './account/PasswordSignIn';
 import { loadPreferences } from './account/preferences';
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
@@ -9,18 +11,28 @@ export default function App() {
   const [session, setSession] = useState<Session | null>();
   const [switchingWorkspace, setSwitchingWorkspace] = useState(false);
   const [preferencesReady, setPreferencesReady] = useState(false);
+  const [recoverPassword, setRecoverPassword] = useState(false);
   const workspace = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     if (!supabase) return;
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, next) => {
+    } = supabase.auth.onAuthStateChange((event, next) => {
       const id = next?.user.id ?? null;
       if (workspace.current !== undefined && workspace.current !== id) {
         // Give each document a single storage scope, including in-flight work.
         setSwitchingWorkspace(true);
         return;
+      }
+      if (
+        next &&
+        (event === 'PASSWORD_RECOVERY' ||
+          (next.user.phone &&
+            sessionStorage.getItem(phoneRecoveryKey)?.replace(/^\+/, '') ===
+              next.user.phone.replace(/^\+/, '')))
+      ) {
+        setRecoverPassword(true);
       }
       workspace.current = id;
       initializeWorkspace(id);
@@ -46,6 +58,17 @@ export default function App() {
       active = false;
     };
   }, [userId]);
+
+  if (session && recoverPassword && !switchingWorkspace) {
+    return (
+      <PasswordRecovery
+        onDone={() => {
+          sessionStorage.removeItem(phoneRecoveryKey);
+          setRecoverPassword(false);
+        }}
+      />
+    );
+  }
 
   if (supabase && (session === undefined || switchingWorkspace || (userId && !preferencesReady))) {
     return (

@@ -27,3 +27,7 @@ Apply `migrations/202612120001_studio_workspace.sql` after the original backup m
 - Export account data. Verify deletion with a disposable account, including preferences, versions, private media and the account itself.
 
 Backups keep the 25 most recent distinct caption states. Private source uploads are opt-in and capped at 50 MB per file on the current storage plan. Account exports contain JSON project data and metadata. Uploaded video files are separate.
+
+## Email and mobile passwords
+
+Email/password and recovery use the enabled Supabase Email provider. For public confirmation and reset delivery, configure your own SMTP provider in Supabase Auth. The hosted default only delivers to project team addresses. Mobile signup, sign-in and recovery require an enabled Phone provider, configured SMS delivery, and `VITE_AUTH_PHONE=true`.
