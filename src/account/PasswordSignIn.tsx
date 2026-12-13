@@ -10,32 +10,37 @@ export const primaryAuthClass =
   'min-h-11 w-full rounded-lg bg-amber-400 px-4 text-sm font-semibold text-ink transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-50 motion-reduce:transition-none';
 export const phoneRecoveryKey = 'ehs.phone-password-recovery';
 
-type Mode = 'sign-in' | 'create' | 'forgot' | 'verify-signup' | 'verify-reset';
+export type AuthMode = 'sign-in' | 'create' | 'forgot' | 'verify-signup' | 'verify-reset';
 
 export default function PasswordSignIn({
+  mode,
+  onModeChange,
   busy,
   run,
   onMessage,
   redirectTo,
   beforeSignIn,
 }: {
+  mode: AuthMode;
+  onModeChange: (mode: AuthMode) => void;
   busy: boolean;
   run: (action: () => Promise<void>) => Promise<void>;
   onMessage: (message: string) => void;
   redirectTo: string;
   beforeSignIn: () => Promise<void>;
 }) {
-  const [mode, setMode] = useState<Mode>('sign-in');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [visible, setVisible] = useState(false);
   const [code, setCode] = useState('');
   const verifying = mode === 'verify-signup' || mode === 'verify-reset';
   const hasPassword = mode === 'sign-in' || mode === 'create';
 
-  function switchMode(next: Mode) {
-    setMode(next);
+  function switchMode(next: AuthMode) {
+    onModeChange(next);
     setPassword('');
+    setConfirmPassword('');
     setVisible(false);
     setCode('');
     onMessage('');
@@ -66,10 +71,13 @@ export default function PasswordSignIn({
             options: { shouldCreateUser: false },
           });
           if (error) throw error;
-          setMode('verify-reset');
+          onModeChange('verify-reset');
           onMessage('Enter the code sent to your mobile number.');
         }
         return;
+      }
+      if (mode === 'create' && password !== confirmPassword) {
+        throw new Error('The passwords do not match.');
       }
       await beforeSignIn();
       if (verifying) {
@@ -89,9 +97,10 @@ export default function PasswordSignIn({
         );
         if (error) throw error;
         setPassword('');
+        setConfirmPassword('');
         if (!data.session && isEmail) onMessage('Check your inbox to confirm your account.');
         if (!data.session && !isEmail) {
-          setMode('verify-signup');
+          onModeChange('verify-signup');
           onMessage('Enter the code sent to your mobile number.');
         }
       } else {
@@ -105,15 +114,6 @@ export default function PasswordSignIn({
 
   return (
     <form className="space-y-3" onSubmit={submit}>
-      {mode !== 'sign-in' && (
-        <h3 className="text-sm font-semibold text-bone">
-          {mode === 'forgot'
-            ? 'Reset your password'
-            : verifying
-              ? 'Verify your mobile number'
-              : 'Create an account'}
-        </h3>
-      )}
       <div className="space-y-1">
         <label htmlFor="account-identifier" className="text-sm font-medium text-bone">
           Email or mobile number
@@ -180,6 +180,24 @@ export default function PasswordSignIn({
           </div>
         </div>
       )}
+      {mode === 'create' && (
+        <div className="space-y-1">
+          <label htmlFor="account-confirm-password" className="text-sm font-medium text-bone">
+            Confirm password
+          </label>
+          <input
+            id="account-confirm-password"
+            type={visible ? 'text' : 'password'}
+            autoComplete="new-password"
+            required
+            minLength={8}
+            disabled={busy}
+            className={fieldClass}
+            value={confirmPassword}
+            onChange={(event) => setConfirmPassword(event.target.value)}
+          />
+        </div>
+      )}
       {verifying && (
         <div className="space-y-1">
           <label htmlFor="account-sms-code" className="text-sm font-medium text-bone">
@@ -208,25 +226,33 @@ export default function PasswordSignIn({
               ? 'Verify code'
               : 'Sign in'}
       </button>
-      <div className="flex justify-center">
+      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-mist">
         {mode === 'sign-in' ? (
-          <button
-            type="button"
-            className={linkClass}
-            disabled={busy}
-            onClick={() => switchMode('create')}
-          >
-            Create an account
-          </button>
+          <>
+            <span>New here?</span>
+            <button
+              type="button"
+              className={linkClass}
+              disabled={busy}
+              onClick={() => switchMode('create')}
+            >
+              Create an account
+            </button>
+          </>
         ) : (
-          <button
-            type="button"
-            className={linkClass}
-            disabled={busy}
-            onClick={() => switchMode('sign-in')}
-          >
-            Back to sign in
-          </button>
+          <>
+            {(mode === 'create' || mode === 'verify-signup') && (
+              <span>Already have an account?</span>
+            )}
+            <button
+              type="button"
+              className={linkClass}
+              disabled={busy}
+              onClick={() => switchMode('sign-in')}
+            >
+              {mode === 'create' || mode === 'verify-signup' ? 'Sign in' : 'Back to sign in'}
+            </button>
+          </>
         )}
       </div>
     </form>

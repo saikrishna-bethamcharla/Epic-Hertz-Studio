@@ -1,0 +1,50 @@
+.account-card {
+  --account-glow: #e9c77d24;
+  --account-edge: #e9c77d80;
+  background:
+    radial-gradient(
+      ellipse at var(--signin-x, 12%) var(--signin-y, 0%),
+      var(--account-glow),
+      transparent 58%
+    ),
+    linear-gradient(155deg, #202126 0%, #15171b 56%, #101114 100%);
+}
+
+.account-card[data-mode='create'],
+.account-card[data-mode='verify-signup'] {
+  --account-glow: #d7a75f37;
+  --account-edge: #e9c77dc0;
+}
+
+.account-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: repeating-radial-gradient(
+    ellipse at 110% -100%,
+    transparent 0 15px,
+    #e9c77d20 16px,
+    transparent 17px 26px
+  );
+  mask-image: linear-gradient(to bottom, black, transparent 95%);
+}
+
+.account-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 14%;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--account-edge), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-card {
+    --signin-x: 12% !important;
+    --signin-y: 0% !important;
+  }
+}
