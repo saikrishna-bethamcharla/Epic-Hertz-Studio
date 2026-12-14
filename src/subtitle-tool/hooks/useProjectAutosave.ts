@@ -1,4 +1,4 @@
-import { saveBackup } from '../../account/backups';
+import { queueBackup, syncQueuedBackups } from '../../account/backupQueue';
 // ─── useProjectAutosave Hook — Epic Hertz Studio ────────────────────────────
 // Handles IndexedDB v2 debounced autosave, project restoration, and multi-project lifecycle.
 
@@ -14,7 +14,6 @@ import type {
 } from '../types';
 import {
   saveProjectMeta,
-  getProject,
   getSavedProjectMeta,
   restoreFullProject,
   clearSavedProject,
@@ -116,6 +115,7 @@ export function useProjectAutosave({
           lowerThirds,
           updatedAt: Date.now(),
         });
+        if (accountId) queueBackup(accountId, id);
         setSaveStatus('saved');
         setLastSavedAt(Date.now());
       } catch (err) {
@@ -125,6 +125,7 @@ export function useProjectAutosave({
     }, 800);
     return () => clearTimeout(timer);
   }, [
+    accountId,
     stage,
     videoFile,
     segments,
@@ -136,26 +137,35 @@ export function useProjectAutosave({
     lowerThirds,
   ]);
 
+  const syncBackup = useCallback(() => {
+    if (!accountId) return;
+    void syncQueuedBackups(accountId).then((saved) => setBackupStatus(saved ? 'saved' : 'error'));
+  }, [accountId]);
+
   useEffect(() => {
-    if (!accountId || stage !== 'editing' || !videoFile || !lastSavedAt) return;
-    const id = getActiveProjectId();
-    const timer = setTimeout(async () => {
-      try {
-        const project = await getProject(id);
-        if (project) await saveBackup(accountId, project);
-        setBackupStatus('saved');
-      } catch {
-        setBackupStatus('error');
-      }
-    }, 5_000);
-    return () => clearTimeout(timer);
-  }, [accountId, lastSavedAt, stage, videoFile]);
+    if (!accountId) return;
+    syncBackup();
+    window.addEventListener('online', syncBackup);
+    const timer = window.setInterval(syncBackup, 30_000);
+    return () => {
+      window.removeEventListener('online', syncBackup);
+      window.clearInterval(timer);
+    };
+  }, [accountId, syncBackup]);
+
+  useEffect(() => {
+    if (!accountId || !lastSavedAt) return;
+    const timer = window.setTimeout(syncBackup, 5_000);
+    return () => window.clearTimeout(timer);
+  }, [accountId, lastSavedAt, syncBackup]);
 
   // Explicitly flush active project to IndexedDB immediately (e.g. before navigating to Home)
   const flushAutosaveNow = useCallback(async (requireSuccess = false) => {
     if (stage !== 'editing' || !videoFile || segments.length === 0) return;
+    const id = getActiveProjectId();
     try {
       await saveProjectMeta({
+        id,
         name: projectName,
         videoName: videoFile.name,
         videoType: videoFile.type || 'video/mp4',
@@ -169,13 +179,8 @@ export function useProjectAutosave({
         updatedAt: Date.now(),
       });
       if (accountId) {
-        const project = await getProject(getActiveProjectId());
-        if (project) {
-          await saveBackup(accountId, project).then(
-            () => setBackupStatus('saved'),
-            () => setBackupStatus('error'),
-          );
-        }
+        queueBackup(accountId, id);
+        syncBackup();
       }
       setSaveStatus('saved');
       setLastSavedAt(Date.now());
@@ -186,6 +191,7 @@ export function useProjectAutosave({
     }
   }, [
     accountId,
+    syncBackup,
     stage,
     videoFile,
     segments,

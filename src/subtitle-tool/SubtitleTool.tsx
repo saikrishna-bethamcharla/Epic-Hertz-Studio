@@ -1147,6 +1147,10 @@ export default function SubtitleTool({
                             spokenLanguage={spokenLanguage}
                             scriptOutput={scriptOutput}
                             onRetranscribe={async () => {
+                              if (accountUser === null) {
+                                setIsAccountOpen(true);
+                                return;
+                              }
                               await flushAutosaveNow();
                               setStage('configuring');
                             }}

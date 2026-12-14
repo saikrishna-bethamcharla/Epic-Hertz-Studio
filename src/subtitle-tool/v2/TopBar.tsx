@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   ArrowLeft,
+  CloudOff,
   Undo2,
   Redo2,
   Keyboard,
@@ -267,7 +268,12 @@ export default function TopBar({
           </button>
         </AstryxTooltip>
 
-        {backupStatus === 'error' && <span role="status" className="hidden text-xs text-crimson-2 sm:inline">Cloud backup pending</span>}
+        {backupStatus === 'error' && (
+          <span role="status" className="flex shrink-0 items-center gap-1 rounded border border-crimson/30 p-1 text-crimson-2" title="Cloud backup pending. Local changes are saved.">
+            <CloudOff className="size-3.5" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only sm:text-[10px]">Cloud backup pending</span>
+          </span>
+        )}
         {accountControl}
         <motion.button
           whileHover={{ scale: 1.03 }}

@@ -31,3 +31,22 @@ Backups keep the 25 most recent distinct caption states. Private source uploads 
 ## Email and mobile passwords
 
 Email/password and recovery use the enabled Supabase Email provider. For public confirmation and reset delivery, configure your own SMTP provider in Supabase Auth. The hosted default only delivers to project team addresses. Mobile signup, sign-in and recovery require an enabled Phone provider, configured SMS delivery, and `VITE_AUTH_PHONE=true`.
+
+## Launch verification and operating limits
+
+1. Apply dependency patches and rerun the production dependency audit and automated tests.
+2. Verify Google sign-in and the sample demo on the production URL. Check that signed-out transcription returns HTTP 401, then test a real caption job with a signed-in disposable account.
+3. Configure custom SMTP on Supabase Auth and test public signup and password reset with an inbox outside the project team. Enable the Phone provider and set `VITE_AUTH_PHONE=true` only after configuring your SMS provider and testing delivery. After enabling phone auth, test signup, password sign-in and SMS recovery separately.
+4. Use a second disposable account to verify that account A's backups, history and source media are inaccessible to account B. Test restoration and self-deletion only with disposable projects and accounts.
+5. Test backup recovery by disconnecting the browser after editing, reconnecting, and reviewing the latest version in Account Backups. Test a video above 50 MB with Upload video, verify the compressed copy plays, then restore with the original file for full-quality export.
+6. Set spend alerts in the billing systems for the Gemini project and the Deepgram project. Compare provider consumption with the Vercel transcription logs. Logs contain accepted audio byte counts and measurable WAV seconds. No per-user quotas are enabled.
+
+### Caption quality benchmark
+
+Keep consented evaluation clips and reference annotations outside the repository. For each clip, create a reference JSON with `words: [{ word, start, end }]` using manually checked wording and times in seconds. Save the candidate API response as JSON, either with the same shape or `segments[].words[]`. Compare one clip at a time:
+
+```sh
+node scripts/measure-captions.mjs reference.json candidate.json --max-wer 0.15 --max-p95-onset-ms 180
+```
+
+Use separate reference clips for Telugu-English switches, names and short syllables, fast speech, and noise. The command reports word error rate separately from onset and end error for matched words. Choose pass thresholds from an approved baseline before evaluating a new model. Example thresholds above are starting values.

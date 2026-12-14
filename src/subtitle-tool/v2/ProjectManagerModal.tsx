@@ -1,5 +1,5 @@
 import CloudProjects from '../../account/CloudProjects';
-import { saveBackup, uploadCloudMedia } from '../../account/backups';
+import { CLOUD_FILE_LIMIT, saveBackup, uploadCloudMedia } from '../../account/backups';
 // ─── Project Manager Modal — Epic Hertz Studio v2 ───────────────────────────
 // Multiple projects manager: search, open, duplicate, rename, delete, and view storage usage.
 
@@ -113,8 +113,29 @@ export default function ProjectManagerModal({
       if (includeMedia) {
         const full = await loadProjectWithMedia(id);
         if (!full) throw new Error('The source media is unavailable on this device.');
-        await uploadCloudMedia(accountId, id, full.videoFile, (percent) =>
-          setBackupMessage(`Uploading media… ${percent}%`),
+        const proxy = full.videoFile.size > CLOUD_FILE_LIMIT;
+        if (
+          proxy &&
+          !window.confirm(
+            'This source exceeds 50 MB. Create and upload a smaller editing copy? The original will stay on this device.',
+          )
+        ) {
+          setBackupMessage('Caption backup saved.');
+          return;
+        }
+        let file = full.videoFile;
+        if (proxy) {
+          const { createCloudProxy } = await import('../../account/cloudProxy');
+          file = await createCloudProxy(file, CLOUD_FILE_LIMIT, (percent) =>
+            setBackupMessage(`Preparing cloud proxy… ${percent}%`),
+          );
+        }
+        await uploadCloudMedia(
+          accountId,
+          id,
+          file,
+          (percent) => setBackupMessage(`Uploading media… ${percent}%`),
+          proxy,
         );
       }
       setBackupMessage(`Backup saved for ${project.name}.`);
@@ -370,7 +391,7 @@ export default function ProjectManagerModal({
                               }}
                               className="rounded-lg px-2 py-1.5 text-xs text-mist hover:text-amber-400 disabled:opacity-50"
                             >
-                              Upload source
+                              Upload video
                             </button>
                           </>
                         )}

@@ -16,6 +16,7 @@ import { replaceWordingOnTimeline } from './_lib/hybridTranscript.js';
 import {
   supportsDeepgram,
   transcribeWithDeepgram,
+  pcmWavDuration,
   UnsupportedRomanizedScriptError,
 } from './_lib/deepgram.js';
 
@@ -176,7 +177,7 @@ function applyCors(req, res) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, x-spoken-language, x-script-output, x-caption-dictionary');
+  res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, x-spoken-language, x-script-output, x-caption-dictionary');
   res.setHeader('Access-Control-Expose-Headers', 'Retry-After');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   res.setHeader('Cache-Control', 'no-store');
@@ -393,6 +394,33 @@ async function transcribeWithFallback(client, { base64, mimeType, prompt }, dead
 
 // ─── Handler ────────────────────────────────────────────────────────────────
 
+async function requireStudioAccount(req) {
+  if (process.env.VERCEL_ENV !== 'production' && process.env.TRANSCRIPTION_REQUIRE_AUTH !== 'true') return;
+  const authorization = req.headers.authorization;
+  if (typeof authorization !== 'string' || !/^Bearer [^\s,]+$/i.test(authorization)) {
+    throw new HttpError(401, 'Sign in to transcribe your own videos.');
+  }
+  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+  const key = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) throw new HttpError(503, 'Studio sign-in is temporarily unavailable.');
+  let response;
+  try {
+    response = await fetch(new URL('/auth/v1/user', url), {
+      headers: { apikey: key, Authorization: authorization },
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    throw new HttpError(503, 'Could not check your sign-in. Try again shortly.');
+  }
+  if (response.status === 401 || response.status === 403) {
+    throw new HttpError(401, 'Your session has expired. Sign in again to transcribe.');
+  }
+  if (!response.ok) throw new HttpError(503, 'Could not check your sign-in. Try again shortly.');
+  const user = await response.json().catch(() => null);
+  if (!user?.id || user.is_anonymous) throw new HttpError(401, 'Sign in to transcribe your own videos.');
+}
+
 export default async function handler(req, res) {
   const startedAt = Date.now();
   applyCors(req, res);
@@ -409,6 +437,15 @@ export default async function handler(req, res) {
   }
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
+    return;
+  }
+
+  try {
+    await requireStudioAccount(req);
+  } catch (error) {
+    res.status(error instanceof HttpError ? error.status : 503).json({
+      error: error instanceof HttpError ? error.message : 'Could not check your sign-in. Try again shortly.',
+    });
     return;
   }
 
@@ -435,6 +472,7 @@ export default async function handler(req, res) {
     }
 
     await checkStudioCapacity();
+    console.info('[transcribe] request accepted', { audioBytes: buffer.length, audioSeconds: pcmWavDuration(buffer) ?? null });
 
     const spokenLanguage = String(
       new URL(req.url, 'http://localhost').searchParams.get('spokenLanguage') ||

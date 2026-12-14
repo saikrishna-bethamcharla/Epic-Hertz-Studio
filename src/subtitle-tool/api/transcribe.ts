@@ -1,3 +1,4 @@
+import { supabase } from '../../account/client';
 import { readDictionary } from '../../account/preferences';
 // ─── Epic Hertz Studio Cloud AI Client ──────────────────────────────────────
 // Routes audio through the serverless proxy (/api/transcribe).
@@ -90,6 +91,11 @@ async function postChunk(
       data.error ||
       `Transcription service is currently busy (HTTP ${res.status}). Please try again in a moment.`;
 
+    if (res.status === 401 && !supabase && typeof window !== 'undefined' &&
+      window.location.hostname === 'saikrishna-bethamcharla.github.io') {
+      throw new Error('Open Epic Hertz at epic-hertz-studio.vercel.app and sign in to transcribe.');
+    }
+
     // A silent stretch is not a failure — the other chunks may still have speech.
     if (res.status === 422) throw new NoSpeechError(lastMessage);
 
@@ -134,6 +140,12 @@ export async function transcribeAudio(
     'x-spoken-language': spokenLanguage,
     'x-script-output': scriptOutput,
   };
+
+  if (supabase) {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Sign in to transcribe your own videos.');
+    headers.Authorization = `Bearer ${session.access_token}`;
+  }
 
   const terms = readDictionary();
   if (terms.length) headers['x-caption-dictionary'] = encodeURIComponent(JSON.stringify(terms));

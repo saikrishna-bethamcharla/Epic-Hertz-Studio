@@ -333,10 +333,10 @@ export async function listProjects(): Promise<ProjectRecord[]> {
 /**
  * Retrieves a single project record by id.
  */
-export async function getProject(id: string): Promise<ProjectRecord | null> {
+export async function getProject(id: string, { strict = false } = {}): Promise<ProjectRecord | null> {
   try {
     const db = await openDB();
-    return new Promise((resolve, reject) => {
+    return await new Promise((resolve, reject) => {
       const tx = db.transaction(PROJECTS_STORE, 'readonly');
       const store = tx.objectStore(PROJECTS_STORE);
       const req = store.get(id);
@@ -345,6 +345,7 @@ export async function getProject(id: string): Promise<ProjectRecord | null> {
       req.onerror = () => reject(req.error);
     });
   } catch (err) {
+    if (strict) throw err;
     console.warn(`Failed to get project ${id}:`, err);
     return null;
   }

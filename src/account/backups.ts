@@ -66,16 +66,28 @@ export async function restoreBackup(
   const project = migrateProjectRecord(data.project);
   if (!project) throw new Error('Could not load this project.');
   if (!file) {
-    const { data: media, error: downloadError } = await supabase.storage
-      .from('studio-media')
-      .download(mediaPath(ownerId, backup.project_id));
-    if (downloadError)
-      throw new Error('Cloud video is unavailable. Restore with the original file.');
-    file = new File([media], project.videoName, { type: project.videoType });
+    const bucket = supabase.storage.from('studio-media');
+    const { data: media } = await bucket.download(mediaPath(ownerId, backup.project_id));
+    if (media) {
+      file = new File([media], project.videoName, { type: project.videoType });
+    } else {
+      const { data: proxy, error: proxyError } = await bucket.download(
+        mediaPath(ownerId, backup.project_id, true),
+      );
+      if (proxyError)
+        throw new Error('Cloud video is unavailable. Restore with the original file.');
+      const webm = proxy.type.startsWith('video/webm');
+      const name =
+        project.videoName.replace(/\.[^.]+$/, '') +
+        (webm ? ' (cloud proxy).webm' : ' (cloud proxy).mp4');
+      file = new File([proxy], name, { type: webm ? 'video/webm' : 'video/mp4' });
+      project.videoName = name;
+      project.videoType = file.type;
+      project.name += ' (Cloud proxy)';
+    }
   }
-  if (project.videoName !== file.name) {
+  if (project.videoName !== file.name)
     throw new Error(`Select the original file, ${backup.video_name}.`);
-  }
   const id = `proj-${crypto.randomUUID()}`;
   try {
     await saveProjectMedia(id, file, file.name);
@@ -91,7 +103,7 @@ export async function deleteBackup(ownerId: string, id: string) {
   if (!supabase) throw new Error('Account storage is unavailable.');
   const { error: mediaError } = await supabase.storage
     .from('studio-media')
-    .remove([mediaPath(ownerId, id)]);
+    .remove([mediaPath(ownerId, id), mediaPath(ownerId, id, true)]);
   if (mediaError) throw mediaError;
   const { error } = await backups().delete().eq('owner_id', ownerId).eq('project_id', id);
   if (error) throw error;
@@ -99,8 +111,8 @@ export async function deleteBackup(ownerId: string, id: string) {
 
 export const CLOUD_FILE_LIMIT = 50_000_000;
 
-function mediaPath(ownerId: string, id: string) {
-  return `${ownerId}/${id}/source`;
+function mediaPath(ownerId: string, id: string, proxy = false) {
+  return `${ownerId}/${id}/${proxy ? 'proxy' : 'source'}`;
 }
 
 export async function listCloudMedia(ownerId: string) {
@@ -123,11 +135,12 @@ export async function uploadCloudMedia(
   projectId: string,
   file: File,
   progress: (percent: number) => void,
+  proxy = false,
 ) {
   if (!supabase) throw new Error('Account storage is unavailable.');
   if (file.size > CLOUD_FILE_LIMIT)
     throw new Error('Cloud video storage supports files up to 50 MB.');
-  const path = mediaPath(ownerId, projectId);
+  const path = mediaPath(ownerId, projectId, proxy);
   const bucket = supabase.storage.from('studio-media');
   const { data: exists } = await bucket.exists(path);
   if (exists) return;
@@ -180,7 +193,10 @@ export async function listProjectVersions(ownerId: string, projectId: string) {
 
 export async function removeAccountMedia(ownerId: string) {
   if (!supabase) throw new Error('Account storage is unavailable.');
-  const paths = (await listCloudMedia(ownerId)).map((id) => mediaPath(ownerId, id));
+  const paths = (await listCloudMedia(ownerId)).flatMap((id) => [
+    mediaPath(ownerId, id),
+    mediaPath(ownerId, id, true),
+  ]);
   while (paths.length) {
     const { error } = await supabase.storage.from('studio-media').remove(paths.splice(0, 100));
     if (error) throw error;
