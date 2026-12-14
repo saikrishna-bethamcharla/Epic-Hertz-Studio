@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 // ─── Epic Hertz Studio: Serverless Transcription Proxy (hardened) ───────────
 // Receives extracted audio, calls Gemini, returns timestamped caption segments.
 //
@@ -178,7 +179,7 @@ function applyCors(req, res) {
   }
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, x-spoken-language, x-script-output, x-caption-dictionary');
-  res.setHeader('Access-Control-Expose-Headers', 'Retry-After');
+  res.setHeader('Access-Control-Expose-Headers', 'Retry-After, X-Studio-Request-Id');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
   res.setHeader('Cache-Control', 'no-store');
 }
@@ -462,6 +463,14 @@ export default async function handler(req, res) {
     return;
   }
 
+  const requestId = randomUUID();
+  res.setHeader('X-Studio-Request-Id', requestId);
+  function report(status, model, wordingModel) {
+    console.info('[studio.transcription]', {
+      requestId, status, model, wordingModel, durationMs: Date.now() - startedAt,
+    });
+  }
+
   try {
     const { buffer, mimeType } = await getAudio(req);
     if (!buffer || buffer.length < 500) {
@@ -472,7 +481,7 @@ export default async function handler(req, res) {
     }
 
     await checkStudioCapacity();
-    console.info('[transcribe] request accepted', { audioBytes: buffer.length, audioSeconds: pcmWavDuration(buffer) ?? null });
+    console.info('[transcribe] request accepted', { requestId, audioBytes: buffer.length, audioSeconds: pcmWavDuration(buffer) ?? null });
 
     const spokenLanguage = String(
       new URL(req.url, 'http://localhost').searchParams.get('spokenLanguage') ||
@@ -519,6 +528,7 @@ export default async function handler(req, res) {
             try {
               const aligned = replaceWordingOnTimeline(segments, text);
               if (aligned) {
+                report(200, 'nova-3', result.model);
                 res.status(200).json({ segments: aligned, model: 'nova-3', wordingModel: result.model });
                 return;
               }
@@ -528,6 +538,7 @@ export default async function handler(req, res) {
           }
           console.info('[transcribe] Using speech recognition wording because Gemini wording was unavailable or could not be aligned.');
         }
+        report(200, 'nova-3');
         res.status(200).json({ segments, model: 'nova-3' });
         return;
       } catch (error) {
@@ -592,14 +603,17 @@ export default async function handler(req, res) {
       );
     }
 
+    report(200, successfulModel);
     res.status(200).json({ segments, model: successfulModel });
   } catch (error) {
     if (error instanceof HttpError) {
       if (error.retryAfterSec) res.setHeader('Retry-After', String(error.retryAfterSec));
+      report(error.status);
       res.status(error.status).json({ error: error.message });
       return;
     }
     console.error('Transcription error:', error);
+    report(500);
     res.status(500).json({ error: 'Something went wrong while transcribing. Please try again.' });
   }
 }

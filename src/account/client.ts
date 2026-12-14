@@ -17,6 +17,8 @@ export const supabase =
       })
     : null;
 
+export const phoneRecoveryKey = 'ehs.phone-password-recovery';
+
 export const accountProviders = {
   github: import.meta.env.VITE_AUTH_GITHUB === 'true',
   email: import.meta.env.VITE_AUTH_EMAIL === 'true',

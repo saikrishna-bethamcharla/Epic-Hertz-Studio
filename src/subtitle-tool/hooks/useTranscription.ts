@@ -1,7 +1,7 @@
 // ─── useTranscription Hook — Epic Hertz Studio ──────────────────────────────
 // Encapsulates audio extraction and chunked Gemini transcription orchestration.
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import type { AppStage, Segment, SpokenLanguage, ScriptOutput } from '../types';
 import { extractAudio } from '../utils/extractAudio';
 import { transcribeAudio } from '../api/transcribe';
@@ -10,6 +10,7 @@ import { refineSegmentsFromAudioWithMetrics } from '../utils/alignWords';
 export interface TranscriptionConfig {
   spokenLanguage: SpokenLanguage;
   scriptOutput: ScriptOutput;
+  terms?: string[];
 }
 
 export interface UseTranscriptionOptions {
@@ -31,10 +32,17 @@ export function useTranscription({
   setRedoStack,
   onMeasuredSyncOffset,
 }: UseTranscriptionOptions) {
+  const job = useRef<AbortController | null>(null);
+  const audio = useRef<{ file: File; blob: Blob } | null>(null);
+  useEffect(() => () => job.current?.abort(), []);
   const [isProcessing, setIsProcessing] = useState(false);
 
   const processVideo = useCallback(
-    async (file: File, config: TranscriptionConfig) => {
+    async (file: File, config: TranscriptionConfig, previousSegments: Segment[] = []) => {
+      if (job.current) return;
+      const controller = new AbortController();
+      job.current = controller;
+      const { signal } = controller;
       setIsProcessing(true);
       setError(null);
 
@@ -42,13 +50,18 @@ export function useTranscription({
         // Step A: Extract 16kHz mono audio track in-browser
         setStage('extracting');
         setStatusText('Extracting audio track…');
-        const audioBlob = await extractAudio(file);
+        const audioBlob =
+          audio.current?.file === file ? audio.current.blob : await extractAudio(file);
+        audio.current = { file, blob: audioBlob };
+        signal.throwIfAborted();
 
         // Step B: Upload & Transcribe via Gemini serverless proxy
         setStage('uploading');
         setStatusText('Uploading to AI studio…');
 
         const segs = await transcribeAudio(audioBlob, {
+          signal,
+          projectTerms: config.terms,
           spokenLanguage: config.spokenLanguage,
           scriptOutput: config.scriptOutput,
           onStatus: (msg) => {
@@ -62,11 +75,14 @@ export function useTranscription({
         // Step C: Acoustic Onset Alignment
         // Snaps word boundaries to exact voice energy attacks in the 16kHz audio,
         // and measures per-video empirical lag to calibrate default sync offset.
-        const hasSpeechTimings = segs.some((segment) => segment.timingSource === 'speech-recognition');
+        const hasSpeechTimings = segs.some(
+          (segment) => segment.timingSource === 'speech-recognition',
+        );
         let finalSegs = segs;
         try {
           setStatusText('Aligning word timings with speech onsets…');
           const res = await refineSegmentsFromAudioWithMetrics(audioBlob, segs);
+          signal.throwIfAborted();
           finalSegs = res.segments;
           if (res.metrics.sampleCount > 0) {
             // refineSegmentsFromAudioWithMetrics already snapped word timestamps onto physical
@@ -85,16 +101,21 @@ export function useTranscription({
           onMeasuredSyncOffset?.(-0.08);
         }
 
+        signal.throwIfAborted();
+        audio.current = null;
         if (hasSpeechTimings) onMeasuredSyncOffset?.(0);
         setSegments(finalSegs);
-        setHistory([]);
+        setHistory(previousSegments.length ? [previousSegments] : []);
         setRedoStack([]);
         setStage('editing');
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        setError(msg);
-        setStage('idle');
+        setError(
+          signal.aborted ? 'Transcription paused. Continue to retry the remaining audio.' : msg,
+        );
+        setStage('configuring');
       } finally {
+        job.current = null;
         setIsProcessing(false);
       }
     },
@@ -109,8 +130,14 @@ export function useTranscription({
     ],
   );
 
+  const clearTranscriptionDraft = useCallback(() => {
+    audio.current = null;
+  }, []);
+
   return {
     isProcessing,
     processVideo,
+    cancelTranscription: () => job.current?.abort(),
+    clearTranscriptionDraft,
   };
 }

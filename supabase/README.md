@@ -50,3 +50,11 @@ node scripts/measure-captions.mjs reference.json candidate.json --max-wer 0.15 -
 ```
 
 Use separate reference clips for Telugu-English switches, names and short syllables, fast speech, and noise. The command reports word error rate separately from onset and end error for matched words. Choose pass thresholds from an approved baseline before evaluating a new model. Example thresholds above are starting values.
+
+## Restore drill and incident triage
+
+- Keep an encrypted off-site logical export of the production database. Separately inventory and back up objects in the private media bucket. Database dumps contain catalog entries and application records, while media objects need their own copy.
+- Test recovery in an isolated project with disposable accounts. Confirm authentication, row-level policies, version history, and both original and proxy media restores. Record the date, restore time, and any missing data.
+- Use the request reference from a failed job to find its `studio.transcription` entry in Vercel. Group entries by status and model and watch latency and fallback frequency. Provider dashboards remain the source of truth for billing and alert configuration.
+- Current transcription retries retain successful chunks and extracted audio while the same editor tab remains open. Users can pause and continue after a transient failure. Reloading discards transcription progress.
+- Use the WebKit smoke suite plus a physical iPhone check before announcing Safari support. The automated browser suite does not cover every device encoder, hardware restriction, or media format.

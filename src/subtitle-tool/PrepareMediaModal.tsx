@@ -1,3 +1,4 @@
+import { workspaceKey } from '../account/workspace';
 import { readPreference, setPreference } from '../account/preferences';
 // ─── PrepareMediaModal ────────────────────────────────────────────────────────
 // ReplixCaptions-style pre-processing modal: video thumbnail preview, spoken language
@@ -10,7 +11,13 @@ import type { SpokenLanguage, ScriptOutput } from './types';
 
 interface PrepareMediaModalProps {
   videoFile: File;
-  onContinue: (config: { spokenLanguage: SpokenLanguage; scriptOutput: ScriptOutput }) => void;
+  error?: string | null;
+  projectId?: string;
+  onContinue: (config: {
+    spokenLanguage: SpokenLanguage;
+    scriptOutput: ScriptOutput;
+    terms?: string[];
+  }) => void;
   onCancel: () => void;
 }
 
@@ -49,9 +56,19 @@ function getInitialScript(): ScriptOutput {
 
 export default function PrepareMediaModal({
   videoFile,
+  error,
+  projectId,
   onContinue,
   onCancel,
 }: PrepareMediaModalProps) {
+  const vocabularyKey = projectId ? workspaceKey(`ehs.project-vocabulary.${projectId}`) : null;
+  const [vocabulary, setVocabulary] = useState(() => {
+    try {
+      return vocabularyKey ? (localStorage.getItem(vocabularyKey) ?? '') : '';
+    } catch {
+      return '';
+    }
+  });
   const [spokenLanguage, setSpokenLanguage] = useState<SpokenLanguage>(getInitialLanguage);
   const [scriptOutput, setScriptOutput] = useState<ScriptOutput>(getInitialScript);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -178,6 +195,18 @@ export default function PrepareMediaModal({
           <p className="text-sm text-smoke mt-1.5 leading-relaxed">
             Choose how captions should appear before processing starts.
           </p>
+          {error && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-crimson/35 bg-crimson/10 p-2 text-xs text-crimson-2"
+            >
+              {error}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-mist">
+            Extracted audio is sent to the transcription service. Your video stays on this device
+            unless you upload a cloud copy.
+          </p>
         </div>
 
         {/* Thumbnail preview */}
@@ -279,11 +308,39 @@ export default function PrepareMediaModal({
           </div>
         </div>
 
+        <details className="mt-4 rounded-lg border border-white/10 px-3 py-2">
+          <summary className="cursor-pointer text-sm text-bone">Project vocabulary</summary>
+          <label htmlFor="project-terms" className="mt-2 block text-xs text-mist">
+            Add names or phrases, one per line. Saved for this project on this browser.
+          </label>
+          <textarea
+            id="project-terms"
+            value={vocabulary}
+            rows={2}
+            maxLength={700}
+            onChange={(event) => setVocabulary(event.target.value)}
+            className="mt-2 w-full rounded-md border border-steel bg-ink p-2 text-sm text-bone"
+            placeholder={'AI thone\nEpic Hertz'}
+          />
+        </details>
+
         {/* Action buttons */}
         <div className="flex flex-col gap-2 mt-7">
           <button
             type="button"
-            onClick={() => onContinue({ spokenLanguage, scriptOutput })}
+            onClick={() => {
+              try {
+                if (vocabularyKey) localStorage.setItem(vocabularyKey, vocabulary);
+              } catch {}
+              onContinue({
+                spokenLanguage,
+                scriptOutput,
+                terms: vocabulary
+                  .split('\n')
+                  .map((term) => term.trim())
+                  .filter(Boolean),
+              });
+            }}
             className="w-full py-3.5 px-6 rounded-full bg-[#FAF6EE] text-[#141413] font-semibold text-sm hover:bg-white hover:shadow-lg active:scale-[0.99] transition-all duration-150 flex items-center justify-center gap-2"
           >
             <span>Continue</span>

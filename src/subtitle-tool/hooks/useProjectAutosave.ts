@@ -160,48 +160,55 @@ export function useProjectAutosave({
   }, [accountId, lastSavedAt, syncBackup]);
 
   // Explicitly flush active project to IndexedDB immediately (e.g. before navigating to Home)
-  const flushAutosaveNow = useCallback(async (requireSuccess = false) => {
-    if (stage !== 'editing' || !videoFile || segments.length === 0) return;
-    const id = getActiveProjectId();
-    try {
-      await saveProjectMeta({
-        id,
-        name: projectName,
-        videoName: videoFile.name,
-        videoType: videoFile.type || 'video/mp4',
-        segmentCount: segments.length,
-        segments,
-        style,
-        spokenLanguage,
-        scriptOutput,
-        aspectRatio,
-        lowerThirds,
-        updatedAt: Date.now(),
-      });
-      if (accountId) {
-        queueBackup(accountId, id);
-        syncBackup();
+  const flushAutosaveNow = useCallback(
+    async (requireSuccess = false) => {
+      if (stage !== 'editing' || !videoFile || segments.length === 0) return;
+      const id = getActiveProjectId();
+      try {
+        await saveProjectMeta({
+          id,
+          name: projectName,
+          videoName: videoFile.name,
+          videoType: videoFile.type || 'video/mp4',
+          segmentCount: segments.length,
+          segments,
+          style,
+          spokenLanguage,
+          scriptOutput,
+          aspectRatio,
+          lowerThirds,
+          updatedAt: Date.now(),
+        });
+        if (accountId) {
+          queueBackup(accountId, id);
+          syncBackup();
+        }
+        setSaveStatus('saved');
+        setLastSavedAt(Date.now());
+      } catch (err) {
+        console.warn('Manual save before exit failed:', err);
+        setSaveStatus('error');
+        if (requireSuccess)
+          throw new Error(
+            'Could not save your open project. Try again before switching workspaces.',
+            { cause: err },
+          );
       }
-      setSaveStatus('saved');
-      setLastSavedAt(Date.now());
-    } catch (err) {
-      console.warn('Manual save before exit failed:', err);
-      setSaveStatus('error');
-      if (requireSuccess) throw new Error('Could not save your open project. Try again before switching workspaces.');
-    }
-  }, [
-    accountId,
-    syncBackup,
-    stage,
-    videoFile,
-    segments,
-    style,
-    spokenLanguage,
-    scriptOutput,
-    aspectRatio,
-    projectName,
-    lowerThirds,
-  ]);
+    },
+    [
+      accountId,
+      syncBackup,
+      stage,
+      videoFile,
+      segments,
+      style,
+      spokenLanguage,
+      scriptOutput,
+      aspectRatio,
+      projectName,
+      lowerThirds,
+    ],
+  );
 
   // Edits live in this browser tab and IndexedDB. Warn before an accidental reload.
   useEffect(() => {

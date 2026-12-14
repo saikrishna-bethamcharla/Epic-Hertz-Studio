@@ -30,12 +30,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Format check
-        run: npm run format:check
-
-      - name: Lint
-        run: npm run lint
-
       - name: Typecheck
         run: npm run typecheck
 
@@ -44,10 +38,15 @@ jobs:
 
       - name: Install Playwright Browsers
         timeout-minutes: 5
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium webkit
 
       - name: Run E2E Tests (Chromium, Mobile Chrome)
         run: npx playwright test
+
+      - name: WebKit smoke test
+        env:
+          PLAYWRIGHT_WEBKIT: '1'
+        run: npx playwright test --project=webkit e2e/landing-and-demo.spec.ts e2e/accessibility-and-keyboard.spec.ts
 
       - name: Upload Playwright traces & test artifacts on failure
         if: failure()
@@ -61,3 +60,11 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Format check
+        if: success() || failure()
+        run: npm run format:check
+
+      - name: Lint
+        if: success() || failure()
+        run: npm run lint

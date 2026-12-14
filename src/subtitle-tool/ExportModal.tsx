@@ -4,19 +4,10 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import {
-  AlertTriangle,
-  Film,
-  Download,
-  Edit2,
-} from 'lucide-react';
+import { AlertTriangle, Film, Download, Edit2 } from 'lucide-react';
 import { useModalA11y } from './hooks/useModalA11y';
 import { toSRT, toVTT, downloadText, downloadBlob } from './utils/srt';
-import {
-  downloadFcp7Xml,
-  downloadFcpxml,
-  downloadEdl,
-} from './utils/exportNle';
+import { downloadFcp7Xml, downloadFcpxml, downloadEdl } from './utils/exportNle';
 import { burnCaptionsCanvas } from './utils/burnCaptionsCanvas';
 import {
   exportCaptionedVideo,
@@ -38,7 +29,7 @@ interface ExportModalProps {
   lowerThirds?: LowerThirdSpec[];
   photoCache?: Map<string, HTMLImageElement>;
   overlaysConfig?: VideoOverlaysConfig;
-  onBurnStart: () => void;
+  onBurnStart: () => void | AbortSignal;
   onBurnProgress: (pct: number) => void;
   onBurnStatus?: (msg: string) => void;
   onBurnDone: () => void;
@@ -60,7 +51,7 @@ export default function ExportModal({
   onBurnStatus,
   onBurnDone,
   onBurnError,
-  signal,
+  signal: existingSignal,
 }: ExportModalProps) {
   const baseName = videoFile ? videoFile.name.replace(/\.[^.]+$/, '') : 'video';
 
@@ -225,9 +216,7 @@ export default function ExportModal({
   const sizeMb = memoryEstimate ? Math.round(memoryEstimate.estimatedBytes / (1024 * 1024)) : 0;
   const sizeStr = sizeMb > 1024 ? `${(sizeMb / 1024).toFixed(1)} GB` : `${sizeMb || 209} MB`;
 
-  const handleDownloadSubtitle = (
-    fmt: 'srt' | 'vtt' | 'txt' | 'xml' | 'fcpxml' | 'edl',
-  ) => {
+  const handleDownloadSubtitle = (fmt: 'srt' | 'vtt' | 'txt' | 'xml' | 'fcpxml' | 'edl') => {
     try {
       const outName = fileName || baseName;
       const nleOptions = {
@@ -269,6 +258,7 @@ export default function ExportModal({
     setError(null);
     setProcessing(true);
     const isTransparent = exportMode === 'transparent';
+    let signal = existingSignal;
 
     try {
       let fileStream: WritableStream | undefined;
@@ -300,12 +290,13 @@ export default function ExportModal({
           const handle = await picker;
           fileStream = await handle.createWritable();
           streamedDirectly = true;
-        } catch {
-          // User dismissed picker; fall back to normal in-memory blob download
+        } catch (error) {
+          if (error instanceof DOMException && error.name === 'AbortError') return;
+          // Picker unavailable; fall back to normal in-memory blob download
         }
       }
 
-      onBurnStart();
+      signal = onBurnStart() || signal;
       onClose();
 
       let blob: Blob | null = null;
@@ -346,6 +337,10 @@ export default function ExportModal({
         if (signal?.aborted || (fastErr instanceof DOMException && fastErr.name === 'AbortError')) {
           throw fastErr;
         }
+        if (fileStream) {
+          await fileStream.abort().catch(() => {});
+          streamedDirectly = false;
+        }
         console.warn('Fast WebCodecs export unavailable, using real-time canvas export:', fastErr);
         onBurnStatus?.(
           isTransparent
@@ -369,6 +364,7 @@ export default function ExportModal({
         );
       }
 
+      signal?.throwIfAborted();
       if (!streamedDirectly && blob) {
         const ext = blob.type.includes('webm') ? 'webm' : defaultFormat;
         downloadBlob(blob, `${fileName || baseName}${exportSuffix}.${ext}`);
@@ -434,7 +430,8 @@ export default function ExportModal({
                 {(memoryEstimate.estimatedBytes / 1024 / 1024 / 1024).toFixed(1)} GB)
               </div>
               <p className="text-[11px] text-amber-200/80 mt-0.5">
-                We recommend selecting <strong>1080p</strong> or <strong>720p</strong> for safe browser export.
+                We recommend selecting <strong>1080p</strong> or <strong>720p</strong> for safe
+                browser export.
               </p>
             </div>
           </div>
@@ -502,8 +499,8 @@ export default function ExportModal({
               <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 shadow-xs" />
                 <span>
-                  Exports 100% transparent video with alpha channel (WebM VP9). Drop onto Track V2 in
-                  Premiere Pro or DaVinci Resolve over your footage.
+                  Exports 100% transparent video with alpha channel (WebM VP9). Drop onto Track V2
+                  in Premiere Pro or DaVinci Resolve over your footage.
                 </span>
               </div>
             )}
@@ -565,9 +562,7 @@ export default function ExportModal({
               <select
                 id="export-framerate-select"
                 value={frameRate}
-                onChange={(e) =>
-                  setFrameRate(e.target.value as '30' | '60' | '24' | 'original')
-                }
+                onChange={(e) => setFrameRate(e.target.value as '30' | '60' | '24' | 'original')}
                 className="bg-ink-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-bone focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer"
               >
                 <option value="30">30fps</option>

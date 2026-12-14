@@ -57,8 +57,9 @@ function CaptionEditor({
   const [showReplace, setShowReplace] = useState(false);
   const [replacement, setReplacement] = useState('');
   const [replaceStatus, setReplaceStatus] = useState('');
-  const [currentPacing, setCurrentPacing] =
-    useState<'1-word' | '2-3-words' | 'sentence'>('2-3-words');
+  const [currentPacing, setCurrentPacing] = useState<'1-word' | '2-3-words' | 'sentence'>(
+    '2-3-words',
+  );
   const [expandedWordIds, setExpandedWordIds] = useState<Set<string>>(new Set());
   const [styleOverrideSegIds, setStyleOverrideSegIds] = useState<Set<string>>(new Set());
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -121,8 +122,10 @@ function CaptionEditor({
           const words =
             s.words?.length === tokens.length
               ? s.words.map((word, index) =>
-              word.word === tokens[index] ? word : { ...word, word: tokens[index], review: undefined },
-            )
+                  word.word === tokens[index]
+                    ? word
+                    : { ...word, word: tokens[index], review: undefined },
+                )
               : s.words;
           return { ...s, ...patch, words };
         }),
@@ -203,83 +206,104 @@ function CaptionEditor({
   }, []);
 
   // Auto-distribute word timings proportionally based on character count
-  const handleAutoDistributeWords = useCallback((seg: Segment) => {
-    const fixed = fixTimings(seg);
-    updateSegment(seg.id, { words: fixed.words, start: fixed.start, end: fixed.end });
-  }, [updateSegment]);
+  const handleAutoDistributeWords = useCallback(
+    (seg: Segment) => {
+      const fixed = fixTimings(seg);
+      updateSegment(seg.id, { words: fixed.words, start: fixed.start, end: fixed.end });
+    },
+    [updateSegment],
+  );
 
   // Update a single word's timing, color, or emphasis inside a segment
-  const updateWord = useCallback((seg: Segment, wordIdx: number, patch: Partial<WordTimestamp>) => {
-    const currentWords = getOrInitWords(seg);
-    if (!currentWords[wordIdx]) return;
-    currentWords[wordIdx] = { ...currentWords[wordIdx], ...patch };
-    if (patch.word !== undefined) {
-      currentWords[wordIdx].review = undefined;
-      updateSegment(seg.id, { text: currentWords.map((word) => word.word).join(' '), words: currentWords });
-      return;
-    }
-    updateSegment(seg.id, { words: currentWords });
-  }, [getOrInitWords, updateSegment]);
+  const updateWord = useCallback(
+    (seg: Segment, wordIdx: number, patch: Partial<WordTimestamp>) => {
+      const currentWords = getOrInitWords(seg);
+      if (!currentWords[wordIdx]) return;
+      currentWords[wordIdx] = { ...currentWords[wordIdx], ...patch };
+      if (patch.word !== undefined) {
+        currentWords[wordIdx].review = undefined;
+        updateSegment(seg.id, {
+          text: currentWords.map((word) => word.word).join(' '),
+          words: currentWords,
+        });
+        return;
+      }
+      updateSegment(seg.id, { words: currentWords });
+    },
+    [getOrInitWords, updateSegment],
+  );
 
   // Nudge word boundaries
-  const nudgeWord = useCallback((seg: Segment, wordIdx: number, deltaStart: number, deltaEnd: number) => {
-    const currentWords = getOrInitWords(seg);
-    const w = currentWords[wordIdx];
-    if (!w) return;
-    const newStart = Math.max(seg.start, +(w.start + deltaStart).toFixed(2));
-    const newEnd = Math.min(seg.end, Math.max(newStart + 0.05, +(w.end + deltaEnd).toFixed(2)));
-    currentWords[wordIdx] = { ...w, start: newStart, end: newEnd };
-    updateSegment(seg.id, { words: currentWords });
-  }, [getOrInitWords, updateSegment]);
+  const nudgeWord = useCallback(
+    (seg: Segment, wordIdx: number, deltaStart: number, deltaEnd: number) => {
+      const currentWords = getOrInitWords(seg);
+      const w = currentWords[wordIdx];
+      if (!w) return;
+      const newStart = Math.max(seg.start, +(w.start + deltaStart).toFixed(2));
+      const newEnd = Math.min(seg.end, Math.max(newStart + 0.05, +(w.end + deltaEnd).toFixed(2)));
+      currentWords[wordIdx] = { ...w, start: newStart, end: newEnd };
+      updateSegment(seg.id, { words: currentWords });
+    },
+    [getOrInitWords, updateSegment],
+  );
 
-  const cycleWordEmphasis = useCallback((seg: Segment, wordIdx: number) => {
-    const currentWords = getOrInitWords(seg);
-    const curr = currentWords[wordIdx]?.emphasis || 'none';
-    const modes: ('none' | 'pop' | 'shake' | 'glow' | 'underline')[] = [
-      'none',
-      'pop',
-      'shake',
-      'glow',
-      'underline',
-    ];
-    const next = modes[(modes.indexOf(curr) + 1) % modes.length];
-    updateWord(seg, wordIdx, { emphasis: next });
-  }, [getOrInitWords, updateWord]);
+  const cycleWordEmphasis = useCallback(
+    (seg: Segment, wordIdx: number) => {
+      const currentWords = getOrInitWords(seg);
+      const curr = currentWords[wordIdx]?.emphasis || 'none';
+      const modes: ('none' | 'pop' | 'shake' | 'glow' | 'underline')[] = [
+        'none',
+        'pop',
+        'shake',
+        'glow',
+        'underline',
+      ];
+      const next = modes[(modes.indexOf(curr) + 1) % modes.length];
+      updateWord(seg, wordIdx, { emphasis: next });
+    },
+    [getOrInitWords, updateWord],
+  );
 
-  const cycleWordColor = useCallback((seg: Segment, wordIdx: number) => {
-    const currentWords = getOrInitWords(seg);
-    const colors = ['', '#FACC15', '#EC4899', '#06B6D4', '#84CC16', '#EF4444', '#FB923C'];
-    const curr = currentWords[wordIdx]?.highlightColor || '';
-    const next = colors[(colors.indexOf(curr) + 1) % colors.length];
-    updateWord(seg, wordIdx, { highlightColor: next || undefined });
-  }, [getOrInitWords, updateWord]);
+  const cycleWordColor = useCallback(
+    (seg: Segment, wordIdx: number) => {
+      const currentWords = getOrInitWords(seg);
+      const colors = ['', '#FACC15', '#EC4899', '#06B6D4', '#84CC16', '#EF4444', '#FB923C'];
+      const curr = currentWords[wordIdx]?.highlightColor || '';
+      const next = colors[(colors.indexOf(curr) + 1) % colors.length];
+      updateWord(seg, wordIdx, { highlightColor: next || undefined });
+    },
+    [getOrInitWords, updateWord],
+  );
 
-  const updateSegmentStyleOverride = useCallback((
-    segId: string,
-    override: Partial<SegmentStyleOverride> | null,
-  ) => {
-    const seg = segments.find((s) => s.id === segId);
-    if (!seg) return;
-    if (override === null) {
-      updateSegment(segId, { styleOverride: undefined });
-    } else {
-      updateSegment(segId, {
-        styleOverride: {
-          ...(seg.styleOverride || {}),
-          ...override,
-        },
-      });
-    }
-  }, [segments, updateSegment]);
+  const updateSegmentStyleOverride = useCallback(
+    (segId: string, override: Partial<SegmentStyleOverride> | null) => {
+      const seg = segments.find((s) => s.id === segId);
+      if (!seg) return;
+      if (override === null) {
+        updateSegment(segId, { styleOverride: undefined });
+      } else {
+        updateSegment(segId, {
+          styleOverride: {
+            ...(seg.styleOverride || {}),
+            ...override,
+          },
+        });
+      }
+    },
+    [segments, updateSegment],
+  );
 
-  const cycleSpeaker = useCallback((segId: string) => {
-    const seg = segments.find((s) => s.id === segId);
-    if (!seg) return;
-    const speakers = [undefined, 'Speaker 1', 'Speaker 2', 'Speaker 3', 'Speaker 4'];
-    const currIdx = speakers.indexOf(seg.speaker);
-    const nextSpeaker = speakers[(currIdx + 1) % speakers.length];
-    updateSegment(segId, { speaker: nextSpeaker });
-  }, [segments, updateSegment]);
+  const cycleSpeaker = useCallback(
+    (segId: string) => {
+      const seg = segments.find((s) => s.id === segId);
+      if (!seg) return;
+      const speakers = [undefined, 'Speaker 1', 'Speaker 2', 'Speaker 3', 'Speaker 4'];
+      const currIdx = speakers.indexOf(seg.speaker);
+      const nextSpeaker = speakers[(currIdx + 1) % speakers.length];
+      updateSegment(segId, { speaker: nextSpeaker });
+    },
+    [segments, updateSegment],
+  );
 
   const handleToggleSelectCheckbox = useCallback((id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -528,6 +552,15 @@ function CaptionEditor({
     });
   };
 
+  const previewReplacements = useMemo(() => {
+    if (!spellingPattern || !canReplace) return [];
+    return matchingCaptions.slice(0, 4).map(({ id, text }) => ({
+      id,
+      before: text,
+      after: text.replace(spellingPattern, () => replacementWord),
+    }));
+  }, [spellingPattern, canReplace, matchingCaptions, replacementWord]);
+
   const replaceSpelling = (onlyId?: string) => {
     if (!spellingPattern || !canReplace) return;
     let changed = 0;
@@ -542,7 +575,9 @@ function CaptionEditor({
         text,
         words: segment.words?.map((word) => {
           const replacementText = replace(word.word);
-          return replacementText === word.word ? word : { ...word, word: replacementText, review: undefined };
+          return replacementText === word.word
+            ? word
+            : { ...word, word: replacementText, review: undefined };
         }),
       };
     });
@@ -716,6 +751,25 @@ function CaptionEditor({
                 Replace all
               </button>
             </div>
+            {!!previewReplacements.length && (
+              <details className="rounded-lg border border-steel bg-ink-2 p-2 text-xs text-mist">
+                <summary className="cursor-pointer text-bone">
+                  Preview changes in {matchingCaptions.length}{' '}
+                  {matchingCaptions.length === 1 ? 'caption' : 'captions'}
+                </summary>
+                <ul className="mt-2 space-y-2">
+                  {previewReplacements.map(({ id, before, after }) => (
+                    <li key={id} className="border-b border-white/10 pb-1.5 last:border-0">
+                      <p>{before}</p>
+                      <p className="text-bone">{after}</p>
+                    </li>
+                  ))}
+                </ul>
+                {matchingCaptions.length > previewReplacements.length && (
+                  <p className="mt-1">Showing the first {previewReplacements.length} matches.</p>
+                )}
+              </details>
+            )}
             <p role="status" className="text-xs text-amber-300">
               {replaceStatus}
             </p>
@@ -737,9 +791,17 @@ function CaptionEditor({
             <span className="text-[10px] text-smoke font-medium">Pacing:</span>
             <AstryxSegmentedGroup<'1-word' | '2-3-words' | 'sentence'>
               options={[
-                { id: '1-word', label: '1-Word', title: '1 Word at a time (TikTok / Reels kinetic)' },
+                {
+                  id: '1-word',
+                  label: '1-Word',
+                  title: '1 Word at a time (TikTok / Reels kinetic)',
+                },
                 { id: '2-3-words', label: '2–3', title: '2 to 3 Words (Punchy dynamic phrase)' },
-                { id: 'sentence', label: 'Sentence', title: 'Sentence Blocks (Conversational narrative)' },
+                {
+                  id: 'sentence',
+                  label: 'Sentence',
+                  title: 'Sentence Blocks (Conversational narrative)',
+                },
               ]}
               value={currentPacing}
               onChange={(val) => {

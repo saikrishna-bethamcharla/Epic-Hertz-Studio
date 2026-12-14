@@ -45,9 +45,9 @@ export function CaptionReview({
     onSeek(item.word.start);
   };
 
-  const resolve = (keep: boolean) => {
+  const resolve = (replacement?: string) => {
     if (!current) return;
-    const word = keep ? current.word.word : (draft ?? current.word.word).trim();
+    const word = (replacement ?? draft ?? current.word.word).trim();
     if (!word || /\s/u.test(word)) return;
 
     const { segment, wordIndex, textOffset } = current;
@@ -120,7 +120,14 @@ export function CaptionReview({
                 className="space-y-2"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  resolve(false);
+                  resolve();
+                }}
+                onKeyDown={(event) => {
+                  if (!event.altKey || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight'))
+                    return;
+                  event.preventDefault();
+                  event.stopPropagation();
+                  goTo(currentIndex + (event.key === 'ArrowLeft' ? -1 : 1));
                 }}
               >
                 <input
@@ -141,9 +148,23 @@ export function CaptionReview({
                   >
                     {onPlayRange ? 'Listen' : 'Jump to word'}
                   </button>
-                  <button type="button" className={buttonClass} onClick={() => resolve(true)}>
+                  <button
+                    type="button"
+                    className={buttonClass}
+                    onClick={() => resolve(current.word.word)}
+                  >
                     Keep word
                   </button>
+                  {current.word.review?.alternative &&
+                    !/\s/u.test(current.word.review.alternative.trim()) && (
+                      <button
+                        type="button"
+                        className={buttonClass}
+                        onClick={() => resolve(current.word.review?.alternative)}
+                      >
+                        Use other transcript
+                      </button>
+                    )}
                   <button
                     type="submit"
                     disabled={!draft?.trim() || /\s/u.test(draft.trim())}
@@ -153,6 +174,9 @@ export function CaptionReview({
                   </button>
                 </div>
               </form>
+              <p className="text-[11px] text-mist">
+                Alt + arrow keys moves between flagged words while editing.
+              </p>
             </>
           ) : (
             <p role="status" className="text-xs text-smoke">

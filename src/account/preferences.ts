@@ -31,9 +31,18 @@ export async function loadPreferences(id: string) {
       localStorage.setItem(workspaceKey(row.key), row.value);
     }
   }
+  retryPendingPreferences();
+}
+
+export function retryPendingPreferences() {
+  if (!owner) return;
   for (const key of keys) {
-    const pending = localStorage.getItem(pendingKey(key));
-    if (pending !== null) void writePreference(key, pending).catch(() => {});
+    try {
+      const pending = localStorage.getItem(pendingKey(key));
+      if (pending !== null) void writePreference(key, pending).catch(() => {});
+    } catch {
+      // The browser may have blocked access to local storage.
+    }
   }
 }
 
@@ -49,7 +58,10 @@ export function writePreference(key: string, value: string): Promise<void> {
   const pending = pendingKey(key);
   localStorage.setItem(pending, value);
   const task = writes.then(async () => {
-    const { error } = await client.from('studio_preferences').upsert({ owner_id: id, key, value });
+    const { error } = await client
+      .from('studio_preferences')
+      .upsert({ owner_id: id, key, value })
+      .abortSignal(AbortSignal.timeout(8_000));
     if (error) throw error;
     if (localStorage.getItem(pending) === value) localStorage.removeItem(pending);
   });

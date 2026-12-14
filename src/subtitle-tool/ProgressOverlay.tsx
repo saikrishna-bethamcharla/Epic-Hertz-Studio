@@ -81,13 +81,13 @@ export default function ProgressOverlay({
       {showBar && <p className="mt-2 text-smoke text-sm tabular-nums">{progress}%</p>}
 
       {/* Cancel button during video export */}
-      {stage === 'burning' && onCancel && (
+      {onCancel && (
         <button
           type="button"
           onClick={onCancel}
           className="mt-6 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-xs font-medium transition-colors cursor-pointer"
         >
-          Cancel Export
+          {stage === 'burning' ? 'Cancel Export' : 'Pause transcription'}
         </button>
       )}
     </motion.div>

@@ -1,6 +1,4 @@
-import MyStudio from '../account/MyStudio';
 import type { User } from '@supabase/supabase-js';
-import AccountDialog from '../account/AccountDialog';
 import { UserRound } from 'lucide-react';
 // ─── SubtitleTool — Epic Hertz Studio ─────────────────────────────────────────
 // Full professional realtime auto-captioning studio matching ReplixCaptions reference:
@@ -25,6 +23,8 @@ import { DEFAULT_STYLE } from './constants';
 
 const KeyboardShortcutsModal = lazy(() => import('./KeyboardShortcutsModal'));
 const ProjectManagerModal = lazy(() => import('./v2/ProjectManagerModal'));
+const MyStudio = lazy(() => import('../account/MyStudio'));
+const AccountDialog = lazy(() => import('../account/AccountDialog'));
 const LandingScrollCraft = lazy(() => import('./LandingScrollCraft'));
 const ExportModal = lazy(() => import('./ExportModal'));
 
@@ -47,7 +47,12 @@ import {
 } from './constants';
 
 import { createDemoVideo } from './utils/createDemoVideo';
-import { saveMediaAsset, setActiveProjectId, formatRelativeTime, listCustomFonts } from './utils/projectStorage';
+import {
+  saveMediaAsset,
+  setActiveProjectId,
+  formatRelativeTime,
+  listCustomFonts,
+} from './utils/projectStorage';
 import { extractAudio } from './utils/extractAudio';
 import { refineSegmentsFromAudioWithMetrics } from './utils/alignWords';
 import { usePlayback } from './hooks/usePlayback';
@@ -134,7 +139,7 @@ export default function SubtitleTool({
     resetPlayback,
   } = usePlayback(segments, { reactiveActiveId: false });
 
-  const { processVideo } = useTranscription({
+  const { processVideo, cancelTranscription, clearTranscriptionDraft } = useTranscription({
     setStage,
     setStatusText,
     setError,
@@ -205,12 +210,9 @@ export default function SubtitleTool({
   }, []);
   const exportAbortRef = useRef<AbortController | null>(null);
 
-  const onTimeUpdate = useCallback(
-    (time: number) => {
-      currentTimeRef.current = time;
-    },
-    [],
-  );
+  const onTimeUpdate = useCallback((time: number) => {
+    currentTimeRef.current = time;
+  }, []);
 
   const onDurationUpdate = useCallback(
     (dur: number) => {
@@ -673,13 +675,17 @@ export default function SubtitleTool({
 
   // ── 2. Modal Confirmed → Extract Audio & Transcribe ──────────────────────
   const handleContinueProcessing = useCallback(
-    async (config: { spokenLanguage: SpokenLanguage; scriptOutput: ScriptOutput }) => {
+    async (config: {
+      spokenLanguage: SpokenLanguage;
+      scriptOutput: ScriptOutput;
+      terms?: string[];
+    }) => {
       if (!videoFile) return;
       setSpokenLanguage(config.spokenLanguage);
       setScriptOutput(config.scriptOutput);
-      await processVideo(videoFile, config);
+      await processVideo(videoFile, config, segments);
     },
-    [videoFile, processVideo],
+    [videoFile, processVideo, segments],
   );
 
   const handleTryDemo = useCallback(async () => {
@@ -753,6 +759,7 @@ export default function SubtitleTool({
   }, [flushAutosaveNow, resetPlayback, refreshDraft]);
 
   const handleReset = useCallback(async () => {
+    clearTranscriptionDraft();
     setStage('idle');
     setVideoFile(null);
     setSegments([]);
@@ -764,7 +771,7 @@ export default function SubtitleTool({
     setBurnProgress(0);
     resetPlayback();
     await refreshDraft();
-  }, [resetPlayback, refreshDraft]);
+  }, [clearTranscriptionDraft, resetPlayback, refreshDraft]);
 
   const showOverlay =
     stage === 'extracting' ||
@@ -779,12 +786,17 @@ export default function SubtitleTool({
   };
 
   const accountControl = accountUser !== undefined && (
-    <button type="button" onClick={() => setIsAccountOpen(true)}
+    <button
+      type="button"
+      onClick={() => setIsAccountOpen(true)}
       aria-label={accountUser ? 'Your account' : 'Sign in'}
       title={accountUser ? 'Your account' : 'Sign in'}
-      className="flex shrink-0 items-center gap-1.5 rounded-md border border-steel px-2 py-1.5 text-xs text-mist hover:text-amber-400">
+      className="flex shrink-0 items-center gap-1.5 rounded-md border border-steel px-2 py-1.5 text-xs text-mist hover:text-amber-400"
+    >
       <UserRound className="size-3.5" aria-hidden="true" />
-      <span className={stage === 'editing' ? 'hidden lg:inline' : ''}>{accountUser ? 'Account' : 'Sign in'}</span>
+      <span className={stage === 'editing' ? 'hidden lg:inline' : ''}>
+        {accountUser ? 'Account' : 'Sign in'}
+      </span>
     </button>
   );
 
@@ -802,6 +814,10 @@ export default function SubtitleTool({
             statusText={statusText}
             progress={burnProgress}
             onCancel={() => {
+              if (stage !== 'burning') {
+                cancelTranscription();
+                return;
+              }
               exportAbortRef.current?.abort();
               setStage('editing');
               setStatusText('');
@@ -816,8 +832,18 @@ export default function SubtitleTool({
         {stage === 'configuring' && videoFile && (
           <PrepareMediaModal
             videoFile={videoFile}
+            error={error}
+            projectId={activeProjectId}
             onContinue={handleContinueProcessing}
-            onCancel={handleReset}
+            onCancel={() => {
+              if (segments.length) {
+                clearTranscriptionDraft();
+                setError(null);
+                setStage('editing');
+              } else {
+                void handleReset();
+              }
+            }}
           />
         )}
       </AnimatePresence>
@@ -834,12 +860,12 @@ export default function SubtitleTool({
             lowerThirds={lowerThirds}
             photoCache={photoCache}
             overlaysConfig={overlaysConfig}
-            signal={exportAbortRef.current?.signal}
             onBurnStart={() => {
               exportAbortRef.current = new AbortController();
               setStage('burning');
               setBurnProgress(0);
               setStatusText('Exporting subtitled video…');
+              return exportAbortRef.current.signal;
             }}
             onBurnProgress={setBurnProgress}
             onBurnStatus={setStatusText}
@@ -863,9 +889,19 @@ export default function SubtitleTool({
       )}
 
       {isAccountOpen && accountUser !== undefined && (
-        <AccountDialog user={accountUser} onClose={() => setIsAccountOpen(false)} beforeAccountChange={() => flushAutosaveNow(true)}
-          onOAuthRedirect={navigateToSignIn}
-          initialError={accountSignInFailed ? 'Sign-in did not complete. Choose a provider to try again.' : undefined} />
+        <Suspense fallback={null}>
+          <AccountDialog
+            user={accountUser}
+            onClose={() => setIsAccountOpen(false)}
+            beforeAccountChange={() => flushAutosaveNow(true)}
+            onOAuthRedirect={navigateToSignIn}
+            initialError={
+              accountSignInFailed
+                ? 'Sign-in did not complete. Choose a provider to try again.'
+                : undefined
+            }
+          />
+        </Suspense>
       )}
 
       {/* ── Project Manager Modal ───────────────────────────────────────── */}
@@ -918,7 +954,9 @@ export default function SubtitleTool({
                 )}
                 <button
                   type="button"
-                  onClick={() => { void openProjects(); }}
+                  onClick={() => {
+                    void openProjects();
+                  }}
                   className="px-3 py-1.5 text-xs text-smoke hover:text-bone hover:bg-white/10 rounded-lg border border-white/10 transition-colors cursor-pointer flex items-center gap-1.5 font-medium"
                   title="Manage all saved projects"
                 >
@@ -998,6 +1036,22 @@ export default function SubtitleTool({
             </motion.div>
           )}
 
+          {error && stage === 'editing' && (
+            <div
+              role="alert"
+              className="absolute inset-x-3 top-16 z-45 mx-auto flex max-w-xl items-start gap-3 rounded-lg border border-crimson/50 bg-ink-2 p-3 text-xs text-crimson-2 shadow-xl"
+            >
+              <p className="flex-1">{error}</p>
+              <button
+                type="button"
+                className="shrink-0 text-bone underline"
+                onClick={() => setError(null)}
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           {/* Idle Stage: 3D ScrollCraft Detailed Motion Landing Page */}
           {stage === 'idle' && (
             <motion.div
@@ -1060,10 +1114,20 @@ export default function SubtitleTool({
                     <MyStudio
                       onNewVideo={handleFileDrop}
                       onOpenProject={handleSelectProject}
-                      onOpenCloud={() => { void openProjects(true); }}
-                      onManageProjects={() => { void openProjects(); }}
+                      onOpenCloud={() => {
+                        void openProjects(true);
+                      }}
+                      onManageProjects={() => {
+                        void openProjects();
+                      }}
                       onTryDemo={handleTryDemo}
-                      onResume={videoFile && segments.length ? () => setStage('editing') : savedDraft ? handleResumeProject : undefined}
+                      onResume={
+                        videoFile && segments.length
+                          ? () => setStage('editing')
+                          : savedDraft
+                            ? handleResumeProject
+                            : undefined
+                      }
                     />
                   ) : (
                     <LandingScrollCraft
@@ -1100,7 +1164,9 @@ export default function SubtitleTool({
                 lastSavedAt={lastSavedAt}
                 onGoHome={handleGoHome}
                 onNewVideo={handleReset}
-                onOpenProjects={() => { void openProjects(); }}
+                onOpenProjects={() => {
+                  void openProjects();
+                }}
                 onOpenShortcuts={() => setIsShortcutsOpen(true)}
                 onOpenExport={() => setIsExportModalOpen(true)}
                 accountControl={accountControl}

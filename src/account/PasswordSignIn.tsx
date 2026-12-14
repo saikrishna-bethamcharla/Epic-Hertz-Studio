@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { accountProviders, supabase } from './client';
+import { accountProviders, phoneRecoveryKey, supabase } from './client';
 
 export const fieldClass =
   'min-h-11 w-full rounded-lg border border-steel bg-ink px-3 text-sm text-bone outline-none transition-colors placeholder:text-mist/60 hover:border-mist/70 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 motion-reduce:transition-none';
@@ -8,7 +8,6 @@ const linkClass =
   'rounded-sm text-sm font-medium text-amber-300 hover:text-amber-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-50';
 export const primaryAuthClass =
   'min-h-11 w-full rounded-lg bg-amber-400 px-4 text-sm font-semibold text-ink transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-50 motion-reduce:transition-none';
-export const phoneRecoveryKey = 'ehs.phone-password-recovery';
 
 export type AuthMode = 'sign-in' | 'create' | 'forgot' | 'verify-signup' | 'verify-reset';
 

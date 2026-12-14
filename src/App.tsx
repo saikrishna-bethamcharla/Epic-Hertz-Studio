@@ -1,11 +1,11 @@
-import PasswordRecovery from './account/PasswordRecovery';
-import { phoneRecoveryKey } from './account/PasswordSignIn';
-import { loadPreferences } from './account/preferences';
-import { useEffect, useRef, useState } from 'react';
+import { loadPreferences, retryPendingPreferences } from './account/preferences';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { hasAuthCallback, supabase } from './account/client';
+import { hasAuthCallback, phoneRecoveryKey, supabase } from './account/client';
 import { initializeWorkspace } from './account/workspace';
 import SubtitleTool from './subtitle-tool/SubtitleTool';
+
+const PasswordRecovery = lazy(() => import('./account/PasswordRecovery'));
 
 export default function App() {
   const [session, setSession] = useState<Session | null>();
@@ -49,6 +49,7 @@ export default function App() {
   useEffect(() => {
     if (!userId) return;
     let active = true;
+    window.addEventListener('online', retryPendingPreferences);
     loadPreferences(userId)
       .catch((error) => console.warn('Could not sync preferences', error))
       .finally(() => {
@@ -56,17 +57,26 @@ export default function App() {
       });
     return () => {
       active = false;
+      window.removeEventListener('online', retryPendingPreferences);
     };
   }, [userId]);
 
   if (session && recoverPassword && !switchingWorkspace) {
     return (
-      <PasswordRecovery
-        onDone={() => {
-          sessionStorage.removeItem(phoneRecoveryKey);
-          setRecoverPassword(false);
-        }}
-      />
+      <Suspense
+        fallback={
+          <p className="p-6 text-bone" role="status">
+            Opening password recovery...
+          </p>
+        }
+      >
+        <PasswordRecovery
+          onDone={() => {
+            sessionStorage.removeItem(phoneRecoveryKey);
+            setRecoverPassword(false);
+          }}
+        />
+      </Suspense>
     );
   }
 

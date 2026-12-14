@@ -136,7 +136,11 @@ const SHOWCASE_STYLES: Array<{
   },
 ];
 
-export default function LandingScrollCraft({ onFileSelect, onTryDemo, onSignIn }: LandingScrollCraftProps) {
+export default function LandingScrollCraft({
+  onFileSelect,
+  onTryDemo,
+  onSignIn,
+}: LandingScrollCraftProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
 
@@ -716,7 +720,8 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo, onSignIn }
               </div>
               <h3 className="text-sm font-bold text-white">Local Video Editing</h3>
               <p className="text-xs text-mist leading-relaxed">
-                Subtitle burning and MP4 export run on your device. Signed-in users can choose to upload a private source copy.
+                Subtitle burning and MP4 export run on your device. Signed-in users can choose to
+                upload a private source copy.
               </p>
             </div>
           </div>
@@ -733,31 +738,36 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo, onSignIn }
           </h2>
 
           {onSignIn ? (
-            <button type="button" onClick={onSignIn} className="rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-ink hover:bg-amber-300">Sign in</button>
-          ) : (
-          <div
-            onClick={() => fileInputRef.current?.click()}
-            className="group relative rounded-xl border border-dashed border-white/20 hover:border-amber-400/60 p-8 bg-ink-2/80 hover:bg-ink-2 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
-          >
-            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/40 text-mist group-hover:text-amber-400 flex items-center justify-center transition-colors">
-              <Upload className="w-5 h-5" />
-            </div>
-            <div className="space-y-1">
-              <p className="text-sm font-semibold text-white">
-                Drop video file here or click to browse
-              </p>
-              <p className="text-[11px] text-mist font-mono">
-                Supports MP4, MOV, WebM, MKV · Audio extracted in your browser
-              </p>
-            </div>
             <button
               type="button"
-              className="mt-1 px-4 py-2 rounded-md bg-amber-400 hover:bg-amber-300 text-black font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+              onClick={onSignIn}
+              className="rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-ink hover:bg-amber-300"
             >
-              Select Video File
+              Sign in
             </button>
-          </div>
-
+          ) : (
+            <div
+              onClick={() => fileInputRef.current?.click()}
+              className="group relative rounded-xl border border-dashed border-white/20 hover:border-amber-400/60 p-8 bg-ink-2/80 hover:bg-ink-2 transition-all cursor-pointer flex flex-col items-center justify-center space-y-3"
+            >
+              <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 group-hover:border-amber-400/40 text-mist group-hover:text-amber-400 flex items-center justify-center transition-colors">
+                <Upload className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-white">
+                  Drop video file here or click to browse
+                </p>
+                <p className="text-[11px] text-mist font-mono">
+                  Supports MP4, MOV, WebM, MKV · Audio extracted in your browser
+                </p>
+              </div>
+              <button
+                type="button"
+                className="mt-1 px-4 py-2 rounded-md bg-amber-400 hover:bg-amber-300 text-black font-semibold text-xs shadow-xs transition-colors cursor-pointer"
+              >
+                Select Video File
+              </button>
+            </div>
           )}
 
           <div>
@@ -772,6 +782,42 @@ export default function LandingScrollCraft({ onFileSelect, onTryDemo, onSignIn }
           </div>
         </div>
       </section>
+      <footer className="border-t border-white/10 bg-ink px-6 py-8">
+        <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2">
+          <details className="self-start rounded-lg border border-steel bg-ink-2 p-3 text-sm">
+            <summary className="cursor-pointer font-medium text-bone">
+              What happens to my media?
+            </summary>
+            <p className="mt-2 leading-relaxed text-mist">
+              Epic Hertz extracts audio in your browser and sends it to Gemini, Deepgram, or both
+              for transcription. Editing and video export run on your device. Signed-in caption
+              projects are backed up in Supabase. Video stays on your device unless you choose a
+              cloud upload. Use Account to export project data or delete your account.
+            </p>
+          </details>
+          <details className="self-start rounded-lg border border-steel bg-ink-2 p-3 text-sm">
+            <summary className="cursor-pointer font-medium text-bone">
+              Help and browser compatibility
+            </summary>
+            <p className="mt-2 leading-relaxed text-mist">
+              For large videos and cloud proxies, use a recent desktop browser. If a cloud upload
+              fails, you can keep editing the original locally. If a transcription stops, retry from
+              the same tab to reuse completed audio parts.
+            </p>
+            <a
+              href="https://github.com/saikrishna-bethamcharla/Epic-Hertz-Studio/issues"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-block text-amber-300 hover:underline"
+            >
+              Report an issue on GitHub
+            </a>
+            <p className="mt-1 text-xs text-mist">
+              Avoid sharing private clips, captions, or account details in public reports.
+            </p>
+          </details>
+        </div>
+      </footer>
     </div>
   );
 }
