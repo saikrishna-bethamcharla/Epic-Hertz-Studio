@@ -56,5 +56,21 @@
         ]
       }
     ]
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "tar": "^8.0.2",
+      "minimatch": "^11.0.8",
+      "semver": "^7.8.6"
+    },
+    "@electron/universal": {
+      "minimatch": "^11.0.8",
+      "dir-compare": {
+        "minimatch": "^3.0.5"
+      }
+    },
+    "node-gyp": {
+      "tar": "^8.0.2"
+    }
   }
 }
