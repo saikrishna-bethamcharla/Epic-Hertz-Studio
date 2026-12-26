@@ -9,6 +9,7 @@ import { readDictionary } from '../../account/preferences';
 import type { Segment, SpokenLanguage, ScriptOutput } from '../types';
 import {
   splitWavForUpload,
+  trimWavStart,
   shiftSegments,
   mergeSegments,
   type AudioChunk,
@@ -21,6 +22,18 @@ const MAX_WAIT_MS = 65_000; // never sit on a Retry-After longer than a minute
 
 const NO_SPEECH_MESSAGE =
   'No speech detected in audio. Please try a video with clear spoken dialogue.';
+
+/** Seconds a signed-out visitor may caption for free, or 0 when the trial is off. */
+export async function fetchGuestTrialSeconds(signal?: AbortSignal): Promise<number> {
+  try {
+    const response = await fetch(getProxyEndpoint(), { signal });
+    if (!response.ok) return 0;
+    const { guestTrialSeconds } = (await response.json()) as { guestTrialSeconds?: number };
+    return Number.isFinite(guestTrialSeconds) ? Math.max(0, guestTrialSeconds!) : 0;
+  } catch {
+    return 0;
+  }
+}
 
 function getProxyEndpoint(): string {
   if (typeof window === 'undefined') return '/api/transcribe';
@@ -38,6 +51,8 @@ export interface TranscribeOptions {
   languageCode?: string;
   signal?: AbortSignal;
   projectTerms?: string[];
+  /** Signed-out free trial: caption only this many opening seconds. */
+  guestTrialSeconds?: number;
   onStatus?: (msg: string) => void;
 }
 
@@ -175,9 +190,14 @@ export async function transcribeAudio(
     const {
       data: { session },
     } = await supabase.auth.getSession();
-    if (!session) throw new Error('Sign in to transcribe your own videos.');
-    accountId = session.user.id;
-    headers.Authorization = `Bearer ${session.access_token}`;
+    if (session) {
+      accountId = session.user.id;
+      headers.Authorization = `Bearer ${session.access_token}`;
+    } else if (options.guestTrialSeconds) {
+      headers['x-guest-trial'] = '1';
+    } else {
+      throw new Error('Sign in to transcribe your own videos.');
+    }
   }
 
   const terms: string[] = [];
@@ -192,7 +212,9 @@ export async function transcribeAudio(
   const key = JSON.stringify([url, accountId, terms]);
   let checkpoint = checkpoints.get(audioBlob);
   if (checkpoint?.key !== key) {
-    const chunks = await splitWavForUpload(audioBlob);
+    const chunks = headers['x-guest-trial']
+      ? [await trimWavStart(audioBlob, options.guestTrialSeconds!)]
+      : await splitWavForUpload(audioBlob);
     signal?.throwIfAborted();
     checkpoint = { key, chunks, results: new Array<Segment[] | null>(chunks.length).fill(null) };
     checkpoints.set(audioBlob, checkpoint);

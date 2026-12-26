@@ -20,8 +20,8 @@ test.describe('Lower Thirds Feature', () => {
     await expect(ltTab).toBeVisible();
     await ltTab.click();
 
-    // Click Add or Create Lower Third
-    const addBtn = page.getByRole('button', { name: /Create Lower Third|Add/i }).first();
+    // Caption cards and the timeline have their own Add buttons, so match this one exactly
+    const addBtn = page.getByRole('button', { name: 'Create Lower Third', exact: true });
     await expect(addBtn).toBeVisible();
     await addBtn.click();
 

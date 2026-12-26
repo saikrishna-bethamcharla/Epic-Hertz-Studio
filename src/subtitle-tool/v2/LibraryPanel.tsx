@@ -746,6 +746,7 @@ function LibraryPanel({
           <button
             id="tab-top-templates"
             type="button"
+            role="tab"
             aria-label="Templates"
             aria-selected={isTemplatesActive}
             aria-controls={`panel-${isTemplatesActive ? activeTabKey : 'templates'}`}
@@ -872,27 +873,6 @@ function LibraryPanel({
                     {isActive && (
                       <div className="absolute left-0 top-1.5 bottom-1.5 w-[3px] bg-amber-400 rounded-r-full" />
                     )}
-                  </button>
-                );
-              })}
-
-              {/* Accessible hidden sub-sections for test suite & screen readers */}
-              {(isTemplatesActive ? TEXT_SUB_SECTIONS : TEMPLATE_SUB_SECTIONS).map((sub) => {
-                const isActive = activeTabKey === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    id={`tab-${sub.id}`}
-                    type="button"
-                    role="tab"
-                    aria-label={sub.id === 'templates' ? 'Templates / Styles' : sub.label}
-                    aria-selected={isActive}
-                    aria-controls={`panel-${sub.id}`}
-                    onClick={() => onTabChange(sub.id)}
-                    className="sr-only"
-                  >
-                    <span>{sub.label}</span>
-                    {sub.badge && <span>{sub.badge}</span>}
                   </button>
                 );
               })}

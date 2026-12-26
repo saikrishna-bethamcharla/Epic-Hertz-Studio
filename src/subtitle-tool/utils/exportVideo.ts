@@ -15,9 +15,14 @@ import { renderOverlays, type VideoOverlaysConfig } from '../engine/overlays';
 import { ensureFonts, ensureLowerThirdFonts } from '../engine/fonts';
 
 export type ExportQuality = 'standard' | 'high' | 'max';
+export type ExportFormat = 'mp4' | 'mov' | 'webm';
 
 export interface ExportOptions {
   quality: ExportQuality;
+  /** File type to write (default mp4). Transparent overlays are always WebM. */
+  format?: ExportFormat;
+  /** Output frames per second. Undefined keeps the source rate. */
+  frameRate?: number;
   /** Cap the SHORT side of the output (e.g. 1080). 0 / undefined keeps the source size. */
   maxShortSide?: number;
   /** Optional file stream for direct-to-disk streaming in Chromium to eliminate RAM bloat. */
@@ -40,6 +45,30 @@ export interface ExportProgress {
 export class ExportUnsupportedError extends Error {}
 
 const even = (n: number) => Math.max(2, Math.round(n / 2) * 2);
+
+/** Output size, optionally capped on the short side. Always even, as video codecs need. */
+export function outputSize(srcW: number, srcH: number, maxShortSide = 0) {
+  const scale = maxShortSide > 0 ? Math.min(1, maxShortSide / Math.min(srcW, srcH)) : 1;
+  return { width: even(srcW * scale), height: even(srcH * scale) };
+}
+
+/** Everything drawn over the footage: captions, lower thirds and overlays. */
+export function drawCaptionLayers(
+  ctx: CanvasRenderingContext2D,
+  time: number,
+  segments: Segment[],
+  style: CaptionStyle,
+  layers: Pick<ExportOptions, 'lowerThirds' | 'photoCache' | 'overlaysConfig'> & {
+    duration: number;
+  },
+) {
+  const { width, height } = ctx.canvas;
+  renderCaptions(ctx, width, height, time, segments, style);
+  renderLowerThirds(ctx, width, height, time, layers.lowerThirds, layers.photoCache);
+  if (layers.overlaysConfig) {
+    renderOverlays(ctx, width, height, time, layers.duration, layers.overlaysConfig, segments);
+  }
+}
 
 export function webCodecsSupported(): boolean {
   return typeof VideoEncoder !== 'undefined' && typeof VideoDecoder !== 'undefined';
@@ -126,20 +155,17 @@ export async function exportCaptionedVideo(
     const vTrack = await input.getPrimaryVideoTrack();
     if (!vTrack) throw new ExportUnsupportedError('No video track found.');
 
-    // Output size (optionally capped on the short side; always even for H.264)
     const srcW = await vTrack.getDisplayWidth();
     const srcH = await vTrack.getDisplayHeight();
-    const cap = options.maxShortSide ?? 0;
-    const scale = cap > 0 ? Math.min(1, cap / Math.min(srcW, srcH)) : 1;
-    const outW = even(srcW * scale);
-    const outH = even(srcH * scale);
+    const { width: outW, height: outH } = outputSize(srcW, srcH, options.maxShortSide);
 
     const isTransparent = Boolean(options.transparent);
 
     // H.264 MP4 is what every social platform accepts. When transparent overlay is requested,
     // we use VP9 inside WebM to encode the 8-bit alpha channel.
     const canVp9 = await mb.canEncodeVideo('vp9', { width: outW, height: outH });
-    const useAvc = !isTransparent && (await mb.canEncodeVideo('avc', { width: outW, height: outH }));
+    const wantsWebm = isTransparent || options.format === 'webm';
+    const useAvc = !wantsWebm && (await mb.canEncodeVideo('avc', { width: outW, height: outH }));
 
     if (isTransparent && !canVp9) {
       throw new ExportUnsupportedError(
@@ -147,20 +173,24 @@ export async function exportCaptionedVideo(
       );
     }
     if (!useAvc && !canVp9) throw new ExportUnsupportedError('No video encoder available.');
+    // The name was already chosen in the save dialog, so the contents must match it.
+    if (!useAvc && !wantsWebm && options.fileStream) {
+      throw new ExportUnsupportedError('H.264 encoding is not available in this browser.');
+    }
 
     // AAC is the safest audio codec inside an MP4; Opus is used for WebM transparent overlays
     const aacOk = !isTransparent && useAvc && (await mb.canEncodeAudio('aac'));
-    const opusOk = isTransparent && (await mb.canEncodeAudio('opus'));
+    const opusOk = !useAvc && (await mb.canEncodeAudio('opus'));
 
     const isStreaming = Boolean(options.fileStream);
     const target = isStreaming ? new mb.StreamTarget(options.fileStream!) : new mb.BufferTarget();
 
     const output = new mb.Output({
-      format: isTransparent
+      format: !useAvc
         ? new mb.WebMOutputFormat()
-        : useAvc
-          ? new mb.Mp4OutputFormat({ fastStart: isStreaming ? false : 'in-memory' })
-          : new mb.WebMOutputFormat(),
+        : options.format === 'mov'
+          ? new mb.MovOutputFormat({ fastStart: isStreaming ? false : 'in-memory' })
+          : new mb.Mp4OutputFormat({ fastStart: isStreaming ? false : 'in-memory' }),
       target,
     });
 
@@ -191,6 +221,8 @@ export async function exportCaptionedVideo(
         quality,
         width: outW,
         height: outH,
+        frameRate: options.frameRate,
+        alpha: isTransparent ? 'keep' : 'discard',
         fit: 'contain',
         process: (sample) => {
           if (canvas.width !== sample.displayWidth || canvas.height !== sample.displayHeight) {
@@ -202,26 +234,10 @@ export async function exportCaptionedVideo(
           } else {
             sample.draw(ctx, 0, 0);
           }
-          renderCaptions(ctx, canvas.width, canvas.height, sample.timestamp, segments, style);
-          renderLowerThirds(
-            ctx,
-            canvas.width,
-            canvas.height,
-            sample.timestamp,
-            options.lowerThirds,
-            options.photoCache,
-          );
-          if (options.overlaysConfig) {
-            renderOverlays(
-              ctx,
-              canvas.width,
-              canvas.height,
-              sample.timestamp,
-              approxDuration,
-              options.overlaysConfig,
-              segments,
-            );
-          }
+          drawCaptionLayers(ctx, sample.timestamp, segments, style, {
+            ...options,
+            duration: approxDuration,
+          });
           return canvas;
         },
         processedWidth: outW,
@@ -293,7 +309,12 @@ export async function exportCaptionedVideo(
     const buffer = (output.target as InstanceType<typeof mb.BufferTarget>).buffer;
     if (!buffer) throw new Error('The encoder produced no data.');
     onProgress?.({ pct: 100 });
-    return new Blob([buffer], { type: useAvc ? 'video/mp4' : 'video/webm' });
+    const type = !useAvc
+      ? 'video/webm'
+      : options.format === 'mov'
+        ? 'video/quicktime'
+        : 'video/mp4';
+    return new Blob([buffer], { type });
   } finally {
     input.dispose?.();
   }

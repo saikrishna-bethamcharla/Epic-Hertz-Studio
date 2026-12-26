@@ -105,7 +105,9 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       expect(xml).toContain('<generatoritem id="generatoritem-1">');
       expect(xml).toContain('<effectid>Text</effectid>');
       expect(xml).toContain('<parameterid>str</parameterid>');
-      expect(xml).toContain('Welcome to Epic Hertz &amp; DaVinci Resolve &lt;Studio&gt; &quot;Testing&quot;');
+      expect(xml).toContain(
+        'Welcome to Epic Hertz &amp; DaVinci Resolve &lt;Studio&gt; &quot;Testing&quot;',
+      );
       expect(xml).toContain('<parameterid>font</parameterid>');
       expect(xml).toContain('<value>Montserrat</value>');
 
@@ -142,7 +144,9 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       expect(fcpxml).toContain('<resources>');
       expect(fcpxml).toContain('frameDuration="1/60s"');
       expect(fcpxml).toContain('width="1080" height="1920"');
-      expect(fcpxml).toContain('<title name="Welcome to Epic Hertz &amp; DaVinci Resolve &lt;Studio&gt; &quot;Testing&quot;"');
+      expect(fcpxml).toContain(
+        '<title name="Welcome to Epic Hertz &amp; DaVinci Resolve &lt;Studio&gt; &quot;Testing&quot;"',
+      );
       expect(fcpxml).toContain('offset="0/60s"');
       expect(fcpxml).toContain('duration="150/60s"');
       expect(fcpxml).toContain('<text-style font="Montserrat"');
@@ -160,12 +164,18 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       expect(edl).toContain('FCM: NON-DROP FRAME');
 
       // First cut event
-      expect(edl).toContain('001  AX       V     C        00:00:00:00 00:00:02:15 00:00:00:00 00:00:02:15');
+      expect(edl).toContain(
+        '001  AX       V     C        00:00:00:00 00:00:02:15 00:00:00:00 00:00:02:15',
+      );
       expect(edl).toContain('* FROM CLIP NAME: SUBTITLE_001');
-      expect(edl).toContain('* COMMENT: Welcome to Epic Hertz & DaVinci Resolve <Studio> "Testing"');
+      expect(edl).toContain(
+        '* COMMENT: Welcome to Epic Hertz & DaVinci Resolve <Studio> "Testing"',
+      );
 
       // Second cut event (2.5s to 5.25s -> dur 2.75s = 83 frames -> 00:00:02:23, end 158 frames -> 00:00:05:08)
-      expect(edl).toContain('002  AX       V     C        00:00:00:00 00:00:02:23 00:00:02:15 00:00:05:08');
+      expect(edl).toContain(
+        '002  AX       V     C        00:00:00:00 00:00:02:23 00:00:02:15 00:00:05:08',
+      );
       expect(edl).toContain('* FROM CLIP NAME: SUBTITLE_002');
       expect(edl).toContain('* COMMENT: Export with transparent alpha channel & XML');
     });
@@ -227,10 +237,10 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       // Click "Transparent Alpha" mode
       fireEvent.click(transparentBtn);
 
-      // Verify transparent helper badge appears
-      expect(
-        screen.getByText(/Exports 100% transparent video with alpha channel/i),
-      ).toBeDefined();
+      // A browser can only write WebM, so it must point Premiere users to the Windows app
+      expect(screen.getByText(/Premiere Pro cannot open WebM/i)).toBeDefined();
+      expect(screen.getByRole('link', { name: /get the Windows app/i })).toBeDefined();
+      expect(screen.queryByRole('option', { name: /ProRes/i })).toBeNull();
 
       // Verify main action button changes to "Export Transparent Video (Alpha)"
       expect(
@@ -244,6 +254,30 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       expect(screen.queryByText(/Timeline 01/i)).toBeNull();
       expect(screen.queryByText(/Bit rate/i)).toBeNull();
       expect(screen.queryByText(/Color space/i)).toBeNull();
+    });
+
+    it('offers ProRes 4444 first inside the Windows app', () => {
+      vi.stubGlobal('epicDesktop', {});
+      try {
+        render(
+          <ExportModal
+            isOpen={true}
+            onClose={vi.fn()}
+            videoFile={new File([''], 'test_video.mp4', { type: 'video/mp4' })}
+            segments={[]}
+            style={DEFAULT_STYLE}
+            onBurnStart={vi.fn()}
+            onBurnProgress={vi.fn()}
+            onBurnDone={vi.fn()}
+            onBurnError={vi.fn()}
+          />,
+        );
+        fireEvent.click(screen.getByRole('radio', { name: /Transparent Alpha/i }));
+        expect(screen.getByLabelText<HTMLSelectElement>('Format').value).toBe('prores');
+        expect(screen.queryByRole('link', { name: /get the Windows app/i })).toBeNull();
+      } finally {
+        vi.unstubAllGlobals();
+      }
     });
   });
 });

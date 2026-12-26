@@ -63,11 +63,11 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
     vi.clearAllMocks();
   });
 
-  it('renders all 8 sub-sections in the vertical sub-nav rail with proper labels and badges', () => {
+  it("renders each section's sub-sections in the vertical sub-nav rail with proper labels and badges", () => {
     const handleTabChange = vi.fn();
-    render(
+    const panel = (leftTab: 'templates' | 'addText') => (
       <LibraryPanel
-        leftTab="templates"
+        leftTab={leftTab}
         onTabChange={handleTabChange}
         segments={mockSegments}
         activeId="seg-1"
@@ -79,21 +79,16 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
         spokenLanguage="en"
         scriptOutput="native"
         scope="all"
-      />,
+      />
     );
+    const { rerender } = render(panel('templates'));
 
     // Verify sub-section navigation buttons exist (Animations removed from left panel)
-    expect(screen.getByRole('tab', { name: /add text/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /call-outs/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /youtube pack/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /social handles/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /mogrt titles/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /templates/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /^templates$/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /templates \/ styles/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /movie styles/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /lower thirds/i })).toBeDefined();
-    expect(screen.getByRole('tab', { name: /text effects/i })).toBeDefined();
     expect(screen.queryByRole('tab', { name: /^animations$/i })).toBeNull();
-    expect(screen.getByRole('tab', { name: /yours/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /captions/i })).toBeDefined();
 
     // Verify Movie Styles badge shows '20'
@@ -105,15 +100,27 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
     expect(lowerThirdTab.textContent).toContain('60');
 
     // Verify Templates badge shows '66' (48 base templates + 18 premium)
-    const templatesTab = screen.getByRole('tab', { name: /templates/i });
+    const templatesTab = screen.getByRole('tab', { name: /templates \/ styles/i });
     expect(templatesTab.textContent).toContain('66');
+
+    // The Text section shows its own sub-sections, and only those
+    rerender(panel('addText'));
+    expect(screen.getByRole('tab', { name: /add text/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /call-outs/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /youtube pack/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /social handles/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /mogrt titles/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /text effects/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /yours/i })).toBeDefined();
+    expect(screen.queryByRole('tab', { name: /^animations$/i })).toBeNull();
+    expect(screen.queryByRole('tab', { name: /movie styles/i })).toBeNull();
   });
 
   it('switches sub-sections when tab buttons are clicked', () => {
     const handleTabChange = vi.fn();
-    render(
+    const panel = (leftTab: 'templates' | 'addText') => (
       <LibraryPanel
-        leftTab="templates"
+        leftTab={leftTab}
         onTabChange={handleTabChange}
         segments={mockSegments}
         activeId="seg-1"
@@ -125,8 +132,19 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
         spokenLanguage="en"
         scriptOutput="native"
         scope="all"
-      />,
+      />
     );
+    const { rerender } = render(panel('templates'));
+
+    // Click on 'Movie styles'
+    fireEvent.click(screen.getByRole('tab', { name: /movie styles/i }));
+    expect(handleTabChange).toHaveBeenCalledWith('movieStyles');
+
+    // Click on 'Lower thirds'
+    fireEvent.click(screen.getByRole('tab', { name: /lower thirds/i }));
+    expect(handleTabChange).toHaveBeenCalledWith('lowerThirds');
+
+    rerender(panel('addText'));
 
     // Click on 'Add text'
     fireEvent.click(screen.getByRole('tab', { name: /add text/i }));
@@ -147,14 +165,6 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
     // Click on 'MOGRT titles'
     fireEvent.click(screen.getByRole('tab', { name: /mogrt titles/i }));
     expect(handleTabChange).toHaveBeenCalledWith('mogrtAnimations');
-
-    // Click on 'Movie styles'
-    fireEvent.click(screen.getByRole('tab', { name: /movie styles/i }));
-    expect(handleTabChange).toHaveBeenCalledWith('movieStyles');
-
-    // Click on 'Lower thirds'
-    fireEvent.click(screen.getByRole('tab', { name: /lower thirds/i }));
-    expect(handleTabChange).toHaveBeenCalledWith('lowerThirds');
 
     // Click on 'Text effects'
     fireEvent.click(screen.getByRole('tab', { name: /text effects/i }));
@@ -188,7 +198,7 @@ describe('Text Section Sub-Sections Navigation & Quick Text Layout', () => {
     );
 
     // The templates tab should be marked as active/selected
-    const templatesTab = screen.getByRole('tab', { name: /templates/i });
+    const templatesTab = screen.getByRole('tab', { name: /templates \/ styles/i });
     expect(templatesTab.getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').getAttribute('id')).toBe('panel-templates');
   });

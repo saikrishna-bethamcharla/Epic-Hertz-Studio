@@ -70,7 +70,7 @@ One Canvas 2D engine (`src/subtitle-tool/engine/`) renders the live preview, the
 - **Styling:** Tailwind CSS 4
 - **Motion & Interactions:** Framer Motion 11
 - **Media Processing:** WebCodecs, Mediabunny, Web Audio API, Canvas 2D
-- **AI Speech-to-Text:** Google Gemini API via Vercel Serverless proxy (`/api/transcribe`)
+- **AI Speech-to-Text:** Sarvam for Telugu, Deepgram and Google Gemini for other languages, via Vercel Serverless proxy (`/api/transcribe`)
 
 ---
 
@@ -119,6 +119,21 @@ npm run preview
 
 ---
 
+## 🖥️ Windows app
+
+`desktop/` holds an Electron app that opens the live site in its own window. Site updates reach it without a new installer. It adds one thing a browser cannot do: transparent **ProRes 4444** export (captions only, no sound) for Premiere Pro.
+
+```bash
+cd desktop
+npm run setup   # installs Electron and FFmpeg
+npm start       # opens the live site; set EPIC_URL=http://127.0.0.1:5173 for a dev server
+npm run dist    # builds release/Epic-Hertz-Studio-Setup.exe for x64 and ARM
+```
+
+The site's download button points to the newest GitHub release. Attach the installer there with the exact name `Epic-Hertz-Studio-Setup.exe`. It is not code-signed, so Windows shows a warning on first install.
+
+---
+
 ## 🌐 Browser Support Matrix
 
 Epic Hertz Studio runs 100% in-browser without server-side video rendering.
@@ -139,6 +154,7 @@ Epic Hertz Studio runs 100% in-browser without server-side video rendering.
 ## 📦 Third-party notices
 
 - **Mediabunny** (export pipeline): MPL-2.0. Used unmodified as a dependency.
+- **FFmpeg** (Windows app only): GPL-3.0-or-later, from `ffmpeg-static`. Runs as a separate program; its licence ships in the app's `resources/ffmpeg` folder.
 - **Fonts** in `public/fonts/`: SIL Open Font License 1.1 (see `public/fonts/OFL-NOTICE.md`).
 
 ---
@@ -148,11 +164,15 @@ Epic Hertz Studio runs 100% in-browser without server-side video rendering.
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `GEMINI_API_KEY` | yes | Server-side Gemini key. **Never** prefix it with `VITE_` (Vite would publish it in the JS bundle). |
+| `SARVAM_API_KEY` | for best Telugu | Server-side Sarvam key. First choice for Telugu script and Romanized Telugu; without it, Telugu uses Deepgram and Gemini. |
+| `DEEPGRAM_API_KEY` | recommended | Server-side Deepgram key. Word timing for other languages, and the Telugu backup. |
 | `ALLOWED_ORIGINS` | no | Comma-separated origins allowed to call the API (defaults: production, GitHub Pages, localhost). Add preview URLs here. |
-| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | no | Shares the optional site-wide counter across instances. |
+| `UPSTASH_REDIS_REST_URL` / `_TOKEN` | for the free trial | Shared usage counter. Without it, signed-out visitors cannot use the 30-second free trial. |
+| `GUEST_DAILY_LIMIT` | no | Free-trial clips per day across the site (default 100, 0 turns the trial off). |
+| `GUEST_IP_DAILY_LIMIT` | no | Free-trial clips per day per visitor address (default 5). |
 | `GLOBAL_DAILY_LIMIT` | no | Optional site-wide daily transcription request cap. Disabled by default. |
 | `MAX_AUDIO_BYTES` | no | Per-request audio cap (default 4.4 MB, just under Vercel's body limit). |
-| `DEFAULT_MODELS` | no | Comma-separated model fallback order (`gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.0-flash`). |
+| `GEMINI_MODELS` | no | Comma-separated Gemini fallback order (default `gemini-3.5-flash-lite`, `gemini-3.6-flash`, `gemini-3.8-flash`). |
 
 **How long videos work:** the browser extracts 16 kHz mono audio, splits it at the quietest moment near every ~100 s, sends the pieces two at a time, then stitches the captions back onto one timeline. Rate-limit and overload responses are retried automatically.
 

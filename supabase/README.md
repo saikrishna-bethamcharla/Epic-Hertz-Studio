@@ -39,7 +39,7 @@ Email/password and recovery use the enabled Supabase Email provider. For public 
 3. Configure custom SMTP on Supabase Auth and test public signup and password reset with an inbox outside the project team. Enable the Phone provider and set `VITE_AUTH_PHONE=true` only after configuring your SMS provider and testing delivery. After enabling phone auth, test signup, password sign-in and SMS recovery separately.
 4. Use a second disposable account to verify that account A's backups, history and source media are inaccessible to account B. Test restoration and self-deletion only with disposable projects and accounts.
 5. Test backup recovery by disconnecting the browser after editing, reconnecting, and reviewing the latest version in Account Backups. Test a video above 50 MB with Upload video, verify the compressed copy plays, then restore with the original file for full-quality export.
-6. Set spend alerts in the billing systems for the Gemini project and the Deepgram project. Compare provider consumption with the Vercel transcription logs. Logs contain accepted audio byte counts and measurable WAV seconds. No per-user quotas are enabled.
+6. Set spend alerts in the billing systems for the Gemini, Deepgram and Sarvam projects. Compare provider consumption with the Vercel transcription logs. Logs contain accepted audio byte counts and measurable WAV seconds. No per-user quotas are enabled.
 
 ### Caption quality benchmark
 

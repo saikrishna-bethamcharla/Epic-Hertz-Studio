@@ -142,8 +142,10 @@ export async function transcribeWithDeepgram({
   url.searchParams.set('punctuate', 'true');
   // Preserve the one-to-one mapping between spoken words and rendered words.
   const englishOnly = romanized && spokenLanguage === 'en';
-  url.searchParams.set('language', englishOnly ? 'en' : 'multi');
-  if (!englishOnly && spokenLanguage !== 'auto') {
+  // The Telugu-only model made about a third fewer word errors than `multi` on our clips.
+  const singleLanguage = englishOnly || spokenLanguage === 'te';
+  url.searchParams.set('language', singleLanguage ? spokenLanguage : 'multi');
+  if (!singleLanguage && spokenLanguage !== 'auto') {
     url.searchParams.set('language_hint', spokenLanguage);
   }
   const response = await fetch(url, {
@@ -154,9 +156,13 @@ export async function transcribeWithDeepgram({
   });
   if (!response.ok) throw new Error(`Speech recognition returned HTTP ${response.status}.`);
   const data = await response.json();
-  return buildDeepgramSegments(
-    data?.results?.channels?.[0]?.alternatives?.[0],
-    romanized && !englishOnly,
-    pcmWavDuration(buffer),
-  );
+  const alternative = data?.results?.channels?.[0]?.alternatives?.[0];
+  return {
+    transcript: alternative?.transcript ?? '',
+    segments: buildDeepgramSegments(
+      alternative,
+      romanized && !englishOnly,
+      pcmWavDuration(buffer),
+    ),
+  };
 }
