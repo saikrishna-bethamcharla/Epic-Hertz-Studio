@@ -10,7 +10,9 @@ export type PacingDensity = '1-word' | '2-3-words' | 'sentence';
  * Extracts all words with reliable timestamps from a segment list.
  * If words are missing on a segment, heuristically distributes them across segment duration.
  */
-export function extractAllWords(segments: Segment[]): { words: WordTimestamp[]; speaker?: string }[] {
+export function extractAllWords(
+  segments: Segment[],
+): { words: WordTimestamp[]; speaker?: string }[] {
   return segments.map((seg) => {
     if (seg.words && seg.words.length > 0) {
       return { words: [...seg.words], speaker: seg.speaker };
@@ -109,7 +111,12 @@ export function rechunkSegments(segments: Segment[], density: PacingDensity): Se
         const pauseAfter = isLastWord ? 0 : words[i + 1].start - w.end;
         const isSentenceEnd = /[.!?]$/.test(w.word.trim());
 
-        if (isSentenceEnd || currentChunk.length >= 7 || (currentChunk.length >= 4 && pauseAfter > 0.4) || isLastWord) {
+        if (
+          isSentenceEnd ||
+          currentChunk.length >= 7 ||
+          (currentChunk.length >= 4 && pauseAfter > 0.4) ||
+          isLastWord
+        ) {
           const segStart = currentChunk[0].start;
           const segEnd = currentChunk[currentChunk.length - 1].end;
           result.push({
@@ -133,7 +140,10 @@ export function rechunkSegments(segments: Segment[], density: PacingDensity): Se
 /**
  * Transforms text case across all segments and words (UPPERCASE, Title Case, lowercase).
  */
-export function transformTextCase(segments: Segment[], mode: 'upper' | 'title' | 'lower'): Segment[] {
+export function transformTextCase(
+  segments: Segment[],
+  mode: 'upper' | 'title' | 'lower',
+): Segment[] {
   return segments.map((seg) => {
     let newText = seg.text;
     if (mode === 'upper') {
@@ -141,7 +151,10 @@ export function transformTextCase(segments: Segment[], mode: 'upper' | 'title' |
     } else if (mode === 'lower') {
       newText = seg.text.toLowerCase();
     } else if (mode === 'title') {
-      newText = seg.text.replace(/\w\S*/g, (txt) => txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase());
+      newText = seg.text.replace(
+        /\w\S*/g,
+        (txt) => txt.charAt(0).toUpperCase() + txt.substring(1).toLowerCase(),
+      );
     }
 
     const newWords = seg.words?.map((w) => {
@@ -175,7 +188,9 @@ export function stripSmartPunctuation(segments: Segment[]): Segment[] {
 
     const cleanWords = seg.words?.map((w) => ({
       ...w,
-      word: w.word.replace(/^[.,/#!$%^&*;:{}=\-_`~()?"'«»]+|[.,/#!$%^&*;:{}=\-_`~()?"'«»]+$/g, '').trim(),
+      word: w.word
+        .replace(/^[.,/#!$%^&*;:{}=\-_`~()?"'«»]+|[.,/#!$%^&*;:{}=\-_`~()?"'«»]+$/g, '')
+        .trim(),
     }));
 
     return {
@@ -196,7 +211,8 @@ export function splitSegmentAtCursor(segment: Segment, charIndex: number): [Segm
   const rightText = fullText.slice(charIndex).trim();
 
   const totalDur = Math.max(0.4, segment.end - segment.start);
-  const leftRatio = fullText.length > 0 ? Math.max(0.1, Math.min(0.9, leftText.length / fullText.length)) : 0.5;
+  const leftRatio =
+    fullText.length > 0 ? Math.max(0.1, Math.min(0.9, leftText.length / fullText.length)) : 0.5;
   const splitTimestamp = +(segment.start + totalDur * leftRatio).toFixed(2);
 
   // Split words if present
@@ -396,9 +412,7 @@ export function getCutIntervals(segments: Segment[]): { start: number; end: numb
 export function toggleWordCut(segments: Segment[], segId: string, wordIdx: number): Segment[] {
   return segments.map((seg) => {
     if (seg.id !== segId || !seg.words || !seg.words[wordIdx]) return seg;
-    const newWords = seg.words.map((w, idx) =>
-      idx === wordIdx ? { ...w, isCut: !w.isCut } : w,
-    );
+    const newWords = seg.words.map((w, idx) => (idx === wordIdx ? { ...w, isCut: !w.isCut } : w));
     // If all words are cut, mark entire segment as cut
     const allCut = newWords.every((w) => w.isCut);
     return {
@@ -434,4 +448,3 @@ export function detectLongPauses(
 
   return pauses;
 }
-

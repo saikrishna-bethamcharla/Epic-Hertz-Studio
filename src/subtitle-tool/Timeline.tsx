@@ -614,7 +614,7 @@ function Timeline({
         const dist = clientX - (rect.right - EDGE_ZONE);
         velocity = Math.min(35, Math.max(3, dist * 0.35));
       } else if (clientX < rect.left + EDGE_ZONE) {
-        const dist = (rect.left + EDGE_ZONE) - clientX;
+        const dist = rect.left + EDGE_ZONE - clientX;
         velocity = -Math.min(35, Math.max(3, dist * 0.35));
       }
 

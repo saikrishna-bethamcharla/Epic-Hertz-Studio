@@ -12,11 +12,7 @@ import {
   DEFAULT_OVERLAYS_CONFIG,
 } from '../../engine/overlays';
 import { Sparkles, Sliders, Type, Activity } from 'lucide-react';
-import {
-  AstryxSwitch,
-  AstryxSlider,
-  AstryxSegmentedGroup,
-} from '../../astryx';
+import { AstryxSwitch, AstryxSlider, AstryxSegmentedGroup } from '../../astryx';
 
 interface InspectorOverlaysSectionProps {
   overlaysConfig?: VideoOverlaysConfig;
@@ -257,7 +253,9 @@ export default function InspectorOverlaysSection({
 
       <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/20 text-[11px] text-amber-300 flex items-center gap-2">
         <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-400" />
-        <span>Overlays render dynamically during playback and bake into your master video exports!</span>
+        <span>
+          Overlays render dynamically during playback and bake into your master video exports!
+        </span>
       </div>
     </div>
   );

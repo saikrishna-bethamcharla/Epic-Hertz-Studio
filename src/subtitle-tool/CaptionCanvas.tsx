@@ -5,7 +5,13 @@
 // corner handles, coordinate badges, and center-snap guidelines.
 
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import type { CaptionStyle, Segment, SegmentStyleOverride, LowerThirdSpec, VideoFrameRequestCallback } from './types';
+import type {
+  CaptionStyle,
+  Segment,
+  SegmentStyleOverride,
+  LowerThirdSpec,
+  VideoFrameRequestCallback,
+} from './types';
 import { renderLowerThirds } from './engine/lowerThirds';
 import { renderCaptions, findSegment } from './engine/render';
 import { renderOverlays, type VideoOverlaysConfig } from './engine/overlays';
@@ -651,7 +657,9 @@ export default function CaptionCanvas({
       const { lowerThirds: lts, visible } = live.current;
       if (!visible || !lts || lts.length === 0) return null;
       const isPaused = videoRef.current ? videoRef.current.paused : true;
-      const t = isPaused ? timeStore.getTime() : (latestMediaTimeRef.current ?? timeStore.getTime());
+      const t = isPaused
+        ? timeStore.getTime()
+        : (latestMediaTimeRef.current ?? timeStore.getTime());
       const pt = toCanvas(e);
 
       // Hit test in reverse order (top-most rendered item gets clicked first)
@@ -672,7 +680,9 @@ export default function CaptionCanvas({
       const pad = canvas.width * 0.03;
       if (isPointInBounds(pt, captionBounds.current, pad)) {
         const isPaused = videoRef.current ? videoRef.current.paused : true;
-        const curTime = isPaused ? timeStore.getTime() : (latestMediaTimeRef.current ?? timeStore.getTime());
+        const curTime = isPaused
+          ? timeStore.getTime()
+          : (latestMediaTimeRef.current ?? timeStore.getTime());
         const t = curTime - st.syncOffset;
         return findSegment(segs, t) || segs[0] || null;
       }
@@ -924,10 +934,6 @@ export default function CaptionCanvas({
   }, [hostRef, videoRef]);
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute z-30"
-    />
+    <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute z-30" />
   );
 }

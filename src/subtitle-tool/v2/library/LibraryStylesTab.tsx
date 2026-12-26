@@ -26,7 +26,8 @@ export interface LibraryStylesTabProps {
   onNotification?: (msg: string) => void;
 }
 
-export type TemplateFilterCategory = 'Featured' | 'Cinematic' | 'Premium' | 'Typography' | 'Yours' | 'Favourites' | 'Archive';
+export type TemplateFilterCategory =
+  'Featured' | 'Cinematic' | 'Premium' | 'Typography' | 'Yours' | 'Favourites' | 'Archive';
 
 export const TEMPLATE_FILTER_CATEGORIES: TemplateFilterCategory[] = [
   'Featured',
@@ -131,7 +132,12 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
   };
 
   const displayedUserPresets = useMemo(() => {
-    if (selectedCategory === 'Typography' || selectedCategory === 'Archive' || selectedCategory === 'Featured') return [];
+    if (
+      selectedCategory === 'Typography' ||
+      selectedCategory === 'Archive' ||
+      selectedCategory === 'Featured'
+    )
+      return [];
     if (selectedCategory === 'Cinematic' || selectedCategory === 'Premium') {
       return filteredUserPresets.filter((up) => up.category === selectedCategory);
     }
@@ -156,13 +162,13 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
       return featured.filter(({ template }) => (template.roles?.length ?? 0) > 1);
     }
     if (selectedCategory === 'Cinematic') {
-      return featured.filter(({ template }) =>
-        template.category === 'Cinematic' || template.tags.includes('cinematic'),
+      return featured.filter(
+        ({ template }) => template.category === 'Cinematic' || template.tags.includes('cinematic'),
       );
     }
     if (selectedCategory === 'Premium') {
-      return featured.filter(({ template }) =>
-        template.category === 'Premium' || template.tags.includes('premium'),
+      return featured.filter(
+        ({ template }) => template.category === 'Premium' || template.tags.includes('premium'),
       );
     }
     return featured;

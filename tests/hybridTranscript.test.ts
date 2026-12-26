@@ -40,12 +40,31 @@ describe('wording and timing alignment', () => {
 
   it('aligns mixed Telugu, English plurals, and a short interjection', () => {
     const output = replaceWordingOnTimeline(
-      timing('ippudu', 'aithone', 'manam', 'risorses', 'inka', 'lokashuns', 'choosam', 'seegeei', 'kadha'),
+      timing(
+        'ippudu',
+        'aithone',
+        'manam',
+        'risorses',
+        'inka',
+        'lokashuns',
+        'choosam',
+        'seegeei',
+        'kadha',
+      ),
       'Ippudu AI thone manam resources inka locations choosam chi kadha.',
     );
     const words = output?.flatMap((segment) => segment.words);
     expect(words?.map(({ word }) => word)).toEqual([
-      'Ippudu', 'AI', 'thone', 'manam', 'resources', 'inka', 'locations', 'choosam', 'chi', 'kadha.',
+      'Ippudu',
+      'AI',
+      'thone',
+      'manam',
+      'resources',
+      'inka',
+      'locations',
+      'choosam',
+      'chi',
+      'kadha.',
     ]);
     expect(words?.find(({ word }) => word === 'resources')?.start).toBeCloseTo(0.9);
     expect(words?.find(({ word }) => word === 'locations')?.start).toBeCloseTo(1.5);
@@ -60,7 +79,12 @@ describe('wording and timing alignment', () => {
     );
     const words = output?.flatMap((segment) => segment.words);
     expect(words?.map(({ word }) => word)).toEqual([
-      'mundhu', 'Cinema', 'lo', 'actors', 'unnaru', 'kadha',
+      'mundhu',
+      'Cinema',
+      'lo',
+      'actors',
+      'unnaru',
+      'kadha',
     ]);
   });
 

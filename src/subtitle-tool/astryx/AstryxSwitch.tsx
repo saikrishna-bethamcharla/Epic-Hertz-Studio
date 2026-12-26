@@ -55,7 +55,9 @@ export function AstryxSwitch({
       {(label || description) && (
         <div className="flex flex-col">
           {label && <span className="text-xs font-medium text-bone">{label}</span>}
-          {description && <span className="text-[10px] text-smoke leading-tight">{description}</span>}
+          {description && (
+            <span className="text-[10px] text-smoke leading-tight">{description}</span>
+          )}
         </div>
       )}
 

@@ -33,10 +33,12 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
   // Use the same featured cinematic styles as the caption gallery.
   const movieTemplateItems = useMemo(() => {
     const featured = new Set<string>(FEATURED_CAPTION_TEMPLATE_IDS);
-    return CAPTION_TEMPLATES.filter((t) => t.category === 'Cinematic' && featured.has(t.id)).map((t) => ({
-      template: t,
-      style: templateToStyle(t),
-    }));
+    return CAPTION_TEMPLATES.filter((t) => t.category === 'Cinematic' && featured.has(t.id)).map(
+      (t) => ({
+        template: t,
+        style: templateToStyle(t),
+      }),
+    );
   }, []);
 
   const filteredTemplates = useMemo(() => {

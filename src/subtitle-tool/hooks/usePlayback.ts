@@ -36,10 +36,7 @@ export interface UsePlaybackOptions {
   reactiveActiveId?: boolean;
 }
 
-export function usePlayback(
-  segments: Segment[],
-  options?: UsePlaybackOptions,
-): UsePlaybackReturn {
+export function usePlayback(segments: Segment[], options?: UsePlaybackOptions): UsePlaybackReturn {
   const { isPlaying, duration } = usePlaybackStatus();
   const reactive = options?.reactiveActiveId ?? true;
 

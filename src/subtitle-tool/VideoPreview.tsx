@@ -55,7 +55,9 @@ const PreviewTimeDisplay = React.memo(function PreviewTimeDisplay({
   useEffect(() => {
     return timeStore.subscribeTime(() => {
       if (currentSpanRef.current) {
-        currentSpanRef.current.textContent = formatTimecode(timeStore.getTime(), { decimals: true });
+        currentSpanRef.current.textContent = formatTimecode(timeStore.getTime(), {
+          decimals: true,
+        });
       }
     });
   }, []);
@@ -988,7 +990,11 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                   <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                 </svg>
               ) : (
-                <svg className="w-3.5 h-3.5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-3.5 h-3.5 translate-x-0.5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M8 5v14l11-7z" />
                 </svg>
               )}
@@ -1041,7 +1047,12 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                 className="p-1 hover:text-amber-300 transition-colors text-smoke cursor-pointer"
               >
                 {isMuted || volume === 0 ? (
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1056,7 +1067,12 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     />
                   </svg>
                 ) : (
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

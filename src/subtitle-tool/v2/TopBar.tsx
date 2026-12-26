@@ -269,7 +269,11 @@ export default function TopBar({
         </AstryxTooltip>
 
         {backupStatus === 'error' && (
-          <span role="status" className="flex shrink-0 items-center gap-1 rounded border border-crimson/30 p-1 text-crimson-2" title="Cloud backup pending. Local changes are saved.">
+          <span
+            role="status"
+            className="flex shrink-0 items-center gap-1 rounded border border-crimson/30 p-1 text-crimson-2"
+            title="Cloud backup pending. Local changes are saved."
+          >
             <CloudOff className="size-3.5" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only sm:text-[10px]">Cloud backup pending</span>
           </span>

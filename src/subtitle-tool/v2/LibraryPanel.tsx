@@ -901,7 +901,13 @@ function LibraryPanel({
           className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-ink-2"
         >
           {/* Scrollable Sub-Section Body */}
-          <div className={isCaptionsActive ? "flex-1 min-h-0 overflow-hidden" : "flex-1 overflow-y-auto p-3 space-y-3"}>
+          <div
+            className={
+              isCaptionsActive
+                ? 'flex-1 min-h-0 overflow-hidden'
+                : 'flex-1 overflow-y-auto p-3 space-y-3'
+            }
+          >
             {/* ─────────────────────────────────────────────────────────────
               SUB-SECTION 1: ADD TEXT
           ────────────────────────────────────────────────────────────── */}
