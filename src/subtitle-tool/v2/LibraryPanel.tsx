@@ -349,7 +349,13 @@ function LibraryPanel({
   const [brandColors, setBrandColors] = useState<string[]>(() => getBrandColors());
 
   useEffect(() => {
-    void listCustomFonts().then(setCustomFonts);
+    let open = true;
+    void listCustomFonts().then((fonts) => {
+      if (open) setCustomFonts(fonts);
+    });
+    return () => {
+      open = false;
+    };
   }, []);
 
   // Map 'styles' to 'templates', and legacy 'animations' to 'captions'
