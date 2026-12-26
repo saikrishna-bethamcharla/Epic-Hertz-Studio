@@ -11,6 +11,7 @@ export default tseslint.config(
       '**/*.d.ts',
       'api/**', // API is plain JS for Vercel functions
       'scripts/**',
+      'desktop/**', // Electron app, plain CommonJS
     ],
   },
   js.configs.recommended,

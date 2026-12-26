@@ -80,11 +80,7 @@ export function framesToTimecode(frames: number, fps: number): string {
   const m = Math.floor(totalSeconds / 60) % 60;
   const h = Math.floor(totalSeconds / 3600);
 
-  return (
-    [h, m, s, f]
-      .map((val) => String(val).padStart(2, '0'))
-      .join(':')
-  );
+  return [h, m, s, f].map((val) => String(val).padStart(2, '0')).join(':');
 }
 
 /** Converts seconds to frame index */

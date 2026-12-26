@@ -16,7 +16,7 @@ test.describe('Editor Scope & Control Interactions', () => {
       .click();
 
     // Select first caption card in Caption list
-    const firstCaptionCard = page.locator('text=Prathi frame lo oka katha').first();
+    const firstCaptionCard = page.locator('text=Ee deevi okappudu').first();
     await expect(firstCaptionCard).toBeVisible();
     await firstCaptionCard.click();
 
@@ -39,7 +39,7 @@ test.describe('Editor Scope & Control Interactions', () => {
       .getByRole('tab', { name: /captions/i })
       .first()
       .click();
-    const firstCaptionCard = page.locator('text=Prathi frame lo oka katha').first();
+    const firstCaptionCard = page.locator('text=Ee deevi okappudu').first();
     await expect(firstCaptionCard).toBeVisible();
     await firstCaptionCard.click();
 
@@ -48,15 +48,15 @@ test.describe('Editor Scope & Control Interactions', () => {
       await inspectorTab.click();
     }
 
-    const boldBtn = page.getByTitle('Bold');
+    const boldBtn = page.getByRole('button', { name: 'Bold', exact: true });
     await expect(boldBtn).toBeVisible();
     await boldBtn.click();
 
-    const italicBtn = page.getByTitle('Italic');
+    const italicBtn = page.getByRole('button', { name: 'Italic', exact: true });
     await expect(italicBtn).toBeVisible();
     await italicBtn.click();
 
-    const underlineBtn = page.getByTitle('Underline');
+    const underlineBtn = page.getByRole('button', { name: 'Underline', exact: true });
     await expect(underlineBtn).toBeVisible();
     await underlineBtn.click();
 
@@ -69,7 +69,7 @@ test.describe('Editor Scope & Control Interactions', () => {
       .getByRole('tab', { name: /captions/i })
       .first()
       .click();
-    const firstCaptionCard = page.locator('text=Prathi frame lo oka katha').first();
+    const firstCaptionCard = page.locator('text=Ee deevi okappudu').first();
     await expect(firstCaptionCard).toBeVisible();
     await firstCaptionCard.click();
 
@@ -115,7 +115,7 @@ test.describe('Editor Scope & Control Interactions', () => {
       .getByRole('tab', { name: /captions/i })
       .first()
       .click();
-    const firstCaptionCard = page.locator('text=Prathi frame lo oka katha').first();
+    const firstCaptionCard = page.locator('text=Ee deevi okappudu').first();
     await expect(firstCaptionCard).toBeVisible();
     await firstCaptionCard.click();
 

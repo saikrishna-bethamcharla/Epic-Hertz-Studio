@@ -152,7 +152,7 @@ export default function DropZone({ onFile }: DropZoneProps) {
         transition={{ delay: 0.4 }}
       >
         Your video stays in your browser. Nothing is sent to any server except the extracted audio,
-        which goes to Gemini for transcription.
+        which goes to our speech services (Sarvam, Deepgram or Gemini) for transcription.
       </motion.p>
     </div>
   );

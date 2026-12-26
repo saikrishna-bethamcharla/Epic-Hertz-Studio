@@ -9,9 +9,12 @@ import { useModalA11y } from './hooks/useModalA11y';
 import { toSRT, toVTT, downloadText, downloadBlob } from './utils/srt';
 import { downloadFcp7Xml, downloadFcpxml, downloadEdl } from './utils/exportNle';
 import { burnCaptionsCanvas } from './utils/burnCaptionsCanvas';
+import { exportProresOverlay } from './utils/exportProres';
+import { desktopApp, WINDOWS_APP_URL } from './desktopApp';
 import {
   exportCaptionedVideo,
   estimateExportMemory,
+  type ExportProgress,
   type ExportQuality,
 } from './utils/exportVideo';
 import { renderCaptions } from './engine/render';
@@ -60,7 +63,11 @@ export default function ExportModal({
   const [fileName, setFileName] = useState(`${baseName}`);
   const [resolution, setResolution] = useState<'original' | '4k' | '1440' | '1080' | '720'>('1080');
   const [format, setFormat] = useState<'mp4' | 'mov' | 'webm'>('mp4');
-  const [frameRate, setFrameRate] = useState<'30' | '60' | '24' | 'original'>('30');
+  const desktop = desktopApp();
+  const [overlayFormat, setOverlayFormat] = useState<'prores' | 'webm'>(
+    desktop ? 'prores' : 'webm',
+  );
+  const [frameRate, setFrameRate] = useState<'30' | '60' | '24' | 'original'>('original');
 
   // Processing state
   const [processing, setProcessing] = useState(false);
@@ -190,6 +197,12 @@ export default function ExportModal({
     return 0; // original
   }, [resolution]);
 
+  // Export never enlarges a video, but the larger sizes still use the highest quality.
+  const sizeLabel = (label: string, shortSide: number) =>
+    videoMeta && Math.min(videoMeta.width, videoMeta.height) < shortSide
+      ? `${label}: keeps your size, best quality`
+      : label;
+
   // Quality tier: 4k/1440p uses max, otherwise high for crisp master fidelity
   const exportQuality: ExportQuality = useMemo(() => {
     if (resolution === '4k' || resolution === '1440') return 'max';
@@ -259,8 +272,49 @@ export default function ExportModal({
     setProcessing(true);
     const isTransparent = exportMode === 'transparent';
     let signal = existingSignal;
+    const reportProgress = ({ pct, etaSec }: ExportProgress) => {
+      onBurnProgress(pct);
+      const eta =
+        etaSec === undefined
+          ? ''
+          : ` · about ${
+              etaSec < 90
+                ? `${Math.max(1, Math.round(etaSec))} s`
+                : `${Math.round(etaSec / 60)} min`
+            } left`;
+      const statusLabel = isTransparent
+        ? 'Exporting transparent alpha overlay…'
+        : 'Exporting your captioned video…';
+      onBurnStatus?.(`${statusLabel} ${Math.round(pct)}%${eta}`);
+    };
 
     try {
+      if (desktop && isTransparent && overlayFormat === 'prores') {
+        const saved = await exportProresOverlay(
+          desktop,
+          videoFile,
+          segments,
+          style,
+          {
+            suggestedName: `${fileName || baseName}_alpha_overlay.mov`,
+            frameRate: frameRate === 'original' ? undefined : Number(frameRate),
+            maxShortSide,
+            lowerThirds,
+            photoCache,
+            overlaysConfig,
+          },
+          reportProgress,
+          signal,
+          () => {
+            signal = onBurnStart() || signal;
+            onClose();
+            return signal;
+          },
+        );
+        if (saved) onBurnDone();
+        return;
+      }
+
       let fileStream: WritableStream | undefined;
       let streamedDirectly = false;
       const canStreamToDisk = typeof window !== 'undefined' && 'showSaveFilePicker' in window;
@@ -308,6 +362,8 @@ export default function ExportModal({
           style,
           {
             quality: exportQuality,
+            format,
+            frameRate: frameRate === 'original' ? undefined : Number(frameRate),
             maxShortSide,
             fileStream,
             lowerThirds,
@@ -316,21 +372,7 @@ export default function ExportModal({
             overlaysConfig,
             duration: videoMeta?.duration,
           },
-          ({ pct, etaSec }) => {
-            onBurnProgress(pct);
-            const eta =
-              etaSec === undefined
-                ? ''
-                : ` · about ${
-                    etaSec < 90
-                      ? `${Math.max(1, Math.round(etaSec))} s`
-                      : `${Math.round(etaSec / 60)} min`
-                  } left`;
-            const statusLabel = isTransparent
-              ? 'Exporting transparent alpha overlay…'
-              : 'Exporting your captioned video…';
-            onBurnStatus?.(`${statusLabel} ${Math.round(pct)}%${eta}`);
-          },
+          reportProgress,
           signal,
         );
       } catch (fastErr: unknown) {
@@ -366,7 +408,11 @@ export default function ExportModal({
 
       signal?.throwIfAborted();
       if (!streamedDirectly && blob) {
-        const ext = blob.type.includes('webm') ? 'webm' : defaultFormat;
+        const ext = blob.type.includes('webm')
+          ? 'webm'
+          : blob.type.includes('quicktime')
+            ? 'mov'
+            : 'mp4';
         downloadBlob(blob, `${fileName || baseName}${exportSuffix}.${ext}`);
       }
 
@@ -499,8 +545,18 @@ export default function ExportModal({
               <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 shadow-xs" />
                 <span>
-                  Exports 100% transparent video with alpha channel (WebM VP9). Drop onto Track V2
-                  in Premiere Pro or DaVinci Resolve over your footage.
+                  {desktop ? (
+                    'Exports only the captions on a transparent background, without sound. For Premiere Pro, choose ProRes 4444 and put it on Track V2 above your footage.'
+                  ) : (
+                    <>
+                      Exports only the captions on a transparent background, as WebM. Premiere Pro
+                      cannot open WebM without a plugin. For a file it can open,{' '}
+                      <a href={WINDOWS_APP_URL} className="underline hover:text-amber-200">
+                        get the Windows app
+                      </a>
+                      .
+                    </>
+                  )}
                 </span>
               </div>
             )}
@@ -519,8 +575,8 @@ export default function ExportModal({
                 className="bg-ink-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-bone focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer"
               >
                 <option value="1080">1080p (Full HD)</option>
-                <option value="4k">4K (2160p UHD)</option>
-                <option value="1440">2K / 1440p (QHD)</option>
+                <option value="4k">{sizeLabel('4K (2160p UHD)', 2160)}</option>
+                <option value="1440">{sizeLabel('2K / 1440p (QHD)', 1440)}</option>
                 <option value="720">720p (HD)</option>
                 <option value="original">
                   Original ({videoMeta ? `${videoMeta.width}x${videoMeta.height}` : 'Source'})
@@ -535,14 +591,20 @@ export default function ExportModal({
               </label>
               <select
                 id="export-format-select"
-                value={format}
-                onChange={(e) => setFormat(e.target.value as 'mp4' | 'mov' | 'webm')}
+                value={exportMode === 'transparent' ? overlayFormat : format}
+                onChange={(e) => {
+                  if (exportMode === 'transparent') {
+                    setOverlayFormat(e.target.value as 'prores' | 'webm');
+                  } else {
+                    setFormat(e.target.value as 'mp4' | 'mov' | 'webm');
+                  }
+                }}
                 className="bg-ink-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-bone focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer"
               >
                 {exportMode === 'transparent' ? (
                   <>
+                    {desktop && <option value="prores">mov (ProRes 4444, for Premiere)</option>}
                     <option value="webm">webm (VP9 with Alpha Channel)</option>
-                    <option value="mov">mov (QuickTime Alpha)</option>
                   </>
                 ) : (
                   <>
@@ -565,10 +627,10 @@ export default function ExportModal({
                 onChange={(e) => setFrameRate(e.target.value as '30' | '60' | '24' | 'original')}
                 className="bg-ink-2 border border-white/10 rounded-md px-3 py-1.5 text-xs text-bone focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 cursor-pointer"
               >
+                <option value="original">Same as the video</option>
                 <option value="30">30fps</option>
                 <option value="60">60fps</option>
                 <option value="24">24fps</option>
-                <option value="original">Original</option>
               </select>
             </div>
 

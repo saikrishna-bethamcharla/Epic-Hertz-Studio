@@ -16,7 +16,7 @@ test.describe('Landing and Demo Entry', () => {
     // Editor should load timeline, video preview, and library
     await expect(page.locator('canvas').first()).toBeVisible({ timeout: 10000 });
     // Verify demo captions exist in editor
-    await expect(page.getByText('Prathi frame lo oka katha').first()).toBeVisible({
+    await expect(page.getByText('Ee deevi okappudu').first()).toBeVisible({
       timeout: 5000,
     });
   });
@@ -25,5 +25,12 @@ test.describe('Landing and Demo Entry', () => {
     await page.goto('/');
     const fileInput = page.locator('input[type="file"]').first();
     await expect(fileInput).toHaveAttribute('accept', /video\/\*,audio\/\*/);
+  });
+
+  test('offers the Windows app download', async ({ page }) => {
+    await page.goto('/');
+    const link = page.getByRole('link', { name: 'Download for Windows' });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', /releases\/latest\/download\/.+\.exe$/);
   });
 });

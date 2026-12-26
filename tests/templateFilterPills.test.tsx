@@ -269,7 +269,7 @@ describe('Top Section Templates Category & Sub-sections Navigation', () => {
 
     // Verify top-level navigation has Captions, Templates, and Text (Animations removed from left panel)
     expect(screen.getByRole('tab', { name: /^captions$/i })).toBeDefined();
-    expect(screen.getByRole('button', { name: /^templates$/i })).toBeDefined();
+    expect(screen.getByRole('tab', { name: /^templates$/i })).toBeDefined();
     expect(screen.getByRole('tab', { name: /^text$/i })).toBeDefined();
     expect(screen.queryByRole('tab', { name: /^animations$/i })).toBeNull();
   });
@@ -294,7 +294,7 @@ describe('Top Section Templates Category & Sub-sections Navigation', () => {
     );
 
     // Top button is present and active
-    const topTemplatesBtn = screen.getByRole('button', { name: /^templates$/i });
+    const topTemplatesBtn = screen.getByRole('tab', { name: /^templates$/i });
     expect(topTemplatesBtn).toBeDefined();
 
     // Side menu sub-sections exist for templates: Movie styles, Title cards, Lower thirds, Templates

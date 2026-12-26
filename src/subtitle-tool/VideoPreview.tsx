@@ -55,7 +55,9 @@ const PreviewTimeDisplay = React.memo(function PreviewTimeDisplay({
   useEffect(() => {
     return timeStore.subscribeTime(() => {
       if (currentSpanRef.current) {
-        currentSpanRef.current.textContent = formatTimecode(timeStore.getTime(), { decimals: true });
+        currentSpanRef.current.textContent = formatTimecode(timeStore.getTime(), {
+          decimals: true,
+        });
       }
     });
   }, []);
@@ -159,8 +161,13 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
     const containerRef = useRef<HTMLDivElement>(null);
     const playPromiseRef = useRef<Promise<void> | null>(null);
 
-    // Create stable Blob URL for the video file
-    const videoURL = useMemo(() => URL.createObjectURL(videoFile), [videoFile]);
+    // Create and release the Blob URL together, so a remount never keeps a released one
+    const [videoURL, setVideoURL] = useState<string>();
+    useEffect(() => {
+      const url = URL.createObjectURL(videoFile);
+      setVideoURL(url);
+      return () => URL.revokeObjectURL(url);
+    }, [videoFile]);
 
     // Sync style.syncOffset into timeStore
     useEffect(() => {
@@ -176,12 +183,6 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
     const hasCustomPos =
       activeSeg?.styleOverride?.positionX !== undefined ||
       activeSeg?.styleOverride?.positionY !== undefined;
-
-    useEffect(() => {
-      return () => {
-        URL.revokeObjectURL(videoURL);
-      };
-    }, [videoURL]);
 
     // Robust play that handles user click interruption gracefully
     const safePlay = useCallback(async () => {
@@ -951,6 +952,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           <AstryxTooltip content="Rewind 1s" shortcut="J">
             <button
               type="button"
+              aria-label="Rewind 1s"
               onClick={() => {
                 const cur = timeStore.getTime();
                 seekTo(Math.max(0, cur - 1.0));
@@ -965,6 +967,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           <AstryxTooltip content="Step 1 frame back" shortcut="←">
             <button
               type="button"
+              aria-label="Step 1 frame back"
               onClick={() => {
                 const cur = timeStore.getTime();
                 seekTo(Math.max(0, cur - 1 / 30));
@@ -987,7 +990,11 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                   <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                 </svg>
               ) : (
-                <svg className="w-3.5 h-3.5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <svg
+                  className="w-3.5 h-3.5 translate-x-0.5"
+                  fill="currentColor"
+                  viewBox="0 0 24 24"
+                >
                   <path d="M8 5v14l11-7z" />
                 </svg>
               )}
@@ -998,6 +1005,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           <AstryxTooltip content="Step 1 frame forward" shortcut="→">
             <button
               type="button"
+              aria-label="Step 1 frame forward"
               onClick={() => {
                 const cur = timeStore.getTime();
                 seekTo(Math.min(duration, cur + 1 / 30));
@@ -1012,6 +1020,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           <AstryxTooltip content="Forward 1s" shortcut="L">
             <button
               type="button"
+              aria-label="Forward 1s"
               onClick={() => {
                 const cur = timeStore.getTime();
                 seekTo(Math.min(duration, cur + 1.0));
@@ -1038,7 +1047,12 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                 className="p-1 hover:text-amber-300 transition-colors text-smoke cursor-pointer"
               >
                 {isMuted || volume === 0 ? (
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -1053,7 +1067,12 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     />
                   </svg>
                 ) : (
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg
+                    className="w-3.5 h-3.5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"

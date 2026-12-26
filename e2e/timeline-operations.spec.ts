@@ -51,7 +51,7 @@ test.describe('Timeline Operations (Split, Delete, Undo, Redo)', () => {
       .getByRole('tab', { name: /captions/i })
       .first()
       .click();
-    const firstCaption = page.locator('text=Prathi frame lo oka katha').first();
+    const firstCaption = page.locator('text=Ee deevi okappudu').first();
     await expect(firstCaption).toBeVisible();
     await firstCaption.hover();
 

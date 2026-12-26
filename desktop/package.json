@@ -1,0 +1,60 @@
+{
+  "name": "epic-hertz-studio-desktop",
+  "productName": "Epic Hertz Studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Epic Hertz Studio for Windows, with ProRes 4444 export for Premiere",
+  "author": "Sai Krishna Bethamcharla",
+  "main": "main.cjs",
+  "scripts": {
+    "setup": "npm install --arch=x64",
+    "start": "electron .",
+    "dist": "electron-builder --win --x64 --arm64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "ffmpeg-static": "5.3.0"
+  },
+  "build": {
+    "appId": "app.vercel.epic-hertz-studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "prores.cjs",
+      "preload.cjs",
+      "offline.html"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "Epic-Hertz-Studio-Setup.${ext}"
+    },
+    "extraResources": [
+      {
+        "from": "node_modules/ffmpeg-static",
+        "to": "ffmpeg",
+        "filter": [
+          "ffmpeg.exe",
+          "ffmpeg.exe.LICENSE",
+          "ffmpeg.exe.README"
+        ]
+      }
+    ]
+  }
+}

@@ -192,6 +192,28 @@ function makeChunk(
   };
 }
 
+/** Keep the opening of a WAV, ending at the quietest moment in the last two seconds allowed. */
+export async function trimWavStart(wav: Blob, maxSec: number): Promise<AudioChunk> {
+  const buf = await wav.arrayBuffer();
+  const info = parseWav(buf);
+  if (!info) throw new Error('Could not read the audio in this video.');
+  const frameBytes = info.channels * 2;
+  const totalFrames = Math.floor(info.dataSize / frameBytes);
+  const pcm = buf.slice(info.dataOffset, info.dataOffset + totalFrames * frameBytes);
+  const limit = Math.floor(maxSec * info.sampleRate);
+  const end =
+    totalFrames <= limit
+      ? totalFrames
+      : quietestFrame(
+          new Int16Array(pcm),
+          info.channels,
+          info.sampleRate,
+          Math.max(0, limit - 2 * info.sampleRate),
+          limit,
+        );
+  return makeChunk(pcm, info, 0, end);
+}
+
 /** Shift one chunk's captions (and their per-word timings) onto the full timeline. */
 export function shiftSegments(segments: Segment[], offsetSec: number): Segment[] {
   if (!offsetSec) return segments;

@@ -123,48 +123,84 @@ export const STORAGE = {
 export const PROJECT_NAME_PATTERN = /\\.[^/.]+$/;
 
 // ---------------------------------------------------------------------------
-// Demo segments for Try Demo button
+// Captions for public/assets/demo-reel.mp4, timed against its recorded voice
 // ---------------------------------------------------------------------------
-export const DEMO_SEGMENTS = [
+export const DEMO_SEGMENTS: import('./types').Segment[] = [
   {
     id: 'demo-1',
     index: 1,
-    start: 0.1,
-    end: 1.4,
-    text: 'Prathi frame lo oka katha',
+    start: 0.02,
+    end: 2.48,
+    text: 'Ee deevi okappudu oka nagaram madhyalo undedi!',
     words: [
-      { word: 'Prathi', start: 0.1, end: 0.4 },
-      { word: 'frame', start: 0.4, end: 0.7 },
-      { word: 'lo', start: 0.7, end: 0.9 },
-      { word: 'oka', start: 0.9, end: 1.1 },
-      { word: 'katha', start: 1.1, end: 1.4 },
+      { word: 'Ee', start: 0.02, end: 0.14 },
+      { word: 'deevi', start: 0.14, end: 0.41 },
+      { word: 'okappudu', start: 0.41, end: 0.96 },
+      { word: 'oka', start: 0.96, end: 1.17 },
+      { word: 'nagaram', start: 1.17, end: 1.64 },
+      { word: 'madhyalo', start: 1.64, end: 2.05 },
+      { word: 'undedi!', start: 2.05, end: 2.48 },
     ],
   },
   {
     id: 'demo-2',
     index: 2,
-    start: 1.5,
-    end: 2.7,
-    text: 'Mana cinema mana passion',
-    words: [
-      { word: 'Mana', start: 1.5, end: 1.8 },
-      { word: 'cinema', start: 1.8, end: 2.1 },
-      { word: 'mana', start: 2.1, end: 2.4 },
-      { word: 'passion', start: 2.4, end: 2.7 },
-    ],
+    start: 3.24,
+    end: 4.05,
+    text: 'Nagarjunakonda.',
+    words: [{ word: 'Nagarjunakonda.', start: 3.24, end: 4.05 }],
   },
   {
     id: 'demo-3',
     index: 3,
-    start: 2.8,
-    end: 3.9,
-    text: 'Epic Hertz AI auto captions',
+    start: 4.66,
+    end: 7.34,
+    text: '1700 ella kritham Ikshvakula rajadhani',
     words: [
-      { word: 'Epic', start: 2.8, end: 3.1 },
-      { word: 'Hertz', start: 3.1, end: 3.4 },
-      { word: 'AI', start: 3.4, end: 3.6 },
-      { word: 'auto', start: 3.6, end: 3.8 },
-      { word: 'captions', start: 3.8, end: 3.9 },
+      { word: '1700', start: 4.66, end: 5.59 },
+      { word: 'ella', start: 5.59, end: 5.88 },
+      { word: 'kritham', start: 5.88, end: 6.2 },
+      { word: 'Ikshvakula', start: 6.2, end: 6.86 },
+      { word: 'rajadhani', start: 6.86, end: 7.34 },
     ],
   },
-] as const;
+  {
+    id: 'demo-4',
+    index: 4,
+    start: 7.34,
+    end: 8.28,
+    text: 'Vijayapuri ikkade.',
+    words: [
+      { word: 'Vijayapuri', start: 7.34, end: 7.9 },
+      { word: 'ikkade.', start: 7.9, end: 8.28 },
+    ],
+  },
+  {
+    id: 'demo-5',
+    index: 5,
+    start: 8.89,
+    end: 11.46,
+    text: 'Krishna nadi meeda Nagarjunasagar dam kadite,',
+    words: [
+      { word: 'Krishna', start: 8.89, end: 9.2 },
+      { word: 'nadi', start: 9.2, end: 9.5 },
+      { word: 'meeda', start: 9.5, end: 9.8 },
+      { word: 'Nagarjunasagar', start: 9.8, end: 10.74 },
+      { word: 'dam', start: 10.74, end: 10.98 },
+      { word: 'kadite,', start: 10.98, end: 11.46 },
+    ],
+  },
+  {
+    id: 'demo-6',
+    index: 6,
+    start: 11.85,
+    end: 13.3,
+    text: 'ee loya motham munigipotundi.',
+    words: [
+      { word: 'ee', start: 11.85, end: 11.98 },
+      { word: 'loya', start: 11.98, end: 12.23 },
+      { word: 'motham', start: 12.23, end: 12.52 },
+      { word: 'munigipotundi.', start: 12.52, end: 13.3 },
+    ],
+  },
+];

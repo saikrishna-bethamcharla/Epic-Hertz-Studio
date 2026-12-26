@@ -7,16 +7,20 @@ import { readPreference, setPreference } from '../account/preferences';
 import { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useModalA11y } from './hooks/useModalA11y';
+import { scriptSettings } from './utils/applyScript';
 import type { SpokenLanguage, ScriptOutput } from './types';
 
 interface PrepareMediaModalProps {
   videoFile: File;
   error?: string | null;
   projectId?: string;
+  guestTrialSeconds?: number;
+  onSignIn?: () => void;
   onContinue: (config: {
     spokenLanguage: SpokenLanguage;
     scriptOutput: ScriptOutput;
     terms?: string[];
+    script?: string;
   }) => void;
   onCancel: () => void;
 }
@@ -58,6 +62,8 @@ export default function PrepareMediaModal({
   videoFile,
   error,
   projectId,
+  guestTrialSeconds = 0,
+  onSignIn,
   onContinue,
   onCancel,
 }: PrepareMediaModalProps) {
@@ -65,6 +71,14 @@ export default function PrepareMediaModal({
   const [vocabulary, setVocabulary] = useState(() => {
     try {
       return vocabularyKey ? (localStorage.getItem(vocabularyKey) ?? '') : '';
+    } catch {
+      return '';
+    }
+  });
+  const scriptKey = projectId ? workspaceKey(`ehs.project-script.${projectId}`) : null;
+  const [script, setScript] = useState(() => {
+    try {
+      return scriptKey ? (localStorage.getItem(scriptKey) ?? '') : '';
     } catch {
       return '';
     }
@@ -201,6 +215,20 @@ export default function PrepareMediaModal({
               className="mt-3 rounded-lg border border-crimson/35 bg-crimson/10 p-2 text-xs text-crimson-2"
             >
               {error}
+              {onSignIn && (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  className="ml-2 font-semibold text-bone underline underline-offset-2"
+                >
+                  Sign in
+                </button>
+              )}
+            </p>
+          )}
+          {guestTrialSeconds > 0 && (
+            <p className="mt-2 text-xs font-medium text-amber-300">
+              Free trial: we caption the first {guestTrialSeconds} seconds. No account needed.
             </p>
           )}
           <p className="mt-2 text-xs text-mist">
@@ -308,6 +336,26 @@ export default function PrepareMediaModal({
           </div>
         </div>
 
+        <div className="mt-4">
+          <label htmlFor="project-script" className="block text-xs font-medium text-mist">
+            Your script (optional)
+          </label>
+          <textarea
+            id="project-script"
+            value={script}
+            rows={3}
+            onChange={(event) => setScript(event.target.value)}
+            aria-describedby="project-script-help"
+            className="mt-1.5 w-full rounded-xl border border-white/15 bg-[#212120] p-3 text-sm text-bone"
+            placeholder="Paste the words you recorded"
+          />
+          <p id="project-script-help" className="mt-1.5 text-[11px] leading-relaxed text-smoke">
+            {script.trim()
+              ? 'Captions will use this spelling and alphabet, timed to your voice. This replaces the caption output choice above.'
+              : 'Captions use your exact words, timed to your voice. Paste only what is spoken.'}
+          </p>
+        </div>
+
         <details className="mt-4 rounded-lg border border-white/10 px-3 py-2">
           <summary className="cursor-pointer text-sm text-bone">Project vocabulary</summary>
           <label htmlFor="project-terms" className="mt-2 block text-xs text-mist">
@@ -331,10 +379,12 @@ export default function PrepareMediaModal({
             onClick={() => {
               try {
                 if (vocabularyKey) localStorage.setItem(vocabularyKey, vocabulary);
+                if (scriptKey) localStorage.setItem(scriptKey, script);
               } catch {}
               onContinue({
                 spokenLanguage,
                 scriptOutput,
+                ...(script.trim() && { script, ...scriptSettings(script, spokenLanguage) }),
                 terms: vocabulary
                   .split('\n')
                   .map((term) => term.trim())

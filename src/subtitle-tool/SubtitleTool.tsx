@@ -19,7 +19,8 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useDesktop } from './utils/useMedia';
-import { DEFAULT_STYLE } from './constants';
+import { DEFAULT_STYLE, DEMO_SEGMENTS } from './constants';
+import { useGuestTrial } from './guestTrial';
 
 const KeyboardShortcutsModal = lazy(() => import('./KeyboardShortcutsModal'));
 const ProjectManagerModal = lazy(() => import('./v2/ProjectManagerModal'));
@@ -139,6 +140,17 @@ export default function SubtitleTool({
     resetPlayback,
   } = usePlayback(segments, { reactiveActiveId: false });
 
+  const guestTrial = useGuestTrial(accountUser === null);
+  const [trialNotice, setTrialNotice] = useState(0);
+  const { markUsed: markTrialUsed } = guestTrial;
+  const handleTranscribed = useCallback(
+    ({ guestTrialSeconds = 0 }: { guestTrialSeconds?: number }) => {
+      setTrialNotice(guestTrialSeconds);
+      if (guestTrialSeconds) markTrialUsed();
+    },
+    [markTrialUsed],
+  );
+
   const { processVideo, cancelTranscription, clearTranscriptionDraft } = useTranscription({
     setStage,
     setStatusText,
@@ -146,6 +158,7 @@ export default function SubtitleTool({
     setSegments,
     setHistory,
     setRedoStack,
+    onTranscribed: handleTranscribed,
     onMeasuredSyncOffset: (offset) => setStyle((s) => ({ ...s, syncOffset: offset })),
   });
 
@@ -662,6 +675,7 @@ export default function SubtitleTool({
   // ── 1. File Selected → Go to 'configuring' modal ─────────────────────────
   const handleFileDrop = useCallback((file: File) => {
     setActiveProjectId(`proj-${crypto.randomUUID()}`);
+    setTrialNotice(0);
     setSegments([]);
     setHistory([]);
     setRedoStack([]);
@@ -679,13 +693,18 @@ export default function SubtitleTool({
       spokenLanguage: SpokenLanguage;
       scriptOutput: ScriptOutput;
       terms?: string[];
+      script?: string;
     }) => {
       if (!videoFile) return;
       setSpokenLanguage(config.spokenLanguage);
       setScriptOutput(config.scriptOutput);
-      await processVideo(videoFile, config, segments);
+      await processVideo(
+        videoFile,
+        { ...config, guestTrialSeconds: guestTrial.seconds || undefined },
+        segments,
+      );
     },
-    [videoFile, processVideo, segments],
+    [videoFile, processVideo, segments, guestTrial.seconds],
   );
 
   const handleTryDemo = useCallback(async () => {
@@ -694,6 +713,7 @@ export default function SubtitleTool({
       const file = await createDemoVideo();
       setActiveProjectId(`proj-${crypto.randomUUID()}`);
       setProjectName('Sample Video');
+      setTrialNotice(0);
       setLowerThirds([]);
       setVideoFile(file);
       saveMediaAsset(file, file.name);
@@ -701,49 +721,7 @@ export default function SubtitleTool({
       setScriptOutput('romanized');
       setHistory([]);
       setRedoStack([]);
-      setSegments([
-        {
-          id: 'demo-1',
-          index: 1,
-          start: 0.1,
-          end: 1.4,
-          text: 'Prathi frame lo oka katha',
-          words: [
-            { word: 'Prathi', start: 0.1, end: 0.4 },
-            { word: 'frame', start: 0.4, end: 0.7 },
-            { word: 'lo', start: 0.7, end: 0.9 },
-            { word: 'oka', start: 0.9, end: 1.1 },
-            { word: 'katha', start: 1.1, end: 1.4 },
-          ],
-        },
-        {
-          id: 'demo-2',
-          index: 2,
-          start: 1.5,
-          end: 2.7,
-          text: 'Mana cinema mana passion',
-          words: [
-            { word: 'Mana', start: 1.5, end: 1.8 },
-            { word: 'cinema', start: 1.8, end: 2.1 },
-            { word: 'mana', start: 2.1, end: 2.4 },
-            { word: 'passion', start: 2.4, end: 2.7 },
-          ],
-        },
-        {
-          id: 'demo-3',
-          index: 3,
-          start: 2.8,
-          end: 3.9,
-          text: 'Epic Hertz AI auto captions',
-          words: [
-            { word: 'Epic', start: 2.8, end: 3.1 },
-            { word: 'Hertz', start: 3.1, end: 3.4 },
-            { word: 'AI', start: 3.4, end: 3.6 },
-            { word: 'auto', start: 3.6, end: 3.8 },
-            { word: 'captions', start: 3.8, end: 3.9 },
-          ],
-        },
-      ]);
+      setSegments(structuredClone(DEMO_SEGMENTS));
       setStage('editing');
     } catch (err) {
       console.warn('Demo video generation failed:', err);
@@ -834,6 +812,8 @@ export default function SubtitleTool({
             videoFile={videoFile}
             error={error}
             projectId={activeProjectId}
+            guestTrialSeconds={guestTrial.seconds}
+            onSignIn={accountUser === null ? () => setIsAccountOpen(true) : undefined}
             onContinue={handleContinueProcessing}
             onCancel={() => {
               if (segments.length) {
@@ -1063,7 +1043,7 @@ export default function SubtitleTool({
               transition={{ duration: 0.25 }}
             >
               {/* Saved Project Draft Recovery Banner */}
-              {savedDraft && accountUser === undefined && (
+              {savedDraft && !accountUser && (
                 <div
                   role="region"
                   aria-label="Saved project draft banner"
@@ -1134,6 +1114,7 @@ export default function SubtitleTool({
                       onFileSelect={handleFileDrop}
                       onTryDemo={handleTryDemo}
                       onSignIn={accountUser === null ? () => setIsAccountOpen(true) : undefined}
+                      guestTrialSeconds={guestTrial.seconds}
                     />
                   )}
                 </Suspense>
@@ -1171,6 +1152,31 @@ export default function SubtitleTool({
                 onOpenExport={() => setIsExportModalOpen(true)}
                 accountControl={accountControl}
               />
+
+              {trialNotice > 0 && (
+                <div
+                  role="status"
+                  className="flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b border-amber-400/25 bg-ink-2 px-4 py-2 text-xs text-bone"
+                >
+                  <span>
+                    Your free clip is ready. It covers up to the first {trialNotice} seconds.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setIsAccountOpen(true)}
+                    className="font-semibold text-amber-300 underline underline-offset-2"
+                  >
+                    Sign in for full videos
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTrialNotice(0)}
+                    className="text-mist hover:text-bone"
+                  >
+                    Dismiss
+                  </button>
+                </div>
+              )}
 
               {isDesktop ? (
                 <div className="flex-1 flex flex-col min-h-0 overflow-hidden">

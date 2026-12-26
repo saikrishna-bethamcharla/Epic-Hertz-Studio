@@ -124,9 +124,7 @@ export const CaptionCard = React.memo(function CaptionCard({
         onSeek(seg.start);
       }}
       style={
-        speakerStyle
-          ? { borderLeftColor: speakerStyle.darkBorder, borderLeftWidth: 3 }
-          : undefined
+        speakerStyle ? { borderLeftColor: speakerStyle.darkBorder, borderLeftWidth: 3 } : undefined
       }
       className={`group relative rounded-xl p-3 border transition-colors duration-150 cursor-pointer ${
         seg.isCut
@@ -269,12 +267,7 @@ export const CaptionCard = React.memo(function CaptionCard({
               aria-label={`Add caption after segment ${seg.index}`}
               className="p-1 hover:text-amber-300 rounded hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -296,12 +289,7 @@ export const CaptionCard = React.memo(function CaptionCard({
               aria-label={`Delete caption ${seg.index}`}
               className="p-1 hover:text-crimson-2 rounded hover:bg-crimson/10 transition-colors cursor-pointer"
             >
-              <svg
-                className="w-3.5 h-3.5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
+              <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -390,9 +378,7 @@ export const CaptionCard = React.memo(function CaptionCard({
               title="Word timings have collapsed or overlap. Click to auto-distribute by character count."
             >
               <Wand2 className="w-2.5 h-2.5" />
-              <span>
-                Fix timings ({wordCheck.collapsedCount + wordCheck.overlapCount} alerts)
-              </span>
+              <span>Fix timings ({wordCheck.collapsedCount + wordCheck.overlapCount} alerts)</span>
             </button>
           )}
           <span className="text-smoke/60 ml-auto font-mono">{getCPS(seg)} CPS</span>

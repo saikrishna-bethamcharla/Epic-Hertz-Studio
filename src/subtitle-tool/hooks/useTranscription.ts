@@ -5,12 +5,16 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import type { AppStage, Segment, SpokenLanguage, ScriptOutput } from '../types';
 import { extractAudio } from '../utils/extractAudio';
 import { transcribeAudio } from '../api/transcribe';
+import { applyScript, scriptNotice } from '../utils/applyScript';
 import { refineSegmentsFromAudioWithMetrics } from '../utils/alignWords';
 
 export interface TranscriptionConfig {
   spokenLanguage: SpokenLanguage;
   scriptOutput: ScriptOutput;
   terms?: string[];
+  /** The user's own words. When set, they replace the recognized wording. */
+  script?: string;
+  guestTrialSeconds?: number;
 }
 
 export interface UseTranscriptionOptions {
@@ -20,6 +24,7 @@ export interface UseTranscriptionOptions {
   setSegments: (segments: Segment[]) => void;
   setHistory: (history: Segment[][]) => void;
   setRedoStack: (redo: Segment[][]) => void;
+  onTranscribed?: (config: TranscriptionConfig) => void;
   onMeasuredSyncOffset?: (offset: number) => void;
 }
 
@@ -30,6 +35,7 @@ export function useTranscription({
   setSegments,
   setHistory,
   setRedoStack,
+  onTranscribed,
   onMeasuredSyncOffset,
 }: UseTranscriptionOptions) {
   const job = useRef<AbortController | null>(null);
@@ -62,6 +68,7 @@ export function useTranscription({
         const segs = await transcribeAudio(audioBlob, {
           signal,
           projectTerms: config.terms,
+          guestTrialSeconds: config.guestTrialSeconds,
           spokenLanguage: config.spokenLanguage,
           scriptOutput: config.scriptOutput,
           onStatus: (msg) => {
@@ -104,10 +111,18 @@ export function useTranscription({
         signal.throwIfAborted();
         audio.current = null;
         if (hasSpeechTimings) onMeasuredSyncOffset?.(0);
+        let notice: string | null = null;
+        if (config.script?.trim()) {
+          const result = applyScript(finalSegs, config.script);
+          finalSegs = result.segments;
+          notice = scriptNotice(result, Boolean(config.guestTrialSeconds));
+        }
         setSegments(finalSegs);
         setHistory(previousSegments.length ? [previousSegments] : []);
         setRedoStack([]);
         setStage('editing');
+        setError(notice);
+        onTranscribed?.(config);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         setError(
@@ -126,6 +141,7 @@ export function useTranscription({
       setSegments,
       setHistory,
       setRedoStack,
+      onTranscribed,
       onMeasuredSyncOffset,
     ],
   );

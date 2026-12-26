@@ -15,7 +15,7 @@ interface VideoFrameCallbackMetadata {
 
 type VideoFrameRequestCallback = (
   now: DOMHighResTimeStamp,
-  metadata: VideoFrameCallbackMetadata
+  metadata: VideoFrameCallbackMetadata,
 ) => void;
 
 interface HTMLVideoElement {

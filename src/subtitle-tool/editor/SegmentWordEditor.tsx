@@ -127,7 +127,9 @@ export function SegmentWordEditor({
                       })
                     }
                     className={`w-2.5 h-2.5 rounded-full transition-transform hover:scale-130 cursor-pointer ${
-                      w.highlightColor === color ? 'ring-1.5 ring-white scale-125' : 'opacity-70 hover:opacity-100'
+                      w.highlightColor === color
+                        ? 'ring-1.5 ring-white scale-125'
+                        : 'opacity-70 hover:opacity-100'
                     }`}
                     style={{ backgroundColor: color }}
                     title={`${label} highlight (click to apply/remove)`}

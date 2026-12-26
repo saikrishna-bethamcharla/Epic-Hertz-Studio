@@ -109,9 +109,10 @@ test.describe('Transcription Flow (Mocked & Error Recovery)', () => {
 
     await uploadSyntheticVideo(page);
 
-    // Should return to idle stage with Try Demo button
-    await expect(page.getByRole('button', { name: 'Try Demo', exact: true })).toBeVisible({
+    // Should keep the upload, explain the problem and let the user try again
+    await expect(page.getByRole('alert')).toContainText('Network connection error', {
       timeout: 25000,
     });
+    await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
   });
 });

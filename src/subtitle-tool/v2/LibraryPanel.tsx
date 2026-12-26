@@ -746,6 +746,7 @@ function LibraryPanel({
           <button
             id="tab-top-templates"
             type="button"
+            role="tab"
             aria-label="Templates"
             aria-selected={isTemplatesActive}
             aria-controls={`panel-${isTemplatesActive ? activeTabKey : 'templates'}`}
@@ -875,27 +876,6 @@ function LibraryPanel({
                   </button>
                 );
               })}
-
-              {/* Accessible hidden sub-sections for test suite & screen readers */}
-              {(isTemplatesActive ? TEXT_SUB_SECTIONS : TEMPLATE_SUB_SECTIONS).map((sub) => {
-                const isActive = activeTabKey === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    id={`tab-${sub.id}`}
-                    type="button"
-                    role="tab"
-                    aria-label={sub.id === 'templates' ? 'Templates / Styles' : sub.label}
-                    aria-selected={isActive}
-                    aria-controls={`panel-${sub.id}`}
-                    onClick={() => onTabChange(sub.id)}
-                    className="sr-only"
-                  >
-                    <span>{sub.label}</span>
-                    {sub.badge && <span>{sub.badge}</span>}
-                  </button>
-                );
-              })}
             </div>
 
             {onToggleCollapse && (
@@ -921,7 +901,13 @@ function LibraryPanel({
           className="flex-1 min-w-0 h-full flex flex-col overflow-hidden bg-ink-2"
         >
           {/* Scrollable Sub-Section Body */}
-          <div className={isCaptionsActive ? "flex-1 min-h-0 overflow-hidden" : "flex-1 overflow-y-auto p-3 space-y-3"}>
+          <div
+            className={
+              isCaptionsActive
+                ? 'flex-1 min-h-0 overflow-hidden'
+                : 'flex-1 overflow-y-auto p-3 space-y-3'
+            }
+          >
             {/* ─────────────────────────────────────────────────────────────
               SUB-SECTION 1: ADD TEXT
           ────────────────────────────────────────────────────────────── */}

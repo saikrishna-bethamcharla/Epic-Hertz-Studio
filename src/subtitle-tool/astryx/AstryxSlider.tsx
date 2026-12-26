@@ -40,7 +40,10 @@ export function AstryxSlider({
   const displayValue = precision !== undefined ? value.toFixed(precision) : value;
 
   const handleNudge = (delta: number) => {
-    const next = Math.max(min, Math.min(max, +(value + delta).toFixed(precision !== undefined ? precision : 2)));
+    const next = Math.max(
+      min,
+      Math.min(max, +(value + delta).toFixed(precision !== undefined ? precision : 2)),
+    );
     onChange(next);
   };
 

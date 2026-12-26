@@ -1,5 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderOverlays, DEFAULT_OVERLAYS_CONFIG, type VideoOverlaysConfig } from '../src/subtitle-tool/engine/overlays';
+import {
+  renderOverlays,
+  DEFAULT_OVERLAYS_CONFIG,
+  type VideoOverlaysConfig,
+} from '../src/subtitle-tool/engine/overlays';
 
 describe('Video Overlays Engine (Progress Bar, Headline Banner, Audio Visualizer)', () => {
   let mockCtx: any;

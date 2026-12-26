@@ -23,13 +23,13 @@ export function getDefaultLowerThirdPosition(spec: LowerThirdSpec): { x: number;
     return { x: 0.55, y: 0.45 };
   }
   if (tId.startsWith('mogrt-youtube') || tId === 'youtube-subscribe') {
-    return { x: 0.50, y: 0.82 };
+    return { x: 0.5, y: 0.82 };
   }
   if (tId.startsWith('social-handle')) {
-    return { x: 0.50, y: 0.84 };
+    return { x: 0.5, y: 0.84 };
   }
   if (tId.startsWith('mogrt-')) {
-    return { x: 0.50, y: 0.50 };
+    return { x: 0.5, y: 0.5 };
   }
   return { x: 0.08, y: 0.85 };
 }

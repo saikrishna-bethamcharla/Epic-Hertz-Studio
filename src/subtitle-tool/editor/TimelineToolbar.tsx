@@ -235,10 +235,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
           <div className="h-4 w-px bg-white/15 mx-0.5" />
 
           {/* Magnetic Snapping Toggle */}
-          <AstryxTooltip
-            content={`Snap: ${isSnappingEnabled ? 'ON' : 'OFF'}`}
-            position="bottom"
-          >
+          <AstryxTooltip content={`Snap: ${isSnappingEnabled ? 'ON' : 'OFF'}`} position="bottom">
             <button
               onClick={onToggleSnapping}
               aria-label={`Toggle magnetic snapping (${isSnappingEnabled ? 'ON' : 'OFF'})`}
@@ -253,10 +250,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
           </AstryxTooltip>
 
           {/* Ripple Editing Mode Toggle */}
-          <AstryxTooltip
-            content={`Ripple: ${isRippleEnabled ? 'ON' : 'OFF'}`}
-            position="bottom"
-          >
+          <AstryxTooltip content={`Ripple: ${isRippleEnabled ? 'ON' : 'OFF'}`} position="bottom">
             <button
               onClick={onToggleRipple}
               aria-label={`Toggle ripple editing (${isRippleEnabled ? 'ON' : 'OFF'})`}

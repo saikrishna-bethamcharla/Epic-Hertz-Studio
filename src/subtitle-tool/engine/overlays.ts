@@ -176,7 +176,9 @@ export function renderOverlays(
       // Simulated frequency animation modulated by speech activity
       const freq = (i + 1) * 0.35;
       const wave = Math.sin(time * 8 + freq) * Math.cos(time * 5 + i * 0.2);
-      const amp = isSpeechActive ? 0.3 + Math.abs(wave) * 0.7 : 0.08 + Math.abs(Math.sin(time * 2 + i * 0.1)) * 0.08;
+      const amp = isSpeechActive
+        ? 0.3 + Math.abs(wave) * 0.7
+        : 0.08 + Math.abs(Math.sin(time * 2 + i * 0.1)) * 0.08;
       const bh = Math.max(4 * scale, amp * maxBarH);
 
       const by = centerY - bh / 2;

@@ -304,9 +304,7 @@ export function importUserPresetsFromJson(jsonStr: string): {
     }
 
     try {
-      setPreference(STORAGE_KEY_LOWER_THIRD_PRESETS,
-        JSON.stringify(Array.from(ltMap.values())),
-      );
+      setPreference(STORAGE_KEY_LOWER_THIRD_PRESETS, JSON.stringify(Array.from(ltMap.values())));
     } catch (e) {
       console.warn('Failed to batch save imported lower-third presets:', e);
     }

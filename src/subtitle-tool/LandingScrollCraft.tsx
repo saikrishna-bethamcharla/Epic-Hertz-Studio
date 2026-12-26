@@ -9,7 +9,9 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { Upload, Play, Check } from 'lucide-react';
+import { Upload, Play, Check, Download } from 'lucide-react';
+import HeroReel from './HeroReel';
+import { desktopApp, WINDOWS_APP_URL } from './desktopApp';
 import { PRESET_LIBRARY } from './landingPresets';
 import type { ScriptOutput } from './types';
 
@@ -17,6 +19,8 @@ interface LandingScrollCraftProps {
   onFileSelect: (file: File) => void;
   onTryDemo?: () => void;
   onSignIn?: () => void;
+  /** Seconds a signed-out visitor may caption for free; 0 when unavailable. */
+  guestTrialSeconds?: number;
 }
 
 const DEMO_SCRIPTS: Record<
@@ -139,9 +143,12 @@ const SHOWCASE_STYLES: Array<{
 export default function LandingScrollCraft({
   onFileSelect,
   onTryDemo,
-  onSignIn,
+  onSignIn: openSignIn,
+  guestTrialSeconds = 0,
 }: LandingScrollCraftProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  // Ask for an account only when the visitor has no free clip to use.
+  const onSignIn = guestTrialSeconds > 0 ? undefined : openSignIn;
   const [isDragOver, setIsDragOver] = useState(false);
 
   // Active state for interactive dialect switcher
@@ -150,7 +157,6 @@ export default function LandingScrollCraft({
 
   // Active style for runway
   const [activePresetId, setActivePresetId] = useState<string>('capcut-viral');
-  const [activeWordIdx, setActiveWordIdx] = useState(0);
 
   // Split-curtain state
   const [splitPos, setSplitPos] = useState(50);
@@ -159,14 +165,6 @@ export default function LandingScrollCraft({
 
   // Accessibility: detect OS/browser reduced-motion setting
   const shouldReduceMotion = useReducedMotion();
-
-  // Live word ticker interval for hero preview
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveWordIdx((prev) => (prev + 1) % 6);
-    }, 450);
-    return () => clearInterval(interval);
-  }, []);
 
   // Split curtain drag handlers
   const updateSplit = useCallback((clientX: number) => {
@@ -234,6 +232,7 @@ export default function LandingScrollCraft({
     if (files?.[0]) {
       onFileSelect(files[0]);
     }
+    e.target.value = '';
   };
 
   const currentWords = DEMO_SCRIPTS[sampleLang][scriptMode];
@@ -307,7 +306,7 @@ export default function LandingScrollCraft({
                 className="px-6 py-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-semibold text-sm tracking-wide shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Upload className="w-4 h-4 text-black" />
-                <span>{onSignIn ? 'Sign in' : 'Upload Video'}</span>
+                <span>{onSignIn ? 'Sign in to caption' : 'Caption my video'}</span>
               </button>
 
               <button
@@ -319,6 +318,11 @@ export default function LandingScrollCraft({
                 <span>Sample Video</span>
               </button>
             </div>
+            {guestTrialSeconds > 0 && (
+              <p className="text-sm text-mist">
+                First {guestTrialSeconds} seconds free. No sign-in needed.
+              </p>
+            )}
 
             {/* Technical specifications row */}
             <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-mist font-mono">
@@ -337,67 +341,10 @@ export default function LandingScrollCraft({
             <div className="studio-landing-monitor relative w-[280px] sm:w-[310px] aspect-[9/16] rounded-2xl p-2 bg-ink-2 border border-steel">
               {/* Inner Screen Display */}
               <div className="relative w-full h-full rounded-xl overflow-hidden bg-ink flex flex-col justify-between p-4">
-                {/* Background Poster Visual */}
-                <div
-                  className="absolute inset-0 bg-cover bg-center filter brightness-90"
-                  style={{
-                    backgroundImage: `url(${import.meta.env.BASE_URL}assets/landing-hero-reel.jpg)`,
-                  }}
-                >
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/60" />
-                </div>
-
-                {/* Top Video Header Overlay */}
-                <div className="relative z-20 flex items-center justify-between text-[11px] text-white/90">
-                  <span className="font-mono px-2 py-0.5 rounded bg-black/60 border border-white/10">
-                    Reel · 9:16
-                  </span>
-                  <span className="font-mono text-amber-400 text-[11px] bg-black/60 px-2 py-0.5 rounded border border-white/10">
-                    {activePreset.title}
-                  </span>
-                </div>
-
-                {/* Center Word-Level Animated Karaoke Subtitle */}
-                <div className="relative z-20 my-auto text-center px-1">
-                  <div
-                    className="inline-block px-3.5 py-2.5 rounded-lg backdrop-blur-xs shadow-xl transition-all"
-                    style={{
-                      backgroundColor: activePreset.config.backgroundColor || 'rgba(0,0,0,0.75)',
-                    }}
-                  >
-                    <div className="text-base sm:text-lg font-bold tracking-tight leading-snug">
-                      {DEMO_SCRIPTS.te.romanized.map((word, idx) => {
-                        const isCurrent = idx === activeWordIdx % DEMO_SCRIPTS.te.romanized.length;
-                        return (
-                          <span
-                            key={idx}
-                            className={`inline-block mr-1.5 ${shouldReduceMotion ? '' : 'transition-colors duration-150'}`}
-                            style={{
-                              color: isCurrent
-                                ? activePreset.config.highlightColor || '#FFE600'
-                                : '#FFFFFF',
-                              fontWeight: isCurrent ? 800 : 600,
-                              textShadow: isCurrent
-                                ? '0 1px 8px rgba(0,0,0,0.8)'
-                                : '0 1px 3px rgba(0,0,0,0.9)',
-                            }}
-                          >
-                            {word}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Bottom Audio Scrub Bar */}
-                <div className="relative z-20 flex items-center justify-between text-[10px] text-mist bg-black/70 p-2 rounded-lg border border-white/10 font-mono">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                    <span>00:04.20 / 00:18.00</span>
-                  </div>
-                  <span className="text-mist">60fps RAF</span>
-                </div>
+                <HeroReel
+                  still={Boolean(shouldReduceMotion)}
+                  highlight={activePreset.config.highlightColor || '#FFE600'}
+                />
               </div>
             </div>
           </div>
@@ -707,8 +654,8 @@ export default function LandingScrollCraft({
               </div>
               <h3 className="text-sm font-bold text-white">Acoustic Onset Snapping</h3>
               <p className="text-xs text-mist leading-relaxed">
-                Gemini word timestamps are calibrated against local acoustic energy onsets to
-                eliminate audio-visual drift.
+                Word timestamps are calibrated against local acoustic energy onsets to eliminate
+                audio-visual drift.
               </p>
             </div>
 
@@ -743,7 +690,7 @@ export default function LandingScrollCraft({
               onClick={onSignIn}
               className="rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-ink hover:bg-amber-300"
             >
-              Sign in
+              Sign in to caption
             </button>
           ) : (
             <div
@@ -782,6 +729,37 @@ export default function LandingScrollCraft({
           </div>
         </div>
       </section>
+      {!desktopApp() && (
+        <section
+          aria-labelledby="windows-app-title"
+          className="border-t border-steel bg-ink px-6 py-16"
+        >
+          <div className="mx-auto flex max-w-4xl flex-col gap-6 md:flex-row md:items-center md:justify-between">
+            <div className="max-w-xl space-y-2">
+              <h2
+                id="windows-app-title"
+                className="text-2xl sm:text-3xl font-serif text-bone tracking-tight"
+              >
+                Epic Hertz for Windows
+              </h2>
+              <p className="text-sm leading-relaxed text-mist">
+                The same studio in its own window. It also exports captions as transparent ProRes
+                4444, which you can place straight over your footage in Premiere Pro.
+              </p>
+            </div>
+            <div className="shrink-0 space-y-2">
+              <a
+                href={WINDOWS_APP_URL}
+                className="inline-flex items-center gap-2 rounded-lg bg-amber-400 px-6 py-3 text-sm font-semibold text-ink hover:bg-amber-300"
+              >
+                <Download className="w-4 h-4" />
+                Download for Windows
+              </a>
+              <p className="text-xs text-mist">Windows 10 or 11. Needs internet to open.</p>
+            </div>
+          </div>
+        </section>
+      )}
       <footer className="border-t border-white/10 bg-ink px-6 py-8">
         <div className="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2">
           <details className="self-start rounded-lg border border-steel bg-ink-2 p-3 text-sm">
@@ -789,7 +767,7 @@ export default function LandingScrollCraft({
               What happens to my media?
             </summary>
             <p className="mt-2 leading-relaxed text-mist">
-              Epic Hertz extracts audio in your browser and sends it to Gemini, Deepgram, or both
+              Epic Hertz extracts audio in your browser and sends it to Sarvam, Deepgram or Gemini
               for transcription. Editing and video export run on your device. Signed-in caption
               projects are backed up in Supabase. Video stays on your device unless you choose a
               cloud upload. Use Account to export project data or delete your account.

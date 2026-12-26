@@ -10,3 +10,6 @@ dist
 test-results/
 playwright-report/
 docs/audit/SECURITY_PRIVATE.md
+
+# Desktop app installer output
+desktop/release/

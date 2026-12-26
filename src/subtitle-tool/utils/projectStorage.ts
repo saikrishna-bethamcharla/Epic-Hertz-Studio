@@ -209,11 +209,16 @@ export async function importGuestProjects(): Promise<number> {
   const stores = [PROJECTS_STORE, MEDIA_STORE, CUSTOM_FONTS_STORE, PHOTOS_STORE];
   try {
     const source = guest.transaction(stores, 'readonly');
-    const records = await Promise.all(stores.map((name) => new Promise<any[]>((resolve, reject) => {
-      const req = source.objectStore(name).getAll();
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
-    })));
+    const records = await Promise.all(
+      stores.map(
+        (name) =>
+          new Promise<any[]>((resolve, reject) => {
+            const req = source.objectStore(name).getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          }),
+      ),
+    );
     const db = await openDB(destinationName);
     return await new Promise<number>((resolve, reject) => {
       const tx = db.transaction(stores, 'readwrite');
@@ -230,11 +235,16 @@ export async function importGuestProjects(): Promise<number> {
           imported++;
         }
         if (!imported) return;
-        for (const [index, key] of [[2, 'name'], [3, 'id']] as const) {
+        for (const [index, key] of [
+          [2, 'name'],
+          [3, 'id'],
+        ] as const) {
           const store = tx.objectStore(stores[index]);
           for (const asset of records[index]) {
             const req = store.getKey(asset[key]);
-            req.onsuccess = () => { if (req.result === undefined) store.add(asset); };
+            req.onsuccess = () => {
+              if (req.result === undefined) store.add(asset);
+            };
           }
         }
       };
@@ -333,7 +343,10 @@ export async function listProjects(): Promise<ProjectRecord[]> {
 /**
  * Retrieves a single project record by id.
  */
-export async function getProject(id: string, { strict = false } = {}): Promise<ProjectRecord | null> {
+export async function getProject(
+  id: string,
+  { strict = false } = {},
+): Promise<ProjectRecord | null> {
   try {
     const db = await openDB();
     return await new Promise((resolve, reject) => {

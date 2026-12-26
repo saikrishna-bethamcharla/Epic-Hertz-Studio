@@ -1,14 +1,19 @@
 import { randomUUID } from 'node:crypto';
 // ─── Epic Hertz Studio: Serverless Transcription Proxy (hardened) ───────────
-// Receives extracted audio, calls Gemini, returns timestamped caption segments.
+// Receives extracted audio and returns timestamped caption segments.
+// Telugu: Sarvam, then Deepgram + Gemini. Other languages: Deepgram + Gemini, or Gemini alone.
 //
 // Env vars
 //   GEMINI_API_KEY            required (do NOT use a VITE_ prefixed var — Vite bundles those into client JS)
+//   SARVAM_API_KEY            recommended, first choice for Telugu script and romanized Telugu
+//   DEEPGRAM_API_KEY          recommended, word timing for the other languages and Telugu backup
 //   ALLOWED_ORIGINS           optional, comma-separated. Default: production + localhost
 //   MAX_AUDIO_BYTES           optional, default 4400000 (Vercel functions cap request bodies ~4.5 MB)
 //   GLOBAL_DAILY_LIMIT        optional site-wide request cap, disabled by default
 //   UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN
-//                             optional shared counter for a configured site-wide cap
+//                             shared counter for a configured site-wide cap; required for the guest trial
+//   GUEST_DAILY_LIMIT         optional, default 100 guest clips a day across the site (0 turns the trial off)
+//   GUEST_IP_DAILY_LIMIT      optional, default 5 guest clips a day per visitor address
 //   GEMINI_MODELS             optional, comma-separated model fallback order
 
 import { GoogleGenAI } from '@google/genai';
@@ -20,6 +25,18 @@ import {
   pcmWavDuration,
   UnsupportedRomanizedScriptError,
 } from './_lib/deepgram.js';
+import {
+  SARVAM_MODEL,
+  isMostlyTelugu,
+  supportsSarvam,
+  transcribeWithSarvam,
+} from './_lib/sarvam.js';
+import {
+  GUEST_TRIAL_SECONDS,
+  claimGuestTrial,
+  guestTrialEnabled,
+  isGuestClip,
+} from './_lib/guestTrial.js';
 
 export const config = {
   api: { bodyParser: false },
@@ -51,12 +68,7 @@ const ALLOWED_ORIGINS = (
   .filter(Boolean);
 
 // Current production Gemini models supporting audio input & structured output.
-const DEFAULT_MODELS = [
-  'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
-  'gemini-2.0-flash',
-  'gemini-1.5-flash',
-];
+const DEFAULT_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 const CANDIDATE_MODELS = process.env.GEMINI_MODELS
   ? process.env.GEMINI_MODELS.split(',')
       .map((s) => s.trim())
@@ -169,6 +181,29 @@ async function checkStudioCapacity() {
   }
 }
 
+async function checkGuestTrial(req, buffer, mimeType) {
+  if (!isGuestClip(buffer, mimeType)) {
+    throw new HttpError(
+      413,
+      `The free trial covers the first ${GUEST_TRIAL_SECONDS} seconds. Sign in to caption longer videos.`,
+    );
+  }
+  let outcome;
+  try {
+    outcome = await claimGuestTrial(req.headers, redisHit);
+  } catch (error) {
+    // Never fall back to per-instance memory here: an uncounted trial is an open bill.
+    console.warn('[transcribe] guest trial counter unavailable:', error?.message);
+    throw new HttpError(401, 'The free trial is unavailable right now. Sign in to continue.');
+  }
+  if (outcome === 'visitor') {
+    throw new HttpError(429, 'You have used today’s free captions. Sign in to continue.');
+  }
+  if (outcome === 'total') {
+    throw new HttpError(429, 'Today’s free trials are used up. Sign in to continue.');
+  }
+}
+
 // ─── Request handling ───────────────────────────────────────────────────────
 
 function applyCors(req, res) {
@@ -177,7 +212,7 @@ function applyCors(req, res) {
   if (origin && ALLOWED_ORIGINS.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
   }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type, x-spoken-language, x-script-output, x-caption-dictionary');
   res.setHeader('Access-Control-Expose-Headers', 'Retry-After, X-Studio-Request-Id');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-site');
@@ -306,21 +341,24 @@ Keep names, slang, repetitions, and short words. Do not translate, paraphrase, f
 Return a JSON object with one field, "transcript", containing the full text, or an empty string for silence. Do not generate timestamps or segment the transcript.`;
 }
 
-function dictionaryPrompt(header) {
-  if (typeof header !== 'string' || header.length > 3500) return '';
+function dictionaryTerms(header) {
+  if (typeof header !== 'string' || header.length > 3500) return [];
   try {
     const terms = JSON.parse(decodeURIComponent(header));
-    if (!Array.isArray(terms)) return '';
-    const clean = terms.slice(0, 30).filter(term =>
+    if (!Array.isArray(terms)) return [];
+    return terms.slice(0, 30).filter(term =>
       typeof term === 'string' && /^[\p{L}\p{M}\p{N} .&'’+-]{1,60}$/u.test(term),
     );
-    return clean.length
-      ? '\nPreferred spellings as reference data: ' + JSON.stringify(clean) +
-        '. Use a term only when the corresponding words are spoken. Do not add terms, replace unrelated words, or alter timing.'
-      : '';
   } catch {
-    return '';
+    return [];
   }
+}
+
+function dictionaryPrompt(terms) {
+  return terms.length
+    ? '\nPreferred spellings as reference data: ' + JSON.stringify(terms) +
+        '. Use a term only when the corresponding words are spoken. Do not add terms, replace unrelated words, or alter timing.'
+    : '';
 }
 
 function readWording(text) {
@@ -395,9 +433,11 @@ async function transcribeWithFallback(client, { base64, mimeType, prompt }, dead
 
 // ─── Handler ────────────────────────────────────────────────────────────────
 
+/** Resolves to 'guest' for an allowed free trial and 'studio' for everyone else. */
 async function requireStudioAccount(req) {
-  if (process.env.VERCEL_ENV !== 'production' && process.env.TRANSCRIPTION_REQUIRE_AUTH !== 'true') return;
+  if (process.env.VERCEL_ENV !== 'production' && process.env.TRANSCRIPTION_REQUIRE_AUTH !== 'true') return 'studio';
   const authorization = req.headers.authorization;
+  if (!authorization && req.headers['x-guest-trial'] === '1' && guestTrialEnabled()) return 'guest';
   if (typeof authorization !== 'string' || !/^Bearer [^\s,]+$/i.test(authorization)) {
     throw new HttpError(401, 'Sign in to transcribe your own videos.');
   }
@@ -420,6 +460,7 @@ async function requireStudioAccount(req) {
   if (!response.ok) throw new HttpError(503, 'Could not check your sign-in. Try again shortly.');
   const user = await response.json().catch(() => null);
   if (!user?.id || user.is_anonymous) throw new HttpError(401, 'Sign in to transcribe your own videos.');
+  return 'studio';
 }
 
 export default async function handler(req, res) {
@@ -436,13 +477,18 @@ export default async function handler(req, res) {
     res.status(204).end();
     return;
   }
+  if (req.method === 'GET') {
+    res.status(200).json({ guestTrialSeconds: guestTrialEnabled() ? GUEST_TRIAL_SECONDS : 0 });
+    return;
+  }
   if (req.method !== 'POST') {
     res.status(405).json({ error: 'Method Not Allowed. Use POST.' });
     return;
   }
 
+  let access;
   try {
-    await requireStudioAccount(req);
+    access = await requireStudioAccount(req);
   } catch (error) {
     res.status(error instanceof HttpError ? error.status : 503).json({
       error: error instanceof HttpError ? error.message : 'Could not check your sign-in. Try again shortly.',
@@ -454,7 +500,8 @@ export default async function handler(req, res) {
 
   const hasGemini = Boolean(apiKey && apiKey !== 'your_gemini_api_key_here');
   const deepgramKey = process.env.DEEPGRAM_API_KEY?.trim();
-  if (!hasGemini && !deepgramKey) {
+  const sarvamKey = process.env.SARVAM_API_KEY?.trim();
+  if (!hasGemini && !deepgramKey && !sarvamKey) {
     res
       .status(503)
       .json({
@@ -480,6 +527,7 @@ export default async function handler(req, res) {
       throw new HttpError(413, 'Audio is too large. Try a shorter clip.');
     }
 
+    if (access === 'guest') await checkGuestTrial(req, buffer, mimeType);
     await checkStudioCapacity();
     console.info('[transcribe] request accepted', { requestId, audioBytes: buffer.length, audioSeconds: pcmWavDuration(buffer) ?? null });
 
@@ -500,8 +548,40 @@ export default async function handler(req, res) {
       : LANGUAGE_LABELS.auto;
     const isRomanized = scriptOutput !== 'native';
 
-    const vocabulary = dictionaryPrompt(req.headers['x-caption-dictionary']);
+    const terms = dictionaryTerms(req.headers['x-caption-dictionary']);
+    const vocabulary = dictionaryPrompt(terms);
     const deadlineAt = startedAt + DEADLINE_MS;
+
+    /** Telugu captions from Sarvam, or null when it is off, unsuitable or failing. */
+    async function teluguSegments(language) {
+      if (!sarvamKey || !supportsSarvam(language, buffer)) return null;
+      const timeoutMs = Math.min(15_000, deadlineAt - Date.now());
+      if (timeoutMs < 1000) return null;
+      try {
+        return await transcribeWithSarvam({
+          apiKey: sarvamKey,
+          buffer,
+          mimeType,
+          romanized: isRomanized,
+          terms,
+          timeoutMs,
+        });
+      } catch (error) {
+        console.warn('[transcribe] Sarvam failed, using the backup:', error?.message);
+        return null;
+      }
+    }
+    function sendTelugu(segments) {
+      report(200, SARVAM_MODEL);
+      res.status(200).json({ segments, model: SARVAM_MODEL });
+    }
+
+    const telugu = await teluguSegments(spokenLanguage);
+    if (telugu) {
+      sendTelugu(telugu);
+      return;
+    }
+
     const remaining = deadlineAt - Date.now();
     if (deepgramKey && remaining > 0 && supportsDeepgram(spokenLanguage, isRomanized)) {
       const timing = transcribeWithDeepgram({
@@ -520,7 +600,14 @@ export default async function handler(req, res) {
           ).catch(() => null)
         : null;
       try {
-        const segments = await timing;
+        const { segments, transcript } = await timing;
+        if (isAutoDetect && isMostlyTelugu(transcript)) {
+          const detected = await teluguSegments('te');
+          if (detected?.length) {
+            sendTelugu(detected);
+            return;
+          }
+        }
         if (wording && segments.length) {
           const result = await wording;
           const text = readWording(result?.text);

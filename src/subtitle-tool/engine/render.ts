@@ -475,9 +475,7 @@ function layoutPage(
   const ascArr: number[] = [];
   const descArr: number[] = [];
   lines.forEach((idx, li) => {
-    const f = roles
-      ? canvasFont(roleStyles[roleIdx[idx[0]]], linePx[li])
-      : canvasFont(style, px);
+    const f = roles ? canvasFont(roleStyles[roleIdx[idx[0]]], linePx[li]) : canvasFont(style, px);
     const m = getFontMetricsCached(ctx, f, linePx[li]);
     ascArr.push(m.asc);
     descArr.push(m.desc);
@@ -727,7 +725,16 @@ function drawText(
 
     const shadowDist = Math.max(2, px * 0.035);
     const shadowBlur = Math.max(3, px * 0.05);
-    drawOffsetTextShadow(ctx, text, x, y, 'rgba(0, 0, 0, 0.45)', shadowDist, shadowDist, shadowBlur);
+    drawOffsetTextShadow(
+      ctx,
+      text,
+      x,
+      y,
+      'rgba(0, 0, 0, 0.45)',
+      shadowDist,
+      shadowDist,
+      shadowBlur,
+    );
 
     ctx.fillStyle = o.fill;
     if (typeof ctx.fillText === 'function') {
