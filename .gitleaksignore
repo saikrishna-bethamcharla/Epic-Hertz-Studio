@@ -1,3 +1,10 @@
 # Gitleaks ignore list
-# Known historical revoked prototype commit tracked in SEC-01 of AUDIT_LEDGER.md
-0ed56f4b044c99bd49d222ad8ad938032872cc15
+# SEC-01: historical Gemini API key inlined in prototype bundles
+# (16 Oct 2026), removed from the tree in 0ed56f4. Fingerprints only;
+# new secrets are still reported. See docs/audit/AUDIT_LEDGER.md.
+f5be75d7cbe9132e72a6d9c24526b42ccc6292aa:assets/SubtitleTool-oImmNmoM.js:gcp-api-key:638
+f5be75d7cbe9132e72a6d9c24526b42ccc6292aa:docs/assets/SubtitleTool-oImmNmoM.js:gcp-api-key:638
+270f02e32517cf381c88780c58678dcbb3743421:assets/SubtitleTool-by_m2ct9.js:gcp-api-key:603
+270f02e32517cf381c88780c58678dcbb3743421:docs/assets/SubtitleTool-by_m2ct9.js:gcp-api-key:603
+0ed56f4b044c99bd49d222ad8ad938032872cc15:assets/SubtitleTool-by_m2ct9.js:gcp-api-key:603
+0ed56f4b044c99bd49d222ad8ad938032872cc15:docs/assets/SubtitleTool-by_m2ct9.js:gcp-api-key:603

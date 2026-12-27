@@ -92,7 +92,7 @@ Executed `npm audit --json`:
   - Ran deep regex scan (`AIza[0-9A-Za-z-_]{35}`) across entire git commit history.
   - Finding: Historical commit `0ed56f4` contained a prototype key.
   - Working Tree Verification: `git grep -i "AIzaSy"` confirmed **0 matches** in active code (only placeholder string `"AIzaSy…"` in `PrepareMediaModal.tsx`).
-  - Action item `SEC-01` remains in `docs/audit/AUDIT_LEDGER.md` marked **Open** pending project owner confirmation of key revocation on Google AI Studio console and history scrubbing prior to public repository release.
+  - Action item `SEC-01` is marked **Fixed** in `docs/audit/AUDIT_LEDGER.md`: project owner confirmed on 2026-12-27 that the prototype key was revoked; historical findings are suppressed by exact `.gitleaksignore` fingerprints (no history rewrite).
 - **Code Injection Audit:**
   - Scanned for `dangerouslySetInnerHTML`, `innerHTML`, `document.write`, `eval`, and `new Function`.
   - Result: **0 occurrences** across the entire codebase.
@@ -161,7 +161,7 @@ Axe Core scans (`@axe-core/playwright` 4.14.0) were executed across all primary 
 
 | Finding ID | Title | Severity | Status | Verification Evidence |
 |---|---|---|---|---|
-| `SEC-01` | Leaked API key in commit `0ed56f4` | High | **Open** | Working tree 100% clean; pending owner confirmation in Google AI Studio |
+| `SEC-01` | Leaked API key in commit `0ed56f4` | High | **Fixed** | Working tree 100% clean; owner confirmed key revoked 2026-12-27 |
 | `SEC-02` | Missing HSTS and Clickjacking headers | Medium | **Fixed** | Verified in `vercel.json` |
 | `SEC-03` | Preset import prototype pollution | Medium | **Fixed** | Verified via `tests/userPresets.test.ts` & `e2e/projects-and-presets.spec.ts` |
 | `P0-1` | Style leak across captions on scope reset | High | **Fixed** | Verified via `tests/editorStyleScope.test.ts` & `e2e/editor-scope-controls.spec.ts` |

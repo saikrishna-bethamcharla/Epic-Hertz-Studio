@@ -2,7 +2,7 @@
 
 | ID | Category | Severity | Title | File:Line | Status | Commit SHA | Verified By |
 |---|---|---|---|---|---|---|---|
-| `SEC-01` | Security | High | Historical Prototype Commit Leaked Secret in Git History | `git:0ed56f4` | **Open** | `0ed56f4` | Git log regex audit & external `SECURITY_PRIVATE.md` |
+| `SEC-01` | Security | High | Historical Prototype Commit Leaked Secret in Git History | `git:0ed56f4` | Fixed | `0ed56f4` | Owner confirmed key revoked 2026-12-27; `.gitleaksignore` fingerprints for historical findings |
 | `SEC-02` | Security | Medium | Missing Clickjacking (X-Frame-Options) and HSTS HTTP Headers | `vercel.json:1` | Fixed | `396fbd1` | `vercel.json` verification & manual review |
 | `SEC-03` | Security | Medium | Prototype Pollution and Unbounded File Size Vulnerability in Preset Import | `src/subtitle-tool/v2/userPresets.ts:45` | Fixed | `77e3385` | `tests/userPresets.test.ts` & vitest |
 | `BUG-01` | Bug | High | Caption List Textarea StopPropagation Prevents Caption Card Selection | `src/subtitle-tool/v2/LibraryPanel.tsx:648` | Fixed | `bb0bd6a` | `e2e/editor-scope-controls.spec.ts` & playwright |
