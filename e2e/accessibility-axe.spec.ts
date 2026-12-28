@@ -17,7 +17,7 @@ test.describe('Accessibility Audits with Axe Core', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: 'Try Demo', exact: true });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
 
     const results = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa'])
@@ -32,7 +32,7 @@ test.describe('Accessibility Audits with Axe Core', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: 'Try Demo', exact: true });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
 
     await page.keyboard.press('?');
     await expect(page.getByRole('dialog')).toBeVisible();

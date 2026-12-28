@@ -1,14 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Cloud, Film, FolderOpen, Upload } from 'lucide-react';
+import { ChevronRight, Cloud, Film, FolderOpen, Upload } from 'lucide-react';
 import {
   formatRelativeTime,
   importGuestProjects,
   listProjects,
   type ProjectRecord,
 } from '../subtitle-tool/utils/projectStorage';
-
-const secondary =
-  'inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border border-steel px-3 text-sm text-bone hover:border-amber-400/50';
 
 export default function MyStudio({
   onNewVideo,
@@ -58,101 +55,130 @@ export default function MyStudio({
     }
   }
 
+  const latest = projects?.slice(0, 12);
+
   return (
-    <div className="studio-surface-scroll h-full overflow-y-auto">
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-10 sm:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="studio-surface-scroll h-full overflow-y-auto px-4 sm:px-6">
+      <div className="mx-auto max-w-6xl py-8 sm:py-12">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-5">
           <div>
-            <h1 className="font-serif text-5xl text-bone">My Studio</h1>
-            <p className="mt-2 text-sm text-mist">Open a recent project or start a new video.</p>
+            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-bone sm:text-4xl">
+              My Studio
+            </h1>
+            <p className="mt-1 text-base text-mist">Open a recent project or start a new video.</p>
           </div>
-          <label className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 text-sm font-semibold text-ink focus-within:ring-2 focus-within:ring-amber-400">
-            <Upload className="size-4" /> New Video
-            <input
-              type="file"
-              className="sr-only"
-              aria-label="New Video"
-              accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = '';
-                if (file) onNewVideo(file);
-              }}
-            />
-          </label>
+          <div className="flex flex-wrap gap-3">
+            {onResume && (
+              <button type="button" className="btn" onClick={onResume}>
+                Resume Editing
+              </button>
+            )}
+            <label className="btn btn-primary focus-within:ring-2 focus-within:ring-amber-200">
+              <Upload className="size-4" aria-hidden="true" /> New Video
+              <input
+                type="file"
+                className="sr-only"
+                aria-label="New Video"
+                accept="video/*,audio/*,.mp4,.mov,.m4v,.webm,.mkv"
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) onNewVideo(file);
+                }}
+              />
+            </label>
+          </div>
         </div>
-        <div className="mt-7 flex flex-wrap gap-2">
-          {onResume && (
-            <button type="button" className={secondary} onClick={onResume}>
-              Resume Editing
-            </button>
-          )}
-          <button type="button" className={secondary} onClick={onManageProjects}>
-            <FolderOpen className="size-4" /> Manage Projects
-          </button>
-          <button type="button" className={secondary} onClick={onOpenCloud}>
-            <Cloud className="size-4" /> Account Backups
-          </button>
-          <button type="button" className={secondary} onClick={onTryDemo}>
-            <Film className="size-4" /> Try Demo
-          </button>
-        </div>
-        <div className="mt-10 space-y-3">
-          <h2 className="text-lg font-semibold text-bone">Recent projects</h2>
-          {!projects && (
-            <p role="status" className="text-sm text-mist">
+
+        <section aria-labelledby="recent-projects" className="panel mt-8 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-steel px-5 py-4">
+            <h2 id="recent-projects" className="text-lg font-semibold text-bone">
+              Recent projects
+            </h2>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className="btn btn-sm" onClick={onManageProjects}>
+                <FolderOpen className="size-4" aria-hidden="true" /> Manage Projects
+              </button>
+              <button type="button" className="btn btn-sm" onClick={onOpenCloud}>
+                <Cloud className="size-4" aria-hidden="true" /> Account Backups
+              </button>
+            </div>
+          </div>
+          {!latest && (
+            <p role="status" className="px-5 py-10 text-[15px] text-mist">
               Loading projects…
             </p>
           )}
-          {projects?.length === 0 && (
-            <p className="rounded-xl border border-dashed border-steel p-6 text-sm text-mist">
-              Projects saved on this device will appear here.
-            </p>
+          {latest?.length === 0 && (
+            <div className="px-5 py-12 sm:py-16">
+              <p className="text-xl font-semibold text-bone">No projects on this device yet</p>
+              <p className="mt-1.5 max-w-prose text-base text-mist">
+                Add a video to create your first one. Projects from another device are under Account
+                Backups.
+              </p>
+            </div>
           )}
-          {projects?.slice(0, 12).map((project) => (
-            <button
-              key={project.id}
-              type="button"
-              onClick={() => onOpenProject(project.id)}
-              className="flex w-full items-center gap-3 rounded-xl border border-steel bg-ink-2 p-4 text-left hover:border-amber-400/60"
-            >
-              <FolderOpen className="size-5 shrink-0 text-amber-400" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-semibold text-bone">
-                  {project.name}
-                </span>
-                <span className="block truncate text-xs text-mist">
-                  {project.segmentCount} captions · {project.videoName}
-                </span>
-              </span>
-              <span className="shrink-0 text-xs text-mist">
-                {formatRelativeTime(project.updatedAt)}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="mt-8 border-t border-steel pt-4">
+          {latest && latest.length > 0 && (
+            <ul className="divide-y divide-steel">
+              {latest.map((project) => (
+                <li key={project.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProject(project.id)}
+                    className="grid w-full cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-x-4 px-5 py-3 text-left transition-colors hover:bg-ink-3 focus-visible:-outline-offset-2 sm:grid-cols-[auto_1fr_8rem_8rem_auto]"
+                  >
+                    <span className="grid h-12 w-16 place-items-center overflow-hidden rounded-md bg-ink">
+                      {project.thumbnail ? (
+                        <img src={project.thumbnail} alt="" className="size-full object-cover" />
+                      ) : (
+                        <Film className="size-5 text-smoke" aria-hidden="true" />
+                      )}
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-base font-semibold text-bone">
+                        {project.name}
+                      </span>
+                      <span className="block truncate text-sm text-mist">{project.videoName}</span>
+                    </span>
+                    <span className="hidden text-sm tabular-nums text-mist sm:block">
+                      {project.segmentCount} captions
+                    </span>
+                    <span className="hidden text-sm text-mist sm:block">
+                      {formatRelativeTime(project.updatedAt)}
+                    </span>
+                    <ChevronRight className="size-5 text-smoke" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
+          <button type="button" className="text-link min-h-10" onClick={onTryDemo}>
+            Try Demo
+          </button>
           <button
             type="button"
             disabled={importing}
-            className={secondary}
+            className="text-link min-h-10"
             onClick={() => {
               void importDrafts();
             }}
           >
             {importing ? 'Importing…' : 'Import guest projects from this browser'}
           </button>
-          {result && (
-            <p role="status" className="mt-2 text-xs text-mist">
-              {result}
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="mt-2 text-xs text-crimson-2">
-              {error}
-            </p>
-          )}
         </div>
+        {result && (
+          <p role="status" className="mt-2 text-sm text-mist">
+            {result}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mt-2 text-sm text-crimson-2">
+            {error}
+          </p>
+        )}
       </div>
     </div>
   );

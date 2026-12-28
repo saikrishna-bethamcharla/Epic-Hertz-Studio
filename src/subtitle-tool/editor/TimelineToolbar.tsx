@@ -33,7 +33,7 @@ export const TimelineTimeDisplay = React.memo(function TimelineTimeDisplay({
   }, []);
 
   return (
-    <span className="font-mono text-mist text-[11px]">
+    <span className="tabular-nums text-mist text-[12px]">
       <span ref={currentSpanRef} className="text-bone font-medium">
         {formatTimecode(timeStore.getTime())}
       </span>
@@ -130,11 +130,11 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
           </button>
 
           {currentTime !== undefined ? (
-            <span className="font-mono text-mist text-[11px]">
+            <span className="tabular-nums text-mist text-[12px]">
               <span className="text-bone font-medium">{formatTimecode(currentTime)}</span>
               <span className="text-smoke mx-1">/</span>
               <span>{formatTimecode(totalDuration)}</span>
-              <span className="text-[10px] ml-2">{playbackSpeed}x</span>
+              <span className="text-[11px] ml-2">{playbackSpeed}x</span>
             </span>
           ) : (
             <TimelineTimeDisplay totalDuration={totalDuration} />
@@ -144,15 +144,15 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
           <div className="flex items-center gap-1" aria-label="Playback speed controls">
             <button
               onClick={() => setPlaybackSpeed((s) => Math.max(0.5, s - 0.5))}
-              className="w-6 h-6 rounded bg-white/10 hover:bg-white/15 text-amber-300 text-[10px] font-bold transition-colors cursor-pointer"
+              className="w-6 h-6 rounded bg-white/10 hover:bg-white/15 text-amber-300 text-[11px] font-bold transition-colors cursor-pointer"
               title="Slow down (0.5x)"
             >
               −
             </button>
-            <span className="text-[10px] text-smoke">{playbackSpeed}x</span>
+            <span className="text-[11px] text-smoke">{playbackSpeed}x</span>
             <button
               onClick={() => setPlaybackSpeed((s) => Math.min(2, s + 0.5))}
-              className="w-6 h-6 rounded bg-white/10 hover:bg-white/15 text-amber-300 text-[10px] font-bold transition-colors cursor-pointer"
+              className="w-6 h-6 rounded bg-white/10 hover:bg-white/15 text-amber-300 text-[11px] font-bold transition-colors cursor-pointer"
               title="Speed up (2x)"
             >
               +
@@ -179,7 +179,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
               <button
                 onClick={onAddLowerThird}
                 aria-label="Add lower third overlay at playhead"
-                className="h-7 px-2 flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-amber-400/20 text-bone hover:text-amber-300 border border-white/10 hover:border-amber-400/40 transition-colors cursor-pointer focus-visible:ring-1 focus-visible:ring-amber-400 font-semibold text-[11px]"
+                className="h-7 px-2 flex items-center gap-1.5 rounded-lg bg-white/10 hover:bg-amber-400/20 text-bone hover:text-amber-300 border border-white/10 hover:border-amber-400/40 transition-colors cursor-pointer focus-visible:ring-1 focus-visible:ring-amber-400 font-semibold text-[12px]"
                 title="Add Lower Third at playhead"
               >
                 <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -319,7 +319,7 @@ export const TimelineToolbar: React.FC<TimelineToolbarProps> = ({
 
         {/* Right: Zoom controls */}
         <div className="flex items-center gap-2">
-          <span className="text-[10px] text-smoke">Zoom</span>
+          <span className="text-[11px] text-smoke">Zoom</span>
           <button
             onClick={() => onZoomChange((z) => Math.max(30, z - 15))}
             aria-label="Zoom out timeline"

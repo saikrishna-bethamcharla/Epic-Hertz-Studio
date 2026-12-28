@@ -152,7 +152,7 @@ export default function InspectorOverlaysSection({
         {hb.enabled && (
           <div className="space-y-3 pt-2.5 border-t border-white/5">
             <div>
-              <label className="text-[11px] text-smoke block mb-1">Banner Title</label>
+              <label className="text-[12px] text-smoke block mb-1">Banner Title</label>
               <input
                 type="text"
                 value={hb.text}
@@ -251,7 +251,7 @@ export default function InspectorOverlaysSection({
         )}
       </div>
 
-      <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/20 text-[11px] text-amber-300 flex items-center gap-2">
+      <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/20 text-[12px] text-amber-300 flex items-center gap-2">
         <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-400" />
         <span>
           Overlays render dynamically during playback and bake into your master video exports!

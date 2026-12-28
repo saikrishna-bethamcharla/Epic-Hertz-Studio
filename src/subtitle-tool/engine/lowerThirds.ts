@@ -5,6 +5,7 @@
 // and full Unicode & Indic script shaping (Telugu, Hindi, etc.) with auto text fitting.
 
 import type { LowerThirdSpec } from './spec';
+import { onFontsChange } from './fonts';
 import { fontById } from './spec';
 
 // ─── Text Width Measurement Cache ───────────────────────────────────────────
@@ -34,6 +35,9 @@ export function getCachedTextWidth(
 export function clearTextWidthCache(): void {
   textWidthCache.clear();
 }
+
+// Widths measured before a font arrives belong to its fallback.
+onFontsChange(clearTextWidthCache);
 
 // ─── Easing Functions ────────────────────────────────────────────────────────
 

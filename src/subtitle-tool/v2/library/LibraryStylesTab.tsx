@@ -262,7 +262,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 ? 'No templates in "Favourites" yet.'
                 : 'No templates match your search or filter.'}
           </p>
-          <p className="text-[11px] text-smoke/70">
+          <p className="text-[12px] text-smoke/70">
             {selectedCategory === 'Yours'
               ? 'Customize any caption style and save it to "Yours / Brand" to see it here.'
               : selectedCategory === 'Favourites'
@@ -288,7 +288,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 isHovered={hoveredPresetId === up.id}
               />
               <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-bold text-bone truncate leading-tight">
+                <span className="text-[12px] font-bold text-bone truncate leading-tight">
                   {up.name}
                 </span>
                 <button
@@ -331,7 +331,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 />
 
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-bold text-bone truncate leading-tight">
+                  <span className="text-[12px] font-bold text-bone truncate leading-tight">
                     {template.name}
                   </span>
                   <button
@@ -379,7 +379,7 @@ export const LibraryStylesTab: React.FC<LibraryStylesTabProps> = ({
                 />
 
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[11px] font-bold text-bone truncate leading-tight">
+                  <span className="text-[12px] font-bold text-bone truncate leading-tight">
                     {p.style.name}
                   </span>
                   <button

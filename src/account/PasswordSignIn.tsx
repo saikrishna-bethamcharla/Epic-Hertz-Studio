@@ -2,13 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { accountProviders, phoneRecoveryKey, supabase } from './client';
 
-export const fieldClass =
-  'min-h-11 w-full rounded-lg border border-steel bg-ink px-3 text-sm text-bone outline-none transition-colors placeholder:text-mist/60 hover:border-mist/70 focus:border-amber-400 focus:ring-2 focus:ring-amber-400/20 motion-reduce:transition-none';
-const linkClass =
-  'rounded-sm text-sm font-medium text-amber-300 hover:text-amber-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-50';
-export const primaryAuthClass =
-  'min-h-11 w-full rounded-lg bg-amber-400 px-4 text-sm font-semibold text-ink transition-colors hover:bg-amber-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-50 motion-reduce:transition-none';
-
 export type AuthMode = 'sign-in' | 'create' | 'forgot' | 'verify-signup' | 'verify-reset';
 
 export default function PasswordSignIn({
@@ -112,9 +105,9 @@ export default function PasswordSignIn({
   }
 
   return (
-    <form className="space-y-3" onSubmit={submit}>
-      <div className="space-y-1">
-        <label htmlFor="account-identifier" className="text-sm font-medium text-bone">
+    <form className="space-y-4" onSubmit={submit}>
+      <div className="space-y-1.5">
+        <label htmlFor="account-identifier" className="text-[15px] font-medium text-bone">
           Email or mobile number
         </label>
         <input
@@ -125,22 +118,22 @@ export default function PasswordSignIn({
           spellCheck={false}
           required
           disabled={busy || verifying}
-          className={fieldClass}
+          className="field"
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
           placeholder="name@company.com or +91…"
         />
       </div>
       {hasPassword && (
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
-            <label htmlFor="account-password" className="text-sm font-medium text-bone">
+            <label htmlFor="account-password" className="text-[15px] font-medium text-bone">
               Password
             </label>
             {mode === 'sign-in' && (
               <button
                 type="button"
-                className={linkClass}
+                className="text-link text-sm"
                 disabled={busy}
                 onClick={() => switchMode('forgot')}
               >
@@ -157,7 +150,7 @@ export default function PasswordSignIn({
               minLength={mode === 'create' ? 8 : undefined}
               disabled={busy}
               type={visible ? 'text' : 'password'}
-              className={fieldClass + ' pr-12'}
+              className="field pr-12"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               placeholder={mode === 'create' ? 'At least 8 characters' : 'Enter your password'}
@@ -168,7 +161,7 @@ export default function PasswordSignIn({
               aria-controls="account-password"
               disabled={busy}
               onClick={() => setVisible((value) => !value)}
-              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-lg text-mist hover:text-bone focus-visible:outline-2 focus-visible:outline-amber-400"
+              className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-r-md text-mist hover:text-bone focus-visible:outline-2 focus-visible:outline-amber-400"
             >
               {visible ? (
                 <EyeOff className="size-4" aria-hidden="true" />
@@ -180,8 +173,8 @@ export default function PasswordSignIn({
         </div>
       )}
       {mode === 'create' && (
-        <div className="space-y-1">
-          <label htmlFor="account-confirm-password" className="text-sm font-medium text-bone">
+        <div className="space-y-1.5">
+          <label htmlFor="account-confirm-password" className="text-[15px] font-medium text-bone">
             Confirm password
           </label>
           <input
@@ -191,20 +184,20 @@ export default function PasswordSignIn({
             required
             minLength={8}
             disabled={busy}
-            className={fieldClass}
+            className="field"
             value={confirmPassword}
             onChange={(event) => setConfirmPassword(event.target.value)}
           />
         </div>
       )}
       {verifying && (
-        <div className="space-y-1">
-          <label htmlFor="account-sms-code" className="text-sm font-medium text-bone">
+        <div className="space-y-1.5">
+          <label htmlFor="account-sms-code" className="text-[15px] font-medium text-bone">
             Verification code
           </label>
           <input
             id="account-sms-code"
-            className={fieldClass}
+            className="field"
             required
             autoComplete="one-time-code"
             inputMode="numeric"
@@ -216,7 +209,7 @@ export default function PasswordSignIn({
           />
         </div>
       )}
-      <button className={primaryAuthClass} disabled={busy}>
+      <button className="btn btn-primary w-full" disabled={busy}>
         {mode === 'forgot'
           ? 'Send reset instructions'
           : mode === 'create'
@@ -225,13 +218,13 @@ export default function PasswordSignIn({
               ? 'Verify code'
               : 'Sign in'}
       </button>
-      <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-lg border border-white/10 bg-white/5 p-2.5 text-sm text-mist">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mist">
         {mode === 'sign-in' ? (
           <>
             <span>New here?</span>
             <button
               type="button"
-              className={linkClass}
+              className="text-link text-sm"
               disabled={busy}
               onClick={() => switchMode('create')}
             >
@@ -245,7 +238,7 @@ export default function PasswordSignIn({
             )}
             <button
               type="button"
-              className={linkClass}
+              className="text-link text-sm"
               disabled={busy}
               onClick={() => switchMode('sign-in')}
             >

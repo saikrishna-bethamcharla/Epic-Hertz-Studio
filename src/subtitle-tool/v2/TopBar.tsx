@@ -29,6 +29,7 @@ interface TopBarProps {
   saveStatus: 'idle' | 'saving' | 'saved' | 'error';
   lastSavedAt: number | null;
   onGoHome?: () => void;
+  homeLabel?: string;
   onNewVideo?: () => void;
   onOpenProjects?: () => void;
   onOpenShortcuts: () => void;
@@ -47,6 +48,7 @@ export default function TopBar({
   backupStatus,
   lastSavedAt,
   onGoHome,
+  homeLabel = 'Home',
   onNewVideo,
   onOpenProjects,
   onOpenShortcuts,
@@ -85,16 +87,16 @@ export default function TopBar({
       <div className="flex items-center gap-2 sm:gap-3 min-w-0">
         {/* Back to Home Button */}
         {onGoHome && (
-          <AstryxTooltip content="Back to Home" position="bottom">
+          <AstryxTooltip content={`Back to ${homeLabel}`} position="bottom">
             <button
               type="button"
               onClick={onGoHome}
-              aria-label="Back to Home"
+              aria-label={`Back to ${homeLabel}`}
               className="flex items-center gap-1.5 px-2.5 py-1 text-xs text-mist hover:text-white hover:bg-white/10 rounded-lg border border-white/10 transition-all cursor-pointer group"
-              title="Back to Home"
+              title={`Back to ${homeLabel}`}
             >
               <ArrowLeft className="w-3.5 h-3.5 text-mist group-hover:text-amber-400 group-hover:-translate-x-0.5 transition-transform" />
-              <span className="hidden sm:inline font-medium">Home</span>
+              <span className="hidden sm:inline font-medium">{homeLabel}</span>
             </button>
           </AstryxTooltip>
         )}
@@ -104,11 +106,11 @@ export default function TopBar({
           <button
             type="button"
             onClick={onGoHome}
-            aria-label="Epic Hertz Studio — Back to Home"
-            className="flex items-center gap-2 shrink-0 text-left hover:opacity-90 transition-opacity cursor-pointer group"
-            title="Epic Hertz Studio — Back to Home"
+            aria-label={`Epic Hertz Studio — Back to ${homeLabel}`}
+            className="hidden sm:flex items-center gap-2 shrink-0 text-left hover:opacity-90 transition-opacity cursor-pointer group"
+            title={`Epic Hertz Studio — Back to ${homeLabel}`}
           >
-            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0">
+            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[11px] tracking-wider shrink-0">
               EH
             </div>
             <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
@@ -117,7 +119,7 @@ export default function TopBar({
           </button>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[10px] tracking-wider shrink-0">
+            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[11px] tracking-wider shrink-0">
               EH
             </div>
             <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
@@ -129,7 +131,7 @@ export default function TopBar({
         <div className="h-4 w-px bg-white/10 mx-0.5 shrink-0 hidden sm:block" />
 
         {/* Project Name Editor & Project Manager Button */}
-        <div className="flex items-center min-w-0 gap-1">
+        <div className="flex items-center min-w-0 gap-1 overflow-hidden">
           {onOpenProjects && (
             <AstryxTooltip content="Manage Projects" position="bottom">
               <button
@@ -220,7 +222,7 @@ export default function TopBar({
         </div>
 
         {/* Autosave Status Indicator with smooth micro-badge */}
-        <div className="hidden lg:flex items-center gap-1.5 text-[11px] text-smoke font-mono shrink-0 pl-1">
+        <div className="hidden lg:flex items-center gap-1.5 text-[12px] text-smoke tabular-nums shrink-0 pl-1">
           {saveStatus === 'saving' ? (
             <span className="flex items-center gap-1 text-amber-300">
               <Loader2 className="w-3 h-3 animate-spin text-amber-400" />
@@ -275,7 +277,7 @@ export default function TopBar({
             title="Cloud backup pending. Local changes are saved."
           >
             <CloudOff className="size-3.5" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only sm:text-[10px]">Cloud backup pending</span>
+            <span className="sr-only sm:not-sr-only sm:text-[11px]">Cloud backup pending</span>
           </span>
         )}
         {accountControl}

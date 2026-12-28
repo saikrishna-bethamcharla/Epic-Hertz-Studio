@@ -19,7 +19,7 @@ test.describe('Templates Matrix (40 Catalog Templates)', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('applies templates globally in all scope', async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe('Templates Matrix (40 Catalog Templates)', () => {
     await expect(firstCard).toBeVisible();
     await firstCard.click();
     // Canvas should still be rendering cleanly
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 
   test('applies templates per caption in caption scope', async ({ page }) => {
@@ -63,6 +63,6 @@ test.describe('Templates Matrix (40 Catalog Templates)', () => {
       .getByRole('tab', { name: /captions/i })
       .first()
       .click();
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 });

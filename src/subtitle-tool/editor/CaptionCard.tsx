@@ -163,7 +163,7 @@ export const CaptionCard = React.memo(function CaptionCard({
 
         {/* Timestamp pill with sub-second precision */}
         <span
-          className={`font-mono text-[11px] px-2 py-0.5 rounded-md shrink-0 transition-colors ${
+          className={`tabular-nums text-[12px] px-2 py-0.5 rounded-md shrink-0 transition-colors ${
             isActive
               ? 'bg-amber-400 text-black font-semibold'
               : 'bg-white/10 text-mist group-hover:text-bone'
@@ -182,7 +182,7 @@ export const CaptionCard = React.memo(function CaptionCard({
           }}
           aria-label={`Speaker: ${seg.speaker || 'Unassigned'} (Click to cycle)`}
           title={`Speaker: ${seg.speaker || 'Unassigned'} (Click to cycle S1, S2, S3, S4)`}
-          className={`px-1.5 py-0.5 rounded-md text-[10px] font-bold font-mono tracking-wide border flex items-center gap-1 transition-all shrink-0 ${
+          className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold tabular-nums tracking-wide border flex items-center gap-1 transition-all shrink-0 ${
             speakerStyle
               ? `${speakerStyle.bg} ${speakerStyle.text} ${speakerStyle.border} shadow-xs`
               : 'bg-white/5 text-smoke/70 border-white/10 hover:text-bone hover:bg-white/10'
@@ -195,7 +195,7 @@ export const CaptionCard = React.memo(function CaptionCard({
         {/* Cut / Trim Indicator */}
         {seg.isCut && (
           <span
-            className="px-1.5 py-0.5 rounded text-[9px] font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1 shrink-0"
+            className="px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1 shrink-0"
             title="This caption is cut from the video (skipped during playback & export)"
           >
             <span>✂️ CUT</span>
@@ -206,7 +206,7 @@ export const CaptionCard = React.memo(function CaptionCard({
         {(seg.styleOverride?.positionX !== undefined ||
           seg.styleOverride?.positionY !== undefined) && (
           <span
-            className="text-[10px] text-amber-400 font-mono flex items-center shrink-0 cursor-help"
+            className="text-[11px] text-amber-400 tabular-nums flex items-center shrink-0 cursor-help"
             title={`Custom Position: (${Math.round((seg.styleOverride.positionX ?? 0.5) * 100)}%, ${Math.round((seg.styleOverride.positionY ?? 0.82) * 100)}%)`}
           >
             <MapPin className="w-2.5 h-2.5" />
@@ -347,7 +347,7 @@ export const CaptionCard = React.memo(function CaptionCard({
 
       {/* Readability & Timing Warnings Pill */}
       {(issues.length > 0 || wordCheck.hasIssues) && (
-        <div className="mt-1.5 pt-1.5 border-t border-white/5 flex flex-wrap items-center gap-1.5 text-[10px]">
+        <div className="mt-1.5 pt-1.5 border-t border-white/5 flex flex-wrap items-center gap-1.5 text-[11px]">
           {issues.map((iss, iIdx) => (
             <span
               key={iIdx}
@@ -381,7 +381,7 @@ export const CaptionCard = React.memo(function CaptionCard({
               <span>Fix timings ({wordCheck.collapsedCount + wordCheck.overlapCount} alerts)</span>
             </button>
           )}
-          <span className="text-smoke/60 ml-auto font-mono">{getCPS(seg)} CPS</span>
+          <span className="text-smoke/60 ml-auto tabular-nums">{getCPS(seg)} CPS</span>
         </div>
       )}
 

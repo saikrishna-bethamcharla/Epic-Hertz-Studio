@@ -207,8 +207,8 @@ describe('Professional NLE Timeline Export (Premiere Pro, DaVinci Resolve, Final
       );
 
       // Verify NLE section header
-      expect(screen.getByText(/NLE Timelines, Subtitles & Transcripts/i)).toBeDefined();
-      expect(screen.getByText(/Premiere · DaVinci · Final Cut/i)).toBeDefined();
+      expect(screen.getByText(/Timeline, subtitle and text files/i)).toBeDefined();
+      expect(screen.getByText(/Premiere, DaVinci, Final Cut/i)).toBeDefined();
 
       // Verify all 6 download format buttons are present
       expect(screen.getByText('.XML')).toBeDefined();

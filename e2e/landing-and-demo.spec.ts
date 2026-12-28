@@ -14,7 +14,7 @@ test.describe('Landing and Demo Entry', () => {
     await demoBtn.click();
 
     // Editor should load timeline, video preview, and library
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 10000 });
     // Verify demo captions exist in editor
     await expect(page.getByText('Ee deevi okappudu').first()).toBeVisible({
       timeout: 5000,

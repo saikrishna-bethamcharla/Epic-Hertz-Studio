@@ -118,7 +118,7 @@ export const LibraryMovieStylesTab: React.FC<LibraryMovieStylesTabProps> = ({
                     <span className="text-xs font-bold text-bone truncate block leading-snug group-hover:text-amber-300">
                       {template.name}
                     </span>
-                    <span className="text-[9px] text-smoke font-mono uppercase tracking-wider block truncate">
+                    <span className="text-[10px] text-smoke tabular-nums block truncate">
                       {template.tags.slice(0, 2).join(' • ')}
                     </span>
                   </div>

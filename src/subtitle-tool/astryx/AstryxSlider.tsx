@@ -52,7 +52,7 @@ export function AstryxSlider({
       {label && (
         <div className="flex items-center justify-between text-xs">
           <span className="text-smoke font-medium">{label}</span>
-          <span className="font-mono text-bone text-[11px] font-semibold">
+          <span className="tabular-nums text-bone text-[12px] font-semibold">
             {displayValue}
             {unit}
           </span>
@@ -70,7 +70,7 @@ export function AstryxSlider({
             onClick={() => handleNudge(-step)}
             aria-label={`Decrease ${label || 'value'}`}
             title={`Decrease by ${step}`}
-            className="w-5 h-5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[11px] font-bold flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-5 h-5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[12px] font-bold flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             −
           </button>
@@ -114,7 +114,7 @@ export function AstryxSlider({
           {(isHovered || isDragging) && (
             <div
               style={{ left: `${pct}%` }}
-              className="absolute -top-7 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/90 text-white font-mono text-[9px] font-bold border border-white/20 pointer-events-none shadow-lg whitespace-nowrap z-20"
+              className="absolute -top-7 -translate-x-1/2 px-1.5 py-0.5 rounded bg-black/90 text-white tabular-nums text-[10px] font-bold border border-white/20 pointer-events-none shadow-lg whitespace-nowrap z-20"
             >
               {displayValue}
               {unit}
@@ -128,7 +128,7 @@ export function AstryxSlider({
             onClick={() => handleNudge(step)}
             aria-label={`Increase ${label || 'value'}`}
             title={`Increase by ${step}`}
-            className="w-5 h-5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[11px] font-bold flex items-center justify-center transition-colors cursor-pointer shrink-0"
+            className="w-5 h-5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[12px] font-bold flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             +
           </button>

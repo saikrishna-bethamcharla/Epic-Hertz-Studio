@@ -41,7 +41,7 @@ export function SegmentStyleDrawer({
             className="mt-2.5 p-2.5 bg-[#181715] border border-white/10 rounded-xl text-xs space-y-2"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between text-[10px] font-bold text-amber-400 uppercase tracking-wider border-b border-white/10 pb-1">
+            <div className="flex items-center justify-between text-[11px] font-bold text-amber-400 border-b border-white/10 pb-1">
               <span className="flex items-center gap-1">
                 <Palette className="w-3 h-3" />
                 <span>Caption Style Override</span>
@@ -50,7 +50,7 @@ export function SegmentStyleDrawer({
                 <button
                   type="button"
                   onClick={() => onUpdateOverride(segment.id, null)}
-                  className="flex items-center gap-1 text-[9px] text-smoke hover:text-amber-300 lowercase cursor-pointer"
+                  className="flex items-center gap-1 text-[10px] text-smoke hover:text-amber-300 lowercase cursor-pointer"
                 >
                   <RotateCcw className="w-2.5 h-2.5" />
                   <span>reset</span>
@@ -59,12 +59,12 @@ export function SegmentStyleDrawer({
             </div>
 
             {/* Position Override */}
-            <div className="space-y-1.5 text-[11px]">
+            <div className="space-y-1.5 text-[12px]">
               <div className="flex items-center justify-between">
                 <span className="text-smoke">Position (2D Anchor):</span>
                 {(segment.styleOverride?.positionX !== undefined ||
                   segment.styleOverride?.positionY !== undefined) && (
-                  <span className="text-[10px] text-amber-300 font-mono">
+                  <span className="text-[11px] text-amber-300 tabular-nums">
                     ({Math.round((segment.styleOverride.positionX ?? 0.5) * 100)}%,{' '}
                     {Math.round((segment.styleOverride.positionY ?? 0.82) * 100)}%)
                   </span>
@@ -99,7 +99,7 @@ export function SegmentStyleDrawer({
                           positionY: opt.y,
                         })
                       }
-                      className={`px-1.5 py-1 rounded text-[10px] font-medium transition-colors text-center cursor-pointer ${
+                      className={`px-1.5 py-1 rounded text-[11px] font-medium transition-colors text-center cursor-pointer ${
                         isSelected
                           ? 'bg-amber-400 text-black font-bold'
                           : 'bg-white/10 text-smoke hover:text-bone'
@@ -110,13 +110,13 @@ export function SegmentStyleDrawer({
                   );
                 })}
               </div>
-              <p className="text-[10px] text-smoke/70 italic">
+              <p className="text-[11px] text-smoke/70 italic">
                 Tip: You can also drag this caption directly on the video player.
               </p>
             </div>
 
             {/* Scale Override */}
-            <div className="flex items-center justify-between text-[11px]">
+            <div className="flex items-center justify-between text-[12px]">
               <span className="text-smoke">Scale:</span>
               <div className="flex items-center gap-1">
                 {[
@@ -129,7 +129,7 @@ export function SegmentStyleDrawer({
                     key={opt.label}
                     type="button"
                     onClick={() => onUpdateOverride(segment.id, { scale: opt.val })}
-                    className={`px-2 py-0.5 rounded text-[10px] font-medium transition-colors cursor-pointer ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                       segment.styleOverride?.scale === opt.val
                         ? 'bg-amber-400 text-black font-bold'
                         : 'bg-white/10 text-smoke hover:text-bone'
@@ -142,7 +142,7 @@ export function SegmentStyleDrawer({
             </div>
 
             {/* Custom Accent Color */}
-            <div className="space-y-1.5 text-[11px]">
+            <div className="space-y-1.5 text-[12px]">
               <div className="flex items-center justify-between">
                 <span className="text-smoke">Custom Color:</span>
                 {segment.styleOverride?.highlightColor && (
@@ -156,7 +156,7 @@ export function SegmentStyleDrawer({
                 <button
                   type="button"
                   onClick={() => onUpdateOverride(segment.id, { highlightColor: undefined })}
-                  className={`px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-[11px] cursor-pointer ${
                     !segment.styleOverride?.highlightColor
                       ? 'bg-amber-400 text-black font-bold'
                       : 'bg-white/10 text-smoke hover:text-bone'
@@ -184,7 +184,7 @@ export function SegmentStyleDrawer({
             </div>
 
             {/* Speaker Tag Assign */}
-            <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/5">
+            <div className="flex items-center justify-between text-[12px] pt-1 border-t border-white/5">
               <span className="text-smoke">Speaker:</span>
               <div className="flex items-center gap-1">
                 {['S1', 'S2', 'S3', 'S4'].map((spk) => (
@@ -194,7 +194,7 @@ export function SegmentStyleDrawer({
                     onClick={() =>
                       onUpdateSpeaker(segment.id, segment.speaker === spk ? undefined : spk)
                     }
-                    className={`px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold transition-colors cursor-pointer ${
+                    className={`px-1.5 py-0.5 rounded text-[11px] tabular-nums font-semibold transition-colors cursor-pointer ${
                       segment.speaker === spk
                         ? 'bg-amber-400 text-black'
                         : 'bg-white/10 text-smoke hover:text-bone'
@@ -207,7 +207,7 @@ export function SegmentStyleDrawer({
                   <button
                     type="button"
                     onClick={() => onUpdateSpeaker(segment.id, undefined)}
-                    className="px-1 text-[10px] text-smoke hover:text-crimson-2 cursor-pointer"
+                    className="px-1 text-[11px] text-smoke hover:text-crimson-2 cursor-pointer"
                     title="Clear speaker"
                   >
                     ✕

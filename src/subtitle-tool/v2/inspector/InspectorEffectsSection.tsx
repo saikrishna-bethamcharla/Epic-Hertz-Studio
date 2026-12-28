@@ -61,7 +61,7 @@ export const InspectorEffectsSection: React.FC<InspectorEffectsSectionProps> = (
                 style={{ backgroundColor: effectiveStrokeColor }}
                 className="w-4 h-4 rounded-md border border-white/20 shadow-xs"
               />
-              <span className="font-mono text-[11px]">{effectiveStrokeColor}</span>
+              <span className="tabular-nums text-[12px]">{effectiveStrokeColor}</span>
             </button>
             {activeColorTarget === 'stroke' && (
               <ColorPopover

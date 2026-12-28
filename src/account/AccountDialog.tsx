@@ -5,25 +5,23 @@ import { exportAccountData } from './accountData';
 import { removeAccountMedia } from './backups';
 import { clearWorkspaceOnDevice } from '../subtitle-tool/utils/projectStorage';
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import type { User, UserIdentity } from '@supabase/supabase-js';
-import { ArrowRight, LockKeyhole, X } from 'lucide-react';
+import { BookA, Database, KeyRound, X } from 'lucide-react';
 import googleLogo from './google-g.png';
 import { accountProviders, supabase } from './client';
+import { getAssetUrl } from '../subtitle-tool/utils/assetUrl';
 import { useModalA11y } from '../subtitle-tool/hooks/useModalA11y';
 
-const actionClass =
-  'flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-steel bg-ink-3 px-4 text-sm font-medium text-bone hover:border-amber-400/60 disabled:opacity-50';
+const sections = [
+  { id: 'dictionary', label: 'Dictionary', icon: BookA },
+  { id: 'security', label: 'Sign-in', icon: KeyRound },
+  { id: 'data', label: 'Your data', icon: Database },
+] as const;
 
 const authViews = {
-  'sign-in': [
-    'Sign in to Epic Hertz',
-    'Open My Studio to access your projects and caption settings.',
-  ],
-  create: [
-    'Create your account',
-    'Set up My Studio for your projects, presets, and caption backups.',
-  ],
+  'sign-in': ['Sign in to Epic Hertz', 'Open your projects and caption settings.'],
+  create: ['Create your account', 'Keep your projects, presets and caption backups in one place.'],
   forgot: ['Reset your password', 'Enter the email or mobile number associated with your account.'],
   'verify-signup': [
     'Verify your mobile number',
@@ -49,6 +47,8 @@ export default function AccountDialog({
   onOAuthRedirect: (url: string) => void;
 }) {
   const [mode, setMode] = useState<AuthMode>('sign-in');
+  const [linkOnly, setLinkOnly] = useState(false);
+  const [section, setSection] = useState<(typeof sections)[number]['id']>('dictionary');
   const showProviders = mode === 'sign-in' || mode === 'create';
   const [dictionary, setDictionary] = useState(() => readDictionary().join('\n'));
   const [confirmDelete, setConfirmDelete] = useState('');
@@ -67,7 +67,13 @@ export default function AccountDialog({
 
   useEffect(() => {
     if (!user) initialFocusRef.current?.focus();
-  }, [mode, user]);
+  }, [mode, linkOnly, user]);
+
+  function showLinkForm(show: boolean) {
+    setLinkOnly(show);
+    setMessage('');
+    setError('');
+  }
 
   async function run(action: () => Promise<void>) {
     setBusy(true);
@@ -177,289 +183,409 @@ export default function AccountDialog({
     });
   }
 
+  const name: string =
+    user?.user_metadata?.full_name || user?.email || user?.phone || 'Your workspace';
+  const contact = [user?.email, user?.phone].find((value) => value && value !== name);
+  const title = user ? 'Your account' : linkOnly ? 'Get a sign-in link' : authViews[mode][0];
+  const description = user
+    ? 'Manage your dictionary, sign-in methods and data.'
+    : linkOnly
+      ? 'We will email you a link that signs you in without a password.'
+      : authViews[mode][1];
+
+  const feedback = (
+    <>
+      {busy && (
+        <p role="status" className="mt-4 text-sm text-mist">
+          Working…
+        </p>
+      )}
+      {message && (
+        <p
+          role="status"
+          className="mt-4 rounded-md border border-emerald-400/35 bg-emerald-400/10 px-3 py-2.5 text-sm text-emerald-200"
+        >
+          {message}
+        </p>
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="mt-4 rounded-md border border-crimson/40 bg-crimson/10 px-3 py-2.5 text-sm text-crimson-2"
+        >
+          {error}
+        </p>
+      )}
+    </>
+  );
+
   return (
-    <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-black/75 p-3 backdrop-blur-md sm:p-6">
+    <div className="fixed inset-0 z-[70] grid place-items-center overflow-y-auto bg-black/80 sm:p-6">
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby="account-title"
-        tabIndex={-1}
         aria-describedby="account-description"
-        data-mode={user ? undefined : mode}
-        onPointerMove={
-          !user
-            ? (event) => {
-                if (
-                  event.pointerType !== 'mouse' ||
-                  window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                )
-                  return;
-                const rect = event.currentTarget.getBoundingClientRect();
-                event.currentTarget.style.setProperty(
-                  '--signin-x',
-                  `${event.clientX - rect.left}px`,
-                );
-                event.currentTarget.style.setProperty(
-                  '--signin-y',
-                  `${event.clientY - rect.top + event.currentTarget.scrollTop}px`,
-                );
-              }
-            : undefined
-        }
-        onPointerLeave={
-          !user
-            ? (event) => {
-                event.currentTarget.style.removeProperty('--signin-x');
-                event.currentTarget.style.removeProperty('--signin-y');
-              }
-            : undefined
-        }
-        className={
+        tabIndex={-1}
+        className={`relative flex min-h-dvh w-full flex-col overflow-hidden bg-ink-2 outline-none sm:min-h-0 sm:rounded-xl sm:border sm:border-steel sm:shadow-[0_24px_64px_rgb(0_0_0/0.5)] ${
           user
-            ? 'relative max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-steel bg-ink-2 shadow-2xl'
-            : 'account-card relative isolate max-h-[calc(100dvh-1.5rem)] w-full max-w-[500px] overflow-y-auto rounded-[24px] border border-white/15 shadow-[0_24px_100px_#000a] sm:max-h-[calc(100dvh-3rem)]'
-        }
+            ? 'sm:max-w-[880px]'
+            : 'sm:max-w-[480px] lg:min-h-[640px] lg:max-w-[960px] lg:flex-row'
+        }`}
       >
-        <div className={user ? 'p-6 sm:p-8' : 'relative px-6 py-7 sm:px-10 sm:py-9'}>
-          <button
-            type="button"
-            aria-label="Close account"
-            onClick={onClose}
-            disabled={busy}
-            className="absolute right-3 top-3 grid size-11 place-items-center rounded-full text-mist transition-colors hover:bg-white/10 hover:text-bone focus-visible:outline-2 focus-visible:outline-amber-400 sm:right-4 sm:top-4"
-          >
-            <X className="size-5" aria-hidden="true" />
-          </button>
-          <div className="mb-5 flex items-center gap-2.5 pr-12">
-            <span
-              aria-hidden="true"
-              className="grid size-9 place-items-center rounded-lg border border-amber-400/40 bg-ink text-[11px] font-bold tracking-wider text-amber-400"
-            >
-              EH
-            </span>
-            <span className="text-sm font-semibold text-bone">Epic Hertz Studio</span>
-          </div>
-          <h2
-            ref={initialFocusRef}
-            tabIndex={-1}
-            id="account-title"
-            className={`outline-none text-bone ${user ? 'text-2xl font-semibold tracking-tight' : 'font-serif text-[clamp(1.85rem,5vw,2.6rem)] leading-[1.06] tracking-tight'}`}
-          >
-            {user ? 'Your account' : authViews[mode][0]}
-          </h2>
-          <p
-            id="account-description"
-            className="mb-6 mt-3 break-words text-sm leading-relaxed text-mist"
-          >
-            {user ? user.email || 'Signed in to your workspace.' : authViews[mode][1]}
-          </p>
-          {user ? (
-            <div className="space-y-5">
-              <form onSubmit={saveDictionary} className="space-y-2">
-                <label
-                  htmlFor="account-dictionary"
-                  className="block text-sm font-semibold text-bone"
-                >
-                  Transcription dictionary
-                </label>
-                <p id="dictionary-help" className="text-xs text-mist">
-                  Add names and preferred spellings, one per line. Terms help when they are spoken
-                  in the audio.
-                </p>
-                <textarea
-                  id="account-dictionary"
-                  aria-describedby="dictionary-help"
-                  rows={4}
-                  value={dictionary}
-                  onChange={(event) => setDictionary(event.target.value)}
-                  className="w-full resize-y rounded-lg border border-steel bg-ink p-3 text-sm text-bone"
-                  placeholder={'Epic Hertz\nAI thone'}
-                />
-                <button className={actionClass} disabled={busy}>
-                  Save dictionary
-                </button>
-              </form>
-              <div className="space-y-2 border-t border-steel pt-4">
-                <h3 className="text-sm font-semibold text-bone">Sign-in methods</h3>
-                {user.identities?.map((identity) => (
-                  <div
-                    key={identity.id}
-                    className="flex items-center justify-between gap-2 text-sm text-mist"
-                  >
-                    <span className="capitalize">{identity.provider}</span>
-                    {(user.identities?.length ?? 0) > 1 && (
-                      <button
-                        type="button"
-                        className="rounded px-2 py-1 text-xs hover:bg-white/10"
-                        disabled={busy}
-                        onClick={() => unlinkMethod(identity)}
-                        aria-label={`Remove ${identity.provider} sign-in`}
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                ))}
+        <button
+          type="button"
+          aria-label="Close account"
+          onClick={onClose}
+          disabled={busy}
+          className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-md text-mist transition-colors hover:bg-ink-3 hover:text-bone"
+        >
+          <X className="size-5" aria-hidden="true" />
+        </button>
 
+        {user ? (
+          <>
+            <header className="flex items-center gap-4 border-b border-steel px-6 py-6 pr-16 sm:px-8">
+              <span
+                aria-hidden="true"
+                className="grid size-12 shrink-0 place-items-center rounded-full bg-amber-400 text-xl font-bold uppercase text-ink"
+              >
+                {[...name][0]}
+              </span>
+              <div className="min-w-0">
+                <h2
+                  ref={initialFocusRef}
+                  tabIndex={-1}
+                  id="account-title"
+                  className="text-2xl font-semibold leading-tight tracking-tight text-bone outline-none"
+                >
+                  {title}
+                </h2>
+                <p className="truncate text-[15px] text-mist">
+                  {contact ? `${name}, ${contact}` : name}
+                </p>
+                <p id="account-description" className="sr-only">
+                  {description}
+                </p>
+              </div>
+            </header>
+            <div className="flex flex-1 flex-col sm:min-h-[430px] sm:flex-row">
+              <nav
+                aria-label="Account sections"
+                className="flex shrink-0 gap-1 border-b border-steel p-3 sm:w-52 sm:flex-col sm:border-b-0 sm:border-r sm:p-4"
+              >
+                {sections.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-current={section === id ? 'page' : undefined}
+                    onClick={() => {
+                      setSection(id);
+                      setMessage('');
+                      setError('');
+                    }}
+                    className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 whitespace-nowrap rounded-md px-3 text-[15px] font-medium sm:flex-none sm:justify-start ${
+                      section === id
+                        ? 'bg-ink-3 text-bone'
+                        : 'text-mist hover:bg-ink-3/60 hover:text-bone'
+                    }`}
+                  >
+                    <Icon
+                      className={`hidden size-4 min-[420px]:block ${section === id ? 'text-amber-400' : ''}`}
+                      aria-hidden="true"
+                    />
+                    {label}
+                  </button>
+                ))}
                 <button
                   type="button"
-                  className={actionClass}
                   onClick={() => signOut()}
                   disabled={busy}
+                  className="btn btn-sm mt-auto hidden sm:inline-flex"
                 >
                   Sign out
                 </button>
-                <button
-                  type="button"
-                  className={actionClass}
-                  onClick={() => signOut('global')}
-                  disabled={busy}
-                >
-                  Sign out all devices
-                </button>
-                <button
-                  type="button"
-                  className={actionClass}
-                  disabled={busy}
-                  onClick={() => {
-                    void run(async () => {
-                      await beforeAccountChange();
-                      await exportAccountData(user);
-                      setMessage('Account data exported.');
-                    });
-                  }}
-                >
-                  Export account data
-                </button>
-                <p className="text-xs text-mist">
-                  The export includes preferences, captions, and history as JSON. Source video files
-                  are separate.
-                </p>
-              </div>
-              <details className="border-t border-steel pt-4">
-                <summary className="cursor-pointer text-sm text-crimson-2">Delete account</summary>
-                <form className="mt-3 space-y-2" onSubmit={deleteAccount}>
-                  <label htmlFor="account-delete" className="block text-xs text-mist">
-                    Type DELETE to permanently remove your account, backups, and cloud media.
-                  </label>
-                  <input
-                    id="account-delete"
-                    autoComplete="off"
-                    value={confirmDelete}
-                    onChange={(event) => setConfirmDelete(event.target.value)}
-                    className="w-full rounded border border-steel bg-ink p-2 text-sm text-bone"
-                  />
-                  <button
-                    className={`${actionClass} text-crimson-2`}
-                    disabled={busy || confirmDelete !== 'DELETE'}
-                  >
-                    Permanently delete account
-                  </button>
-                </form>
-              </details>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {showProviders && (
-                <>
-                  <button
-                    type="button"
-                    className="flex min-h-11 w-full items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-white px-3 text-sm font-medium leading-5 text-[#1f1f1f] transition-colors hover:bg-[#f2f2f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-400 disabled:opacity-60"
-                    onClick={() => signIn('google')}
-                    disabled={busy}
-                  >
-                    <img
-                      src={googleLogo}
-                      width={18}
-                      height={18}
-                      alt=""
-                      className="shrink-0 object-contain"
+              </nav>
+
+              <div className="min-w-0 flex-1 px-6 py-6 sm:px-8 sm:py-7">
+                {section === 'dictionary' && (
+                  <form onSubmit={saveDictionary}>
+                    <h3 className="text-lg font-semibold text-bone">
+                      <label htmlFor="account-dictionary">Transcription dictionary</label>
+                    </h3>
+                    <p id="dictionary-help" className="mt-1 max-w-prose text-[15px] text-mist">
+                      Add names and preferred spellings, one per line. They are used when the words
+                      are spoken in your audio.
+                    </p>
+                    <textarea
+                      id="account-dictionary"
+                      aria-describedby="dictionary-help"
+                      rows={7}
+                      value={dictionary}
+                      onChange={(event) => setDictionary(event.target.value)}
+                      className="field mt-4 resize-y leading-relaxed"
+                      placeholder={'Epic Hertz\nAI thone'}
                     />
-                    {mode === 'create' ? 'Sign up with Google' : 'Continue with Google'}
-                  </button>
-                  {accountProviders.github && (
+                    <button className="btn btn-primary mt-4" disabled={busy}>
+                      Save dictionary
+                    </button>
+                  </form>
+                )}
+
+                {section === 'security' && (
+                  <>
+                    <h3 className="text-lg font-semibold text-bone">Sign-in methods</h3>
+                    <p className="mt-1 text-[15px] text-mist">
+                      Keep at least one method so you can get back in.
+                    </p>
+                    <ul className="mt-4 divide-y divide-steel border-y border-steel">
+                      {user.identities?.map((identity) => (
+                        <li
+                          key={identity.id}
+                          className="flex min-h-14 items-center justify-between gap-3"
+                        >
+                          <span className="text-[15px] font-medium capitalize text-bone">
+                            {identity.provider}
+                          </span>
+                          {(user.identities?.length ?? 0) > 1 && (
+                            <button
+                              type="button"
+                              className="btn btn-sm"
+                              disabled={busy}
+                              onClick={() => unlinkMethod(identity)}
+                              aria-label={`Remove ${identity.provider} sign-in`}
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <h3 className="mt-8 text-lg font-semibold text-bone">Signed-in devices</h3>
+                    <p className="mt-1 text-[15px] text-mist">
+                      Signing out of all devices also signs you out here.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      <button
+                        type="button"
+                        className="btn sm:hidden"
+                        onClick={() => signOut()}
+                        disabled={busy}
+                      >
+                        Sign out
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => signOut('global')}
+                        disabled={busy}
+                      >
+                        Sign out all devices
+                      </button>
+                    </div>
+                  </>
+                )}
+
+                {section === 'data' && (
+                  <>
+                    <h3 className="text-lg font-semibold text-bone">Export your data</h3>
+                    <p className="mt-1 max-w-prose text-[15px] text-mist">
+                      Download your preferences, captions and history as a JSON file. Source videos
+                      are not included.
+                    </p>
                     <button
                       type="button"
-                      className={actionClass}
-                      onClick={() => signIn('github')}
+                      className="btn mt-4"
                       disabled={busy}
+                      onClick={() => {
+                        void run(async () => {
+                          await beforeAccountChange();
+                          await exportAccountData(user);
+                          setMessage('Account data exported.');
+                        });
+                      }}
                     >
-                      Continue with GitHub
+                      Export account data
                     </button>
-                  )}
-                  <div className="flex items-center gap-3 py-1 text-xs text-mist">
-                    <span className="h-px flex-1 bg-white/10" />
-                    or
-                    <span className="h-px flex-1 bg-white/10" />
+                    <form className="mt-8 border-t border-steel pt-6" onSubmit={deleteAccount}>
+                      <h3 className="text-lg font-semibold text-crimson-2">Delete account</h3>
+                      <label
+                        htmlFor="account-delete"
+                        className="mt-1 block max-w-prose text-[15px] text-mist"
+                      >
+                        This permanently removes your account, backups and cloud media. Type DELETE
+                        to confirm.
+                      </label>
+                      <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+                        <input
+                          id="account-delete"
+                          autoComplete="off"
+                          value={confirmDelete}
+                          onChange={(event) => setConfirmDelete(event.target.value)}
+                          className="field sm:max-w-48"
+                        />
+                        <button
+                          className="btn btn-danger"
+                          disabled={busy || confirmDelete !== 'DELETE'}
+                        >
+                          Permanently delete account
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                )}
+                {feedback}
+              </div>
+            </div>
+          </>
+        ) : (
+          <>
+            <aside
+              className="account-brand hidden w-[400px] shrink-0 flex-col justify-end border-r border-steel p-10 lg:flex"
+              style={
+                {
+                  '--account-still': `url(${getAssetUrl('assets/demo-reel-poster.jpg')})`,
+                } as CSSProperties
+              }
+            >
+              <p className="text-3xl font-semibold leading-tight tracking-tight text-bone">
+                Captions in the words you actually said
+              </p>
+              <ul className="mt-6 divide-y divide-steel border-t border-steel text-[15px] text-mist">
+                <li className="py-3">Telugu script or Tanglish, timed word by word</li>
+                <li className="py-3">Caption projects backed up to your account</li>
+                <li className="pt-3">Videos stay on your device unless you upload them</li>
+              </ul>
+            </aside>
+            <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-10 sm:px-10 lg:max-w-none lg:px-14">
+              <p className="mb-6 text-lg font-bold tracking-tight text-amber-400">Epic Hertz</p>
+              <h2
+                ref={initialFocusRef}
+                tabIndex={-1}
+                id="account-title"
+                className="text-[1.75rem] font-semibold leading-tight tracking-tight text-bone outline-none"
+              >
+                {title}
+              </h2>
+              <p id="account-description" className="mb-6 mt-1.5 text-base text-mist">
+                {description}
+              </p>
+              {linkOnly ? (
+                <form onSubmit={emailLink} className="space-y-4">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="account-email"
+                      className="block text-[15px] font-medium text-bone"
+                    >
+                      Email address
+                    </label>
+                    <input
+                      id="account-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      disabled={busy}
+                      value={email}
+                      onChange={(event) => setEmail(event.target.value)}
+                      placeholder="name@company.com"
+                      className="field"
+                    />
                   </div>
-                </>
-              )}
-              <PasswordSignIn
-                mode={mode}
-                onModeChange={setMode}
-                busy={busy}
-                run={run}
-                onMessage={(text) => {
-                  setMessage(text);
-                  if (!text) setError('');
-                }}
-                redirectTo={redirectTo}
-                beforeSignIn={beforeAccountChange}
-              />
-              {mode === 'sign-in' && accountProviders.email && (
-                <form onSubmit={emailLink} className="space-y-2 border-t border-steel pt-3">
-                  <label htmlFor="account-email" className="text-sm text-mist">
-                    Email address
-                  </label>
-                  <input
-                    id="account-email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="min-h-11 w-full rounded-lg border border-steel bg-ink px-3 text-sm text-bone focus:border-amber-400 focus:outline-none"
-                  />
-                  <button className={actionClass} disabled={busy}>
+                  <button className="btn btn-primary w-full" disabled={busy}>
                     Send sign-in link
                   </button>
+                  <button
+                    type="button"
+                    className="text-link text-sm"
+                    disabled={busy}
+                    onClick={() => showLinkForm(false)}
+                  >
+                    Use a password instead
+                  </button>
                 </form>
+              ) : (
+                <>
+                  {showProviders && (
+                    <>
+                      <div
+                        className={`grid gap-3 ${accountProviders.github ? 'min-[420px]:grid-cols-2' : ''}`}
+                      >
+                        <button
+                          type="button"
+                          aria-label={
+                            mode === 'create' ? 'Sign up with Google' : 'Continue with Google'
+                          }
+                          className="btn border-white bg-white text-[#1f1f1f] hover:bg-[#ececec]!"
+                          onClick={() => signIn('google')}
+                          disabled={busy}
+                        >
+                          <img src={googleLogo} width={18} height={18} alt="" />
+                          {accountProviders.github
+                            ? 'Google'
+                            : mode === 'create'
+                              ? 'Sign up with Google'
+                              : 'Continue with Google'}
+                        </button>
+                        {accountProviders.github && (
+                          <button
+                            type="button"
+                            aria-label="Continue with GitHub"
+                            className="btn"
+                            onClick={() => signIn('github')}
+                            disabled={busy}
+                          >
+                            GitHub
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 py-5 text-sm text-mist">
+                        <span className="h-px flex-1 bg-steel" />
+                        or
+                        <span className="h-px flex-1 bg-steel" />
+                      </div>
+                    </>
+                  )}
+                  <PasswordSignIn
+                    mode={mode}
+                    onModeChange={setMode}
+                    busy={busy}
+                    run={run}
+                    onMessage={(text) => {
+                      setMessage(text);
+                      if (!text) setError('');
+                    }}
+                    redirectTo={redirectTo}
+                    beforeSignIn={beforeAccountChange}
+                  />
+                  {mode === 'sign-in' && (
+                    <div className="mt-5 flex flex-wrap justify-between gap-x-6 gap-y-2 border-t border-steel pt-5 text-sm">
+                      {accountProviders.email && (
+                        <button
+                          type="button"
+                          className="text-link"
+                          disabled={busy}
+                          onClick={() => showLinkForm(true)}
+                        >
+                          Email me a sign-in link
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={busy}
+                        className="font-medium text-mist hover:text-bone hover:underline"
+                      >
+                        Continue as guest
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
-              {mode === 'sign-in' && (
-                <button
-                  type="button"
-                  onClick={onClose}
-                  disabled={busy}
-                  className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg text-sm text-mist hover:bg-white/5 hover:text-bone focus-visible:outline-2 focus-visible:outline-amber-400"
-                >
-                  Continue as guest <ArrowRight className="size-3.5" aria-hidden="true" />
-                </button>
-              )}
+              {feedback}
             </div>
-          )}
-          {!user && (
-            <p className="mt-4 flex items-center gap-2 border-t border-white/10 pt-4 text-xs text-mist">
-              <LockKeyhole className="size-3.5 shrink-0 text-amber-400" aria-hidden="true" />
-              Projects are saved to your own workspace.
-            </p>
-          )}
-          {busy && (
-            <p role="status" className="mt-3 text-sm text-mist">
-              Working…
-            </p>
-          )}
-          {message && (
-            <p role="status" className="mt-3 text-sm text-mist">
-              {message}
-            </p>
-          )}
-          {error && (
-            <p role="alert" className="mt-3 text-sm text-crimson-2">
-              {error}
-            </p>
-          )}
-        </div>
+          </>
+        )}
       </div>
     </div>
   );

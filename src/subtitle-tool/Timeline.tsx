@@ -193,16 +193,16 @@ const TimelineSegmentBlock = React.memo(function TimelineSegmentBlock({
         <div className="flex items-center gap-1 pl-1 min-w-0">
           {speakerStyle && (
             <span
-              className={`px-1 py-0.2 rounded text-[8px] font-mono font-bold uppercase shrink-0 border ${speakerStyle.bg} ${speakerStyle.text} ${speakerStyle.border}`}
+              className={`px-1 py-0.2 rounded text-[10px] tabular-nums font-bold uppercase shrink-0 border ${speakerStyle.bg} ${speakerStyle.text} ${speakerStyle.border}`}
             >
               {getSpeakerShortCode(seg.speaker)}
             </span>
           )}
-          <span className="truncate font-semibold text-[11px] tracking-tight">
+          <span className="truncate font-semibold text-[12px] tracking-tight">
             {seg.text || '...'}
           </span>
         </div>
-        <div className="text-[9px] text-smoke font-mono pl-1">
+        <div className="text-[10px] text-smoke tabular-nums pl-1">
           {formatTimecode(seg.start)} - {formatTimecode(seg.end)}
         </div>
 
@@ -241,7 +241,7 @@ const TimelineSegmentBlock = React.memo(function TimelineSegmentBlock({
               e.stopPropagation();
               handleCloseGap(seg, nextSeg);
             }}
-            className="px-1 py-0.5 rounded bg-white/5 hover:bg-amber-400/20 text-smoke hover:text-amber-300 text-[9px] border border-dashed border-white/20 font-mono transition-colors cursor-pointer"
+            className="px-1 py-0.5 rounded bg-white/5 hover:bg-amber-400/20 text-smoke hover:text-amber-300 text-[10px] border border-dashed border-white/20 tabular-nums transition-colors cursor-pointer"
             title="Click to snap / close gap"
           >
             <Minimize2 className="w-2.5 h-2.5" />
@@ -1031,9 +1031,9 @@ function Timeline({
           className="w-28 sm:w-32 shrink-0 border-r border-white/10 bg-ink-2 p-1.5 flex flex-col gap-2 z-20 select-none overflow-y-hidden"
         >
           {/* Ruler Header */}
-          <div className="h-6 shrink-0 flex items-center justify-between border-b border-white/10 px-1 text-[9.5px] font-mono font-semibold text-smoke uppercase tracking-wider">
+          <div className="h-6 shrink-0 flex items-center justify-between border-b border-white/10 px-1 text-[9.5px] tabular-nums font-semibold text-smoke">
             <span>Tracks</span>
-            <span className="text-[8px] px-1 py-0.2 rounded bg-white/5 text-smoke/70">3L</span>
+            <span className="text-[10px] px-1 py-0.2 rounded bg-white/5 text-smoke/70">3L</span>
           </div>
 
           {/* 1. Captions Category */}
@@ -1041,13 +1041,13 @@ function Timeline({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Captions className="w-3.5 h-3.5 text-sky-400 shrink-0" />
-                <span className="font-semibold text-[11px] text-bone truncate">Captions</span>
+                <span className="font-semibold text-[12px] text-bone truncate">Captions</span>
               </div>
-              <span className="px-1 py-0.2 rounded bg-sky-400/15 border border-sky-400/30 text-sky-300 font-mono text-[8px] font-bold shrink-0">
+              <span className="px-1 py-0.2 rounded bg-sky-400/15 border border-sky-400/30 text-sky-300 tabular-nums text-[10px] font-bold shrink-0">
                 CC
               </span>
             </div>
-            <div className="flex items-center justify-between text-[9px] text-smoke font-mono">
+            <div className="flex items-center justify-between text-[10px] text-smoke tabular-nums">
               <span className="truncate">Subtitles</span>
               <span className="text-sky-300/80 font-bold">{segments.length}</span>
             </div>
@@ -1058,13 +1058,13 @@ function Timeline({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Layers className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="font-semibold text-[11px] text-bone truncate">Overlays</span>
+                <span className="font-semibold text-[12px] text-bone truncate">Overlays</span>
               </div>
-              <span className="px-1 py-0.2 rounded bg-amber-400/15 border border-amber-400/30 text-amber-300 font-mono text-[8px] font-bold shrink-0">
+              <span className="px-1 py-0.2 rounded bg-amber-400/15 border border-amber-400/30 text-amber-300 tabular-nums text-[10px] font-bold shrink-0">
                 V1
               </span>
             </div>
-            <div className="flex items-center justify-between text-[9px] text-smoke font-mono">
+            <div className="flex items-center justify-between text-[10px] text-smoke tabular-nums">
               <span className="truncate">Lower Thirds</span>
               <span className="text-amber-300/80 font-bold">{lowerThirds?.length ?? 0}</span>
             </div>
@@ -1075,13 +1075,13 @@ function Timeline({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 min-w-0">
                 <Volume2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span className="font-semibold text-[11px] text-bone truncate">Audio</span>
+                <span className="font-semibold text-[12px] text-bone truncate">Audio</span>
               </div>
-              <span className="px-1 py-0.2 rounded bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 font-mono text-[8px] font-bold shrink-0">
+              <span className="px-1 py-0.2 rounded bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 tabular-nums text-[10px] font-bold shrink-0">
                 A1
               </span>
             </div>
-            <div className="flex items-center justify-between text-[9px] text-smoke font-mono">
+            <div className="flex items-center justify-between text-[10px] text-smoke tabular-nums">
               <span className="truncate">Voice Wave</span>
               <span className="text-emerald-300/80 font-bold">100%</span>
             </div>
@@ -1101,7 +1101,7 @@ function Timeline({
             style={{ width: `${totalWidth}px` }}
           >
             {/* 1. Time Ruler Top */}
-            <div className="h-6 shrink-0 border-b border-white/10 relative text-[10px] font-mono text-smoke">
+            <div className="h-6 shrink-0 border-b border-white/10 relative text-[11px] tabular-nums text-smoke">
               {Array.from({ length: numRulerTicks + 1 }).map((_, i) => {
                 const sec = i * rulerInterval;
                 const left = sec * zoom;
@@ -1112,7 +1112,9 @@ function Timeline({
                     className="absolute top-0 flex flex-col items-center"
                     style={{ left: `${left}px` }}
                   >
-                    <span className="px-1 text-[9px] -translate-x-1/2">{formatRulerTick(sec)}</span>
+                    <span className="px-1 text-[10px] -translate-x-1/2">
+                      {formatRulerTick(sec)}
+                    </span>
                     <div className="w-px h-2 bg-white/20" />
                   </div>
                 );
@@ -1121,10 +1123,6 @@ function Timeline({
 
             {/* 2. Caption Track (Segment blocks with resize/drag handles & gap bridges) */}
             <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-ink-2/85 shadow-inner">
-              <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-mist/70 inline-block" />
-                <span>Captions (Subtitles)</span>
-              </div>
               {segments.map((seg, sIdx) => {
                 const isSelected = seg.id === (selectedId ?? activeId);
                 const speakerStyle = getSpeakerStyle(seg.speaker);
@@ -1146,10 +1144,6 @@ function Timeline({
 
             {/* 3. Lower Thirds & Text Overlays Track */}
             <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-[#0f0f0e]/85 shadow-inner">
-              <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-mist/70 inline-block" />
-                <span>Lower Thirds &amp; Custom Text Overlays</span>
-              </div>
               {lowerThirds && lowerThirds.length > 0 ? (
                 lowerThirds.map((lt) => {
                   const left = lt.start * zoom;
@@ -1182,15 +1176,15 @@ function Timeline({
 
                       {/* Content */}
                       <div className="flex items-center gap-1.5 min-w-0 pl-1">
-                        <span className="px-1 py-0.2 rounded bg-amber-400/20 text-amber-300 font-mono text-[8px] font-bold shrink-0">
+                        <span className="px-1 py-0.2 rounded bg-amber-400/20 text-amber-300 tabular-nums text-[10px] font-bold shrink-0">
                           V{lt.variant}
                         </span>
-                        <span className="truncate font-semibold text-[10px] tracking-tight">
+                        <span className="truncate font-semibold text-[11px] tracking-tight">
                           {lt.name || 'Text Overlay'}
                         </span>
                       </div>
                       <div className="flex items-center gap-1 shrink-0 pl-1">
-                        <span className="text-[8px] text-smoke font-mono">
+                        <span className="text-[10px] text-smoke tabular-nums">
                           {(lt.end - lt.start).toFixed(1)}s
                         </span>
                         {isActive && (
@@ -1232,7 +1226,7 @@ function Timeline({
                   );
                 })
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-[10px] text-smoke/40 font-medium pointer-events-none">
+                <div className="absolute inset-0 flex items-center justify-center text-[11px] text-smoke/40 font-medium pointer-events-none">
                   No lower thirds or custom text overlays · Click "+ Lower Third" or "Add text" in
                   library
                 </div>
@@ -1241,10 +1235,6 @@ function Timeline({
 
             {/* 4. Audio Waveform Track */}
             <div className="h-14 shrink-0 relative px-1 rounded-lg border border-white/5 bg-ink/90 overflow-hidden shadow-inner">
-              <div className="absolute left-2 top-0.5 z-10 text-[8px] font-mono font-bold tracking-wider text-smoke/50 uppercase pointer-events-none flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400/70 inline-block" />
-                <span>Speech Audio Waveform</span>
-              </div>
               <AudioWaveformTrack
                 totalWidth={totalWidth}
                 totalDuration={totalDuration}

@@ -19,6 +19,7 @@ import {
   Share2,
   Zap,
   Crosshair,
+  RefreshCw,
 } from 'lucide-react';
 
 const YouTubeIcon = ({ className }: { className?: string }) => (
@@ -811,9 +812,11 @@ function LibraryPanel({
             <button
               type="button"
               onClick={onRetranscribe}
-              className="px-2 py-1 rounded-md bg-white/5 hover:bg-white/10 text-mist hover:text-bone text-[10px] font-medium transition-colors cursor-pointer"
+              aria-label="Re-transcribe"
+              title="Re-transcribe"
+              className="grid size-8 cursor-pointer place-items-center rounded-md text-mist transition-colors hover:bg-white/10 hover:text-bone"
             >
-              Re-transcribe
+              <RefreshCw className="size-4" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -861,13 +864,13 @@ function LibraryPanel({
                           isActive ? 'text-amber-400' : 'text-smoke group-hover:text-bone'
                         }`}
                       />
-                      <span className="text-[11px] leading-tight tracking-tight truncate">
+                      <span className="text-[12px] leading-tight tracking-tight truncate">
                         {sub.label}
                       </span>
                     </div>
                     {sub.badge && (
                       <span
-                        className={`text-[8.5px] px-1.5 py-0.2 rounded-full font-mono shrink-0 ${
+                        className={`text-[8.5px] px-1.5 py-0.2 rounded-full tabular-nums shrink-0 ${
                           isActive
                             ? 'bg-amber-400/20 text-amber-300 font-bold'
                             : 'bg-white/5 text-mist group-hover:text-smoke'
@@ -888,7 +891,7 @@ function LibraryPanel({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                className="w-full mt-2 py-1.5 flex items-center justify-center gap-1 text-smoke hover:text-bone hover:bg-white/5 rounded-lg border border-transparent transition-colors text-[10px] font-medium cursor-pointer shrink-0"
+                className="w-full mt-2 py-1.5 flex items-center justify-center gap-1 text-smoke hover:text-bone hover:bg-white/5 rounded-lg border border-transparent transition-colors text-[11px] font-medium cursor-pointer shrink-0"
                 title="Collapse text panel ([)"
                 aria-label="Collapse library panel"
               >
@@ -920,9 +923,9 @@ function LibraryPanel({
             {activeTabKey === 'addText' && (
               <div className="space-y-4">
                 <div>
-                  <p className="text-[11px] text-smoke leading-relaxed">
+                  <p className="text-[12px] text-smoke leading-relaxed">
                     Insert standalone text overlays &amp; caption lines at playhead{' '}
-                    <span className="font-mono text-amber-400 font-semibold">
+                    <span className="tabular-nums text-amber-400 font-semibold">
                       ({formatTimecode(currentTime)})
                     </span>
                     .
@@ -941,13 +944,15 @@ function LibraryPanel({
                         <YouTubeIcon className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <div className="text-[11px] font-bold text-bone group-hover:text-red-300">
+                        <div className="text-[12px] font-bold text-bone group-hover:text-red-300">
                           YouTube &amp; Social
                         </div>
-                        <div className="text-[9px] text-smoke">Subscribe &amp; Handles</div>
+                        <div className="text-[10px] text-smoke">Subscribe &amp; Handles</div>
                       </div>
                     </div>
-                    <span className="text-[9px] font-mono text-red-400 font-bold">5 &rarr;</span>
+                    <span className="text-[10px] tabular-nums text-red-400 font-bold">
+                      5 &rarr;
+                    </span>
                   </button>
 
                   <button
@@ -960,23 +965,23 @@ function LibraryPanel({
                         <Sparkles className="w-3.5 h-3.5" />
                       </div>
                       <div>
-                        <div className="text-[11px] font-bold text-bone group-hover:text-amber-300">
+                        <div className="text-[12px] font-bold text-bone group-hover:text-amber-300">
                           MOGRT Titles
                         </div>
-                        <div className="text-[9px] text-smoke">AE Motion Models</div>
+                        <div className="text-[10px] text-smoke">AE Motion Models</div>
                       </div>
                     </div>
-                    <span className="text-[9px] font-mono text-amber-400 font-bold">4 &rarr;</span>
+                    <span className="text-[10px] tabular-nums text-amber-400 font-bold">
+                      4 &rarr;
+                    </span>
                   </button>
                 </div>
 
                 {/* ── Group A: Standalone Single Text Overlays ── */}
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-mist">
-                      Single Text Overlays
-                    </span>
-                    <span className="text-[10px] text-smoke">Standalone Layer</span>
+                    <span className="text-[10.5px] font-bold text-mist">Single Text Overlays</span>
+                    <span className="text-[11px] text-smoke">Standalone Layer</span>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2.5">
@@ -1067,10 +1072,8 @@ function LibraryPanel({
                 {/* ── Group B: Speech Captions (Timed to transcript) ── */}
                 <div className="space-y-2 pt-2 border-t border-white/10">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10.5px] font-bold uppercase tracking-wider text-mist">
-                      Speech Captions
-                    </span>
-                    <span className="text-[10px] text-smoke">Captions Track</span>
+                    <span className="text-[10.5px] font-bold text-mist">Speech Captions</span>
+                    <span className="text-[11px] text-smoke">Captions Track</span>
                   </div>
 
                   {/* Quick Text Starter Tiles */}
@@ -1087,7 +1090,7 @@ function LibraryPanel({
                       <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                         Default text
                       </span>
-                      <span className="text-[10px] text-smoke">Add at playhead</span>
+                      <span className="text-[11px] text-smoke">Add at playhead</span>
                     </button>
 
                     {/* Bold Headline Card */}
@@ -1110,7 +1113,7 @@ function LibraryPanel({
                       <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                         Headline
                       </span>
-                      <span className="text-[10px] text-smoke">Bold title</span>
+                      <span className="text-[11px] text-smoke">Bold title</span>
                     </button>
 
                     {/* Subheading Card */}
@@ -1133,7 +1136,7 @@ function LibraryPanel({
                       <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                         Subheading
                       </span>
-                      <span className="text-[10px] text-smoke">Supporting line</span>
+                      <span className="text-[11px] text-smoke">Supporting line</span>
                     </button>
 
                     {/* Callout Quote Card */}
@@ -1163,7 +1166,7 @@ function LibraryPanel({
                       <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                         Callout Plate
                       </span>
-                      <span className="text-[10px] text-smoke">Framed box</span>
+                      <span className="text-[11px] text-smoke">Framed box</span>
                     </button>
                   </div>
                 </div>
@@ -1189,14 +1192,14 @@ function LibraryPanel({
                       <span className="font-semibold text-sm text-bone">
                         Bold Call-Out Graphics
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-amber-400/15 border-amber-400/30 text-amber-300">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-amber-400/15 border-amber-400/30 text-amber-300">
                         8 STYLES
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-white/10 border-white/20 text-smoke">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-white/10 border-white/20 text-smoke">
                         DEFAULT MODEL
                       </span>
                     </div>
-                    <p className="text-[11px] text-smoke mt-0.5">
+                    <p className="text-[12px] text-smoke mt-0.5">
                       Precision target anchors, animated leader lines &amp; info cards (from Bold
                       Call-Outs MOGRTs).
                     </p>
@@ -1223,7 +1226,7 @@ function LibraryPanel({
                       Right Box Callout
                     </span>
                     <span className="text-[9.5px] text-smoke">Bottom-Left Anchor · Amber Bar</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
                       Style 01
                     </span>
                   </button>
@@ -1247,7 +1250,7 @@ function LibraryPanel({
                       Left Box Callout
                     </span>
                     <span className="text-[9.5px] text-smoke">Bottom-Right Anchor · Cyan Bar</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-cyan-400/10 text-cyan-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-cyan-400/10 text-cyan-300">
                       Style 02
                     </span>
                   </button>
@@ -1271,7 +1274,7 @@ function LibraryPanel({
                       Top Pointer Callout
                     </span>
                     <span className="text-[9.5px] text-smoke">Vertical Down · Lime Accent</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-lime-400/10 text-lime-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-lime-400/10 text-lime-300">
                       Style 03
                     </span>
                   </button>
@@ -1295,7 +1298,7 @@ function LibraryPanel({
                       Bottom Pointer Callout
                     </span>
                     <span className="text-[9.5px] text-smoke">Vertical Up · Orange Accent</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-orange-400/10 text-orange-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-orange-400/10 text-orange-300">
                       Style 04
                     </span>
                   </button>
@@ -1319,7 +1322,7 @@ function LibraryPanel({
                       HUD Tech Reticle
                     </span>
                     <span className="text-[9.5px] text-smoke">Rotating Crosshair · Telemetry</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
                       Style 05 · Cyber
                     </span>
                   </button>
@@ -1337,7 +1340,7 @@ function LibraryPanel({
                     className="group p-3.5 rounded-xl bg-ink-2 border border-sky-400/30 hover:border-sky-400 hover:bg-[#161d22] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-sky-400/15 border border-sky-400/40 group-hover:bg-sky-400/25 group-hover:border-sky-400 flex items-center justify-center transition-colors">
-                      <span className="text-sm font-mono font-bold text-sky-400 tracking-tighter">
+                      <span className="text-sm tabular-nums font-bold text-sky-400 tracking-tighter">
                         [ ]
                       </span>
                     </div>
@@ -1345,7 +1348,7 @@ function LibraryPanel({
                       Corner Brackets
                     </span>
                     <span className="text-[9.5px] text-smoke">Framing Corners · Target Dot</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
                       Style 06
                     </span>
                   </button>
@@ -1373,7 +1376,7 @@ function LibraryPanel({
                     <span className="text-[9.5px] text-smoke">
                       Concentric Rings · Floating Text
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-bone">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-white/10 text-bone">
                       Style 07
                     </span>
                   </button>
@@ -1397,7 +1400,7 @@ function LibraryPanel({
                       Solid Badge Capsule
                     </span>
                     <span className="text-[9.5px] text-smoke">Vibrant Pill · Pointer Needle</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300">
                       Style 08
                     </span>
                   </button>
@@ -1416,14 +1419,14 @@ function LibraryPanel({
                       <span className="font-semibold text-sm text-bone">
                         YouTube Creator Elements
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-red-500/15 border-red-500/30 text-red-300">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-red-500/15 border-red-500/30 text-red-300">
                         8 MODELS
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-white/10 border-white/20 text-smoke">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-white/10 border-white/20 text-smoke">
                         DEFAULT MODEL
                       </span>
                     </div>
-                    <p className="text-[11px] text-smoke mt-0.5">
+                    <p className="text-[12px] text-smoke mt-0.5">
                       Recreated from YouTube Pack (82 button styles) with authentic transitions
                       &amp; bell chimes.
                     </p>
@@ -1441,12 +1444,12 @@ function LibraryPanel({
                         <div className="text-xs font-bold text-white tracking-tight truncate">
                           CHANNEL NAME
                         </div>
-                        <div className="text-[10px] text-mist font-mono">1.2M SUBSCRIBERS</div>
+                        <div className="text-[11px] text-mist tabular-nums">1.2M SUBSCRIBERS</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <div className="px-2.5 py-1 rounded-full bg-red-600 text-white font-bold text-[10px] tracking-wide">
+                      <div className="px-2.5 py-1 rounded-full bg-red-600 text-white font-bold text-[11px] tracking-wide">
                         SUBSCRIBE
                       </div>
                       <div className="w-6 h-6 rounded-full bg-ink-3 flex items-center justify-center text-amber-400">
@@ -1494,8 +1497,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-red-300">
                       Minimal Red Button
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">▶ SUBSCRIBE Pill Pop</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
+                      ▶ SUBSCRIBE Pill Pop
+                    </span>
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
                       Model 02
                     </span>
                   </button>
@@ -1514,10 +1519,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-sky-300">
                       Like &amp; Bell Bar
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
                       Like + Subscribe + Bell
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
                       Model 03
                     </span>
                   </button>
@@ -1540,10 +1545,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-white">
                       Channel Profile Card
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
                       Banner + Avatar + ✓ Badge
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-bone">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-white/10 text-bone">
                       Model 04
                     </span>
                   </button>
@@ -1562,8 +1567,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                       Gold Metallic Subscribe
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Luxury Gold Gradient</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
+                      Luxury Gold Gradient
+                    </span>
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
                       Model 05
                     </span>
                   </button>
@@ -1582,10 +1589,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-pink-300">
                       Cyber Neon Red
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
                       Neon Glow · Tech Corners
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-300">
                       Model 06
                     </span>
                   </button>
@@ -1604,8 +1611,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-red-300">
                       End Screen Round CTA
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Circular Radar Waves</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
+                      Circular Radar Waves
+                    </span>
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-red-500/10 text-red-300">
                       Model 07
                     </span>
                   </button>
@@ -1628,10 +1637,10 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-amber-300">
                       Bell Notification Ring
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">
+                    <span className="text-[9.5px] text-smoke tabular-nums">
                       Swinging Golden Bell · Chime Soundwaves
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
                       Model 08
                     </span>
                   </button>
@@ -1650,14 +1659,14 @@ function LibraryPanel({
                       <span className="font-semibold text-sm text-bone">
                         Social Media Lower Thirds 2.0
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-pink-500/15 border-pink-500/30 text-pink-300">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-pink-500/15 border-pink-500/30 text-pink-300">
                         18 PLATFORMS
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-white/10 border-white/20 text-smoke">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-white/10 border-white/20 text-smoke">
                         DEFAULT MODEL
                       </span>
                     </div>
-                    <p className="text-[11px] text-smoke mt-0.5">
+                    <p className="text-[12px] text-smoke mt-0.5">
                       Smooth sliding mask wipe with authentic verified badge &amp; branding colors.
                     </p>
                   </div>
@@ -1683,7 +1692,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-pink-300">
                       Instagram Handle
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">@username · Follow</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">@username · Follow</span>
                   </button>
 
                   {/* YouTube */}
@@ -1705,7 +1714,9 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-red-300">
                       YouTube Handle
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">@channel · Subscribe</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">
+                      @channel · Subscribe
+                    </span>
                   </button>
 
                   {/* X / Twitter */}
@@ -1727,7 +1738,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-sky-300">
                       X / Twitter
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">@handle · Follow</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">@handle · Follow</span>
                   </button>
 
                   {/* TikTok */}
@@ -1749,7 +1760,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-cyan-300">
                       TikTok Handle
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">@username · Follow</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">@username · Follow</span>
                   </button>
 
                   {/* WhatsApp */}
@@ -1771,7 +1782,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-emerald-300">
                       WhatsApp
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">+phone · Message</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">+phone · Message</span>
                   </button>
 
                   {/* Telegram */}
@@ -1793,7 +1804,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-sky-300">
                       Telegram
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">@channel · Join</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">@channel · Join</span>
                   </button>
 
                   {/* Discord */}
@@ -1815,7 +1826,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-indigo-300">
                       Discord
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Invite · Community</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Invite · Community</span>
                   </button>
 
                   {/* Facebook */}
@@ -1837,7 +1848,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-blue-300">
                       Facebook
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Page · Follow</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Page · Follow</span>
                   </button>
 
                   {/* LinkedIn */}
@@ -1859,7 +1870,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-blue-300">
                       LinkedIn
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Profile · Connect</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Profile · Connect</span>
                   </button>
 
                   {/* Spotify */}
@@ -1881,7 +1892,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-green-300">
                       Spotify
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Music · Listen</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Music · Listen</span>
                   </button>
 
                   {/* Twitch */}
@@ -1903,7 +1914,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-purple-300">
                       Twitch
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Live · Stream</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Live · Stream</span>
                   </button>
 
                   {/* Snapchat */}
@@ -1925,7 +1936,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-yellow-300">
                       Snapchat
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Snap · Add</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Snap · Add</span>
                   </button>
 
                   {/* Pinterest */}
@@ -1947,7 +1958,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-red-300">
                       Pinterest
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Boards · Pin</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Boards · Pin</span>
                   </button>
 
                   {/* Behance */}
@@ -1969,7 +1980,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-blue-300">
                       Behance
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Portfolio · View</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Portfolio · View</span>
                   </button>
 
                   {/* Dribbble */}
@@ -1991,7 +2002,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-pink-300">
                       Dribbble
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Shots · Follow</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Shots · Follow</span>
                   </button>
 
                   {/* Vimeo */}
@@ -2013,7 +2024,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-sky-300">
                       Vimeo
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Films · Watch</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Films · Watch</span>
                   </button>
 
                   {/* GitHub */}
@@ -2035,7 +2046,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-white">
                       GitHub
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Code · Star</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Code · Star</span>
                   </button>
 
                   {/* Website / URL */}
@@ -2057,7 +2068,7 @@ function LibraryPanel({
                     <span className="text-xs font-bold text-bone group-hover:text-teal-300">
                       Website URL
                     </span>
-                    <span className="text-[9.5px] text-smoke font-mono">Domain · Visit</span>
+                    <span className="text-[9.5px] text-smoke tabular-nums">Domain · Visit</span>
                   </button>
                 </div>
               </div>
@@ -2072,14 +2083,14 @@ function LibraryPanel({
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-semibold text-sm text-bone">MOGRT Text Animations</span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-amber-400/15 border-amber-400/30 text-amber-300">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-amber-400/15 border-amber-400/30 text-amber-300">
                         5 STYLES
                       </span>
-                      <span className="px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border bg-red-400/15 border-red-400/30 text-red-300">
+                      <span className="px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border bg-red-400/15 border-red-400/30 text-red-300">
                         NON-CUSTOMIZABLE
                       </span>
                     </div>
-                    <p className="text-[11px] text-smoke mt-0.5">
+                    <p className="text-[12px] text-smoke mt-0.5">
                       Authentic After Effects motion titles recreated with exact vector &amp; liquid
                       physics.
                     </p>
@@ -2089,7 +2100,7 @@ function LibraryPanel({
                 {/* Locked Banner */}
                 <div className="p-2.5 rounded-xl bg-amber-400/10 border border-amber-400/20 text-amber-300 flex items-start gap-2">
                   <Sparkles className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
-                  <div className="text-[11px] leading-relaxed text-amber-200/90">
+                  <div className="text-[12px] leading-relaxed text-amber-200/90">
                     <span className="font-semibold text-amber-300">Authentic MOGRT Models:</span>{' '}
                     Animations, liquid splash collisions, and typography are locked to ensure 100%
                     fidelity to the original AE project. Text lines and timings can be customized in
@@ -2105,7 +2116,7 @@ function LibraryPanel({
                     className="group p-3.5 rounded-xl bg-ink-2 border border-amber-400/30 hover:border-amber-400 hover:bg-[#201d16] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden"
                   >
                     <div className="w-9 h-9 rounded-lg bg-amber-400/15 border border-amber-400/40 group-hover:bg-amber-400/25 group-hover:border-amber-400 flex items-center justify-center transition-colors">
-                      <span className="text-sm font-mono font-bold text-amber-400 tracking-tighter">
+                      <span className="text-sm tabular-nums font-bold text-amber-400 tracking-tighter">
                         [ ]
                       </span>
                     </div>
@@ -2113,7 +2124,7 @@ function LibraryPanel({
                       Spin &amp; Twist
                     </span>
                     <span className="text-[9.5px] text-smoke">MOGRT 222 · Brackets</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-amber-400/10 text-amber-300">
                       5.5s duration
                     </span>
                   </button>
@@ -2133,7 +2144,7 @@ function LibraryPanel({
                       Mirror Splash
                     </span>
                     <span className="text-[9.5px] text-smoke">MOGRT 28 · Watercolor</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-sky-400/10 text-sky-300">
                       4.5s duration
                     </span>
                   </button>
@@ -2153,7 +2164,7 @@ function LibraryPanel({
                       RGB Glitch 01
                     </span>
                     <span className="text-[9.5px] text-smoke">Trendy Titles · Chromatic</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-cyan-400/10 text-cyan-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-cyan-400/10 text-cyan-300">
                       3.6s duration
                     </span>
                   </button>
@@ -2173,7 +2184,7 @@ function LibraryPanel({
                       Cyber Strobe 02
                     </span>
                     <span className="text-[9.5px] text-smoke">Trendy Titles · Neon Flash</span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-yellow-400/10 text-yellow-300">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-yellow-400/10 text-yellow-300">
                       3.6s duration
                     </span>
                   </button>
@@ -2191,7 +2202,7 @@ function LibraryPanel({
                     className="group p-3.5 rounded-xl bg-ink-2 border border-white/20 hover:border-white hover:bg-[#202020] flex flex-col items-center justify-center gap-1.5 transition-all hover:scale-102 cursor-pointer shadow-sm text-center relative overflow-hidden col-span-2"
                   >
                     <div className="w-9 h-9 rounded-lg bg-white/10 border border-white/25 group-hover:bg-white/20 group-hover:border-white flex items-center justify-center transition-colors">
-                      <span className="text-xs font-mono font-bold text-white">—</span>
+                      <span className="text-xs tabular-nums font-bold text-white">—</span>
                     </div>
                     <span className="text-xs font-bold text-bone group-hover:text-white">
                       Minimal Kinetic Wipe 03
@@ -2199,7 +2210,7 @@ function LibraryPanel({
                     <span className="text-[9.5px] text-smoke">
                       Trendy Titles · Clean Line Reveal
                     </span>
-                    <span className="text-[8.5px] font-mono px-1.5 py-0.5 rounded bg-white/10 text-bone">
+                    <span className="text-[8.5px] tabular-nums px-1.5 py-0.5 rounded bg-white/10 text-bone">
                       3.6s duration
                     </span>
                   </button>
@@ -2277,7 +2288,7 @@ function LibraryPanel({
           ────────────────────────────────────────────────────────────── */}
             {activeTabKey === 'effects' && (
               <div className="space-y-3">
-                <p className="text-[11px] text-smoke">
+                <p className="text-[12px] text-smoke">
                   Applies styling treatments (fill, stroke, shadow, glow, 3D) without altering your
                   font or animation timings.
                 </p>
@@ -2300,8 +2311,8 @@ function LibraryPanel({
                       onClick={() => applyLookToScope(eff.look, eff.name)}
                       className="p-2 rounded-lg bg-ink-2 border border-white/10 hover:border-amber-400 text-left transition-all hover:scale-102 flex flex-col gap-0.5 min-h-[46px] cursor-pointer"
                     >
-                      <span className="text-[11px] font-bold text-bone truncate">{eff.name}</span>
-                      <span className="text-[9px] text-smoke">Effect</span>
+                      <span className="text-[12px] font-bold text-bone truncate">{eff.name}</span>
+                      <span className="text-[10px] text-smoke">Effect</span>
                     </button>
                   ))}
                 </div>

@@ -239,7 +239,7 @@ function InspectorPanel({
           }`}
         >
           <span>Text Overlays</span>
-          <span className="px-1.5 py-0.2 rounded-full bg-white/10 text-[10px] font-mono">
+          <span className="px-1.5 py-0.2 rounded-full bg-white/10 text-[11px] tabular-nums">
             {lowerThirds.length}
           </span>
         </button>
@@ -260,7 +260,7 @@ function InspectorPanel({
             <div className="flex items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <div className="font-semibold text-bone">Lower Thirds</div>
-                <div className="text-[11px] text-smoke">
+                <div className="text-[12px] text-smoke">
                   {lowerThirds.length} overlay{lowerThirds.length === 1 ? '' : 's'} on timeline
                 </div>
               </div>
@@ -283,7 +283,7 @@ function InspectorPanel({
                 </div>
                 <div>
                   <div className="font-semibold text-bone">No Lower Thirds Yet</div>
-                  <div className="text-[11px] text-smoke mt-0.5 max-w-[200px]">
+                  <div className="text-[12px] text-smoke mt-0.5 max-w-[200px]">
                     Add animated speaker names, titles, and social handles to your reel.
                   </div>
                 </div>
@@ -300,9 +300,7 @@ function InspectorPanel({
               </div>
             ) : (
               <div className="space-y-2">
-                <span className="text-[10px] font-semibold text-smoke uppercase tracking-wider block">
-                  Select to Edit
-                </span>
+                <span className="text-[11px] font-semibold text-smoke block">Select to Edit</span>
                 {lowerThirds.map((lt) => (
                   <button
                     key={lt.id}
@@ -312,18 +310,18 @@ function InspectorPanel({
                   >
                     <div className="min-w-0 pr-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-1.5 py-0.2 rounded bg-amber-400/15 text-amber-300 font-mono text-[9px] font-bold">
+                        <span className="px-1.5 py-0.2 rounded bg-amber-400/15 text-amber-300 tabular-nums text-[10px] font-bold">
                           V{lt.variant}
                         </span>
                         <span className="font-semibold text-bone truncate">
                           {lt.name || 'Unnamed'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-smoke truncate mt-0.5">
+                      <div className="text-[12px] text-smoke truncate mt-0.5">
                         {lt.role || 'No title'}
                       </div>
                     </div>
-                    <span className="text-[10px] text-smoke font-mono shrink-0">
+                    <span className="text-[11px] text-smoke tabular-nums shrink-0">
                       {formatTimecode(lt.start)}
                     </span>
                   </button>
@@ -336,15 +334,15 @@ function InspectorPanel({
         <>
           {/* ── 4.1 Contextual Header & Scope Switch ── */}
           <div className="p-3 border-b border-white/10 bg-ink-2 shrink-0 space-y-2">
-            <div className="flex items-center justify-between text-[11px] font-semibold text-smoke">
-              <span className="uppercase tracking-wider">Editing Scope</span>
+            <div className="flex items-center justify-between text-[12px] font-semibold text-smoke">
+              <span>Editing Scope</span>
               <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5">
                 {(['all', 'caption', 'words'] as const).map((sc) => (
                   <button
                     key={sc}
                     type="button"
                     onClick={() => onScopeChange(sc)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-bold capitalize transition-colors ${
+                    className={`px-2 py-0.5 rounded text-[11px] font-bold capitalize transition-colors ${
                       scope === sc
                         ? 'bg-amber-400 text-black shadow-xs'
                         : 'text-smoke hover:text-bone'
@@ -371,13 +369,13 @@ function InspectorPanel({
               </span>
               {scope === 'caption' && activeSegment?.styleOverride && (
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono font-bold">
+                  <span className="text-[11px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 tabular-nums font-bold">
                     Customized
                   </span>
                   <button
                     type="button"
                     onClick={() => onSegmentOverrideChange?.(activeSegment.id, null)}
-                    className="text-[10px] text-smoke hover:text-amber-300 underline cursor-pointer"
+                    className="text-[11px] text-smoke hover:text-amber-300 underline cursor-pointer"
                     title="Reset this caption back to global style"
                   >
                     Reset
@@ -387,7 +385,7 @@ function InspectorPanel({
             </div>
 
             {/* ── 4.2 Main Tabs: Text · Animation · Timing · Layout · Overlays ── */}
-            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg bg-ink-2 border border-white/5 text-[11px] font-bold">
+            <div className="grid grid-cols-5 gap-1 p-0.5 rounded-lg bg-ink-2 border border-white/5 text-[12px] font-bold">
               {[
                 { id: 'text', label: 'Text', icon: Type },
                 { id: 'animation', label: 'Anim', icon: Zap },
@@ -424,7 +422,7 @@ function InspectorPanel({
             {tab === 'text' && (
               <div className="space-y-3">
                 {/* Sub-tabs: Basic · Fill & outline · Effects · Background */}
-                <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5 text-[11px]">
+                <div className="flex items-center gap-1 bg-ink-2 p-0.5 rounded-lg border border-white/5 text-[12px]">
                   {(['basic', 'fill', 'effects', 'background'] as const).map((st) => (
                     <button
                       key={st}
@@ -485,7 +483,7 @@ function InspectorPanel({
               <div className="space-y-4">
                 {/* Entrance Motion Section */}
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-amber-400 block">
                     Entrance Animation
                   </span>
                   <div className="grid grid-cols-3 gap-1">
@@ -511,7 +509,7 @@ function InspectorPanel({
                             motion: { ...s.motion, in: ea },
                           }));
                         }}
-                        className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold capitalize transition-colors ${
+                        className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold capitalize transition-colors ${
                           effectiveStyle.motion.in === ea
                             ? 'bg-amber-400 text-black font-bold'
                             : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
@@ -525,7 +523,7 @@ function InspectorPanel({
 
                 {/* Highlight Style Mode */}
                 <div className="space-y-2">
-                  <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
+                  <span className="text-[12px] font-bold text-amber-400 block">
                     Spoken Highlight Mode
                   </span>
                   <div className="grid grid-cols-3 gap-1">
@@ -539,7 +537,7 @@ function InspectorPanel({
                             highlight: { ...s.highlight, mode: hl },
                           }));
                         }}
-                        className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold capitalize transition-colors ${
+                        className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold capitalize transition-colors ${
                           effectiveStyle.highlight.mode === hl
                             ? 'bg-amber-400 text-black font-bold'
                             : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
@@ -587,7 +585,7 @@ function InspectorPanel({
         ────────────────────────────────────────────────────────────── */}
             {tab === 'timing' && (
               <div className="space-y-4">
-                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
+                <span className="text-[12px] font-bold text-amber-400 block">
                   Audio Sync & Caption Timing
                 </span>
 
@@ -595,7 +593,7 @@ function InspectorPanel({
                 <div className="p-3 bg-ink-2 rounded-xl border border-white/5 space-y-2">
                   <div className="flex items-center justify-between text-xs">
                     <span className="text-mist font-medium">Voice Sync Offset</span>
-                    <span className="font-mono text-amber-400 font-bold">
+                    <span className="tabular-nums text-amber-400 font-bold">
                       {(style.syncOffset ?? 0) > 0
                         ? `+${(style.syncOffset ?? 0).toFixed(2)}s`
                         : `${(style.syncOffset ?? 0).toFixed(2)}s`}
@@ -612,7 +610,7 @@ function InspectorPanel({
                     }
                     className="w-full accent-amber-400 cursor-pointer"
                   />
-                  <div className="flex items-center justify-between text-[10px] text-smoke font-mono">
+                  <div className="flex items-center justify-between text-[11px] text-smoke tabular-nums">
                     <span>-0.50s (Lead / Early)</span>
                     <span>0.00s</span>
                     <span>+0.50s (Lag)</span>
@@ -627,7 +625,7 @@ function InspectorPanel({
                         key={preset.label}
                         type="button"
                         onClick={() => onStyleChange({ ...style, syncOffset: preset.val })}
-                        className={`flex-1 py-1 rounded text-[10px] font-semibold transition-colors cursor-pointer ${
+                        className={`flex-1 py-1 rounded text-[11px] font-semibold transition-colors cursor-pointer ${
                           Math.abs((style.syncOffset ?? 0) - preset.val) < 0.02
                             ? 'bg-amber-400 text-black font-bold'
                             : 'bg-white/5 text-smoke hover:text-bone hover:bg-white/10'
@@ -637,7 +635,7 @@ function InspectorPanel({
                       </button>
                     ))}
                   </div>
-                  <p className="text-[10px] text-smoke leading-relaxed">
+                  <p className="text-[11px] text-smoke leading-relaxed">
                     Fine-tunes word highlight timing relative to voice acoustic onsets.
                   </p>
                 </div>
@@ -658,14 +656,14 @@ function InspectorPanel({
                     {/* Timecode Steppers */}
                     <div className="grid grid-cols-2 gap-2 text-xs">
                       <div className="p-2 bg-ink-2 rounded-lg border border-white/5 space-y-1">
-                        <span className="text-smoke text-[10px]">Start Time</span>
-                        <span className="font-mono text-bone font-bold block">
+                        <span className="text-smoke text-[11px]">Start Time</span>
+                        <span className="tabular-nums text-bone font-bold block">
                           {formatTimecode(activeSegment.start)}
                         </span>
                       </div>
                       <div className="p-2 bg-ink-2 rounded-lg border border-white/5 space-y-1">
-                        <span className="text-smoke text-[10px]">End Time</span>
-                        <span className="font-mono text-bone font-bold block">
+                        <span className="text-smoke text-[11px]">End Time</span>
+                        <span className="tabular-nums text-bone font-bold block">
                           {formatTimecode(activeSegment.end)}
                         </span>
                       </div>
@@ -675,7 +673,7 @@ function InspectorPanel({
                     {activeSegment.words && activeSegment.words.length > 0 && (
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                          <span className="text-[11px] text-smoke block">Word Chips:</span>
+                          <span className="text-[12px] text-smoke block">Word Chips:</span>
                           <button
                             type="button"
                             onClick={() => {
@@ -686,7 +684,7 @@ function InspectorPanel({
                                 end: fixed.end,
                               });
                             }}
-                            className="text-[10px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
+                            className="text-[11px] text-amber-400 hover:text-amber-300 font-semibold flex items-center gap-1 cursor-pointer"
                             title="Auto-align words proportionally by character length"
                           >
                             <Wand2 className="w-2.5 h-2.5" />
@@ -721,13 +719,13 @@ function InspectorPanel({
                         <div className="flex items-center justify-between">
                           <span className="text-smoke">Reading Speed</span>
                           <span
-                            className={`font-mono font-bold ${diag.cps > 20 ? 'text-amber-400' : 'text-emerald-400'}`}
+                            className={`tabular-nums font-bold ${diag.cps > 20 ? 'text-amber-400' : 'text-emerald-400'}`}
                           >
                             {diag.cps.toFixed(1)} CPS · {diag.wpm.toFixed(0)} WPM
                           </span>
                         </div>
                         {diag.warnings.length > 0 && (
-                          <div className="text-[11px] text-amber-300 font-medium">
+                          <div className="text-[12px] text-amber-300 font-medium">
                             Warning: {diag.warnings.join(' · ')}
                           </div>
                         )}
@@ -748,7 +746,7 @@ function InspectorPanel({
         ────────────────────────────────────────────────────────────── */}
             {tab === 'layout' && (
               <div className="space-y-4">
-                <span className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
+                <span className="text-[12px] font-bold text-amber-400 block">
                   Screen Position & Layout
                 </span>
 
@@ -775,7 +773,7 @@ function InspectorPanel({
                             layout: { ...s.layout, x: anchor.x, y: anchor.y },
                           }));
                         }}
-                        className="p-1.5 rounded-lg bg-ink-2 hover:bg-white/10 text-smoke hover:text-bone text-[10px] font-semibold border border-white/5"
+                        className="p-1.5 rounded-lg bg-ink-2 hover:bg-white/10 text-smoke hover:text-bone text-[11px] font-semibold border border-white/5"
                       >
                         {anchor.label}
                       </button>
@@ -802,13 +800,13 @@ function InspectorPanel({
                       }}
                       className="flex-1 accent-amber-400 cursor-pointer"
                     />
-                    <span className="font-mono text-bone text-[11px] w-8 text-right">
+                    <span className="tabular-nums text-bone text-[12px] w-8 text-right">
                       {effectiveStyle.layout.wordsPerPage}
                     </span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-smoke/70 italic">
+                <p className="text-[12px] text-smoke/70 italic">
                   Tip: You can also drag the caption block directly on the video player!
                 </p>
               </div>
@@ -846,7 +844,7 @@ function InspectorPanel({
                         onSegmentOverrideChange(activeSegment.id, null);
                       setIsResetMenuOpen(false);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-[11px]"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-[12px]"
                   >
                     Reset this caption
                   </button>
@@ -856,7 +854,7 @@ function InspectorPanel({
                       onClearAllOverrides?.();
                       setIsResetMenuOpen(false);
                     }}
-                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-[11px] text-rose-300 hover:text-rose-200"
+                    className="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-white/10 text-[12px] text-rose-300 hover:text-rose-200"
                   >
                     Reset all overrides
                   </button>

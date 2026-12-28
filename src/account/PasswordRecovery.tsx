@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react';
 import { supabase } from './client';
-import { fieldClass, primaryAuthClass } from './PasswordSignIn';
 
 export default function PasswordRecovery({ onDone }: { onDone: () => void }) {
   const [password, setPassword] = useState('');
@@ -30,13 +29,10 @@ export default function PasswordRecovery({ onDone }: { onDone: () => void }) {
 
   return (
     <main className="grid min-h-dvh place-items-center bg-ink p-4 text-bone">
-      <form
-        onSubmit={submit}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-steel bg-ink-2 p-7 shadow-2xl"
-      >
-        <h1 className="font-serif text-3xl">Choose a new password</h1>
-        <div className="space-y-1">
-          <label htmlFor="recovery-password" className="text-sm">
+      <form onSubmit={submit} className="panel w-full max-w-md space-y-5 p-7 sm:p-9">
+        <h1 className="text-3xl font-semibold tracking-tight">Choose a new password</h1>
+        <div className="space-y-1.5">
+          <label htmlFor="recovery-password" className="text-[15px] font-medium">
             New password
           </label>
           <input
@@ -48,11 +44,11 @@ export default function PasswordRecovery({ onDone }: { onDone: () => void }) {
             disabled={busy}
             value={password}
             onChange={(event) => setPassword(event.target.value)}
-            className={fieldClass}
+            className="field"
           />
         </div>
-        <div className="space-y-1">
-          <label htmlFor="recovery-confirm" className="text-sm">
+        <div className="space-y-1.5">
+          <label htmlFor="recovery-confirm" className="text-[15px] font-medium">
             Confirm new password
           </label>
           <input
@@ -64,7 +60,7 @@ export default function PasswordRecovery({ onDone }: { onDone: () => void }) {
             disabled={busy}
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
-            className={fieldClass}
+            className="field"
           />
         </div>
         {error && (
@@ -72,7 +68,7 @@ export default function PasswordRecovery({ onDone }: { onDone: () => void }) {
             {error}
           </p>
         )}
-        <button className={primaryAuthClass} disabled={busy}>
+        <button className="btn btn-primary w-full" disabled={busy}>
           {busy ? 'Updating…' : 'Update password'}
         </button>
       </form>

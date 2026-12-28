@@ -5,7 +5,7 @@ test.describe('Accessibility & Keyboard Shortcuts', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('pressing ? opens keyboard shortcuts cheat sheet', async ({ page }) => {
@@ -29,6 +29,6 @@ test.describe('Accessibility & Keyboard Shortcuts', () => {
     // Press ] again to restore
     await page.keyboard.press(']');
 
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 });

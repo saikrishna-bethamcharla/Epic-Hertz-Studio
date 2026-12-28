@@ -34,10 +34,8 @@ export function SegmentWordEditor({
       className="mt-2.5 pt-2.5 border-t border-white/10"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex items-center justify-between mb-2 text-[10px] text-smoke">
-        <span className="font-semibold uppercase tracking-wider text-amber-400">
-          Word Timing Precision
-        </span>
+      <div className="flex items-center justify-between mb-2 text-[11px] text-smoke">
+        <span className="font-semibold text-amber-400">Word Timing Precision</span>
         <button
           type="button"
           onClick={() => onAutoDistribute(segment)}
@@ -85,7 +83,7 @@ export function SegmentWordEditor({
                 type="text"
                 value={w.word}
                 onChange={(e) => onUpdateWord(segment, wIdx, { word: e.target.value })}
-                className={`bg-transparent font-medium text-[11px] w-14 focus:w-20 outline-none border-b border-transparent focus:border-amber-400 transition-all font-mono ${
+                className={`bg-transparent font-medium text-[12px] w-14 focus:w-20 outline-none border-b border-transparent focus:border-amber-400 transition-all tabular-nums ${
                   isCut ? 'line-through text-rose-300 opacity-60' : 'text-bone'
                 }`}
               />
@@ -139,7 +137,7 @@ export function SegmentWordEditor({
                   <button
                     type="button"
                     onClick={() => onUpdateWord(segment, wIdx, { highlightColor: undefined })}
-                    className="text-[9px] text-smoke hover:text-white px-0.5 cursor-pointer leading-none"
+                    className="text-[10px] text-smoke hover:text-white px-0.5 cursor-pointer leading-none"
                     title="Reset to default color"
                   >
                     ✕
@@ -152,7 +150,7 @@ export function SegmentWordEditor({
                 type="button"
                 onClick={() => onCycleWordEmphasis(segment, wIdx)}
                 aria-label={`Change emphasis for word ${w.word}`}
-                className={`px-1 py-0.2 rounded text-[8px] font-mono font-bold tracking-tight uppercase transition-all cursor-pointer ${
+                className={`px-1 py-0.2 rounded text-[10px] tabular-nums font-bold tracking-tight uppercase transition-all cursor-pointer ${
                   hasEmphasis
                     ? 'bg-amber-400 text-black shadow-xs'
                     : 'text-smoke/50 hover:text-smoke hover:bg-white/5'
@@ -163,14 +161,14 @@ export function SegmentWordEditor({
               </button>
 
               {/* Timestamp badge */}
-              <span className="text-[9px] font-mono text-smoke">{w.start.toFixed(2)}s</span>
+              <span className="text-[10px] tabular-nums text-smoke">{w.start.toFixed(2)}s</span>
 
               {/* Nudge buttons */}
               <div className="flex items-center ml-0.5">
                 <button
                   type="button"
                   onClick={() => onNudgeWord(segment, wIdx, -0.05, 0)}
-                  className="px-1 text-[9px] text-smoke hover:text-bone hover:bg-white/10 rounded cursor-pointer"
+                  className="px-1 text-[10px] text-smoke hover:text-bone hover:bg-white/10 rounded cursor-pointer"
                   title="Nudge start earlier (-0.05s)"
                 >
                   <ChevronLeft className="w-2.5 h-2.5" />
@@ -178,7 +176,7 @@ export function SegmentWordEditor({
                 <button
                   type="button"
                   onClick={() => onNudgeWord(segment, wIdx, 0.05, 0)}
-                  className="px-1 text-[9px] text-smoke hover:text-bone hover:bg-white/10 rounded cursor-pointer"
+                  className="px-1 text-[10px] text-smoke hover:text-bone hover:bg-white/10 rounded cursor-pointer"
                   title="Nudge start later (+0.05s)"
                 >
                   <ChevronRight className="w-2.5 h-2.5" />

@@ -37,7 +37,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
     <div className="space-y-4">
       <div>
         <h4 className="text-xs font-bold text-bone mb-1">Brand Colors</h4>
-        <p className="text-[11px] text-smoke mb-2">Custom palette saved across your projects:</p>
+        <p className="text-[12px] text-smoke mb-2">Custom palette saved across your projects:</p>
         <div className="grid grid-cols-4 gap-2">
           {brandColors.map((hex, i) => (
             <div
@@ -48,7 +48,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
                 style={{ backgroundColor: hex }}
                 className="w-8 h-8 rounded-lg border border-white/20 shadow-xs"
               />
-              <span className="text-[9px] font-mono text-smoke uppercase">{hex}</span>
+              <span className="text-[10px] tabular-nums text-smoke uppercase">{hex}</span>
             </div>
           ))}
         </div>
@@ -56,13 +56,13 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
 
       <div className="pt-3 border-t border-white/10">
         <h4 className="text-xs font-bold text-bone mb-1">Custom Font Upload</h4>
-        <p className="text-[11px] text-smoke mb-2">
+        <p className="text-[12px] text-smoke mb-2">
           Upload your brand’s .ttf / .otf / .woff2 font file:
         </p>
         <label className="flex flex-col items-center justify-center p-4 border border-dashed border-white/20 hover:border-amber-400 rounded-xl cursor-pointer bg-white/5 hover:bg-white/10 transition-colors text-center">
           <Upload className="w-5 h-5 text-amber-400 mb-1" />
           <span className="text-xs font-semibold text-bone">Choose font file</span>
-          <span className="text-[10px] text-smoke mt-0.5">TTF, OTF, WOFF2 (up to 15MB)</span>
+          <span className="text-[11px] text-smoke mt-0.5">TTF, OTF, WOFF2 (up to 15MB)</span>
           <input
             type="file"
             accept=".ttf,.otf,.woff,.woff2"
@@ -89,7 +89,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
 
         {customFonts.length > 0 && (
           <div className="mt-3 space-y-1.5">
-            <span className="text-[10px] font-semibold text-smoke uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-smoke">
               Saved Custom Fonts ({customFonts.length})
             </span>
             <div className="space-y-1">
@@ -120,7 +120,7 @@ export const LibraryBrandTab: React.FC<LibraryBrandTabProps> = ({
 
       <div className="pt-3 border-t border-white/10">
         <h4 className="text-xs font-bold text-bone mb-1">Preset Management</h4>
-        <p className="text-[11px] text-smoke mb-2">
+        <p className="text-[12px] text-smoke mb-2">
           Backup or share your creator styles across devices:
         </p>
         <div className="grid grid-cols-2 gap-2">

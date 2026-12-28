@@ -5,7 +5,7 @@ test.describe('Editor Scope & Control Interactions', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('clicking caption selects it and sets scope to caption', async ({ page }) => {
@@ -61,7 +61,7 @@ test.describe('Editor Scope & Control Interactions', () => {
     await underlineBtn.click();
 
     // Canvas should still be visible and rendering
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 
   test('Escape key in text input does not reset scope to all', async ({ page }) => {

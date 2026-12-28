@@ -111,7 +111,7 @@ export default function PackImportExportModal({
           {/* Import Section */}
           <div className="flex flex-col gap-2 p-3 rounded-lg bg-ink-2 border border-white/10">
             <span className="text-xs font-semibold text-bone">Import Custom Pack (JSON)</span>
-            <p className="text-[11px] text-smoke">
+            <p className="text-[12px] text-smoke">
               Upload a valid LowerThirdPack JSON file (max 2 MB, up to 100 templates).
             </p>
             <input
@@ -140,7 +140,7 @@ export default function PackImportExportModal({
                   key={pack.id}
                   type="button"
                   onClick={() => handleExportPack(pack)}
-                  className="flex items-center justify-between px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[11px] border border-white/5 transition-colors"
+                  className="flex items-center justify-between px-2.5 py-1.5 rounded bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-[12px] border border-white/5 transition-colors"
                 >
                   <span className="truncate">{pack.name}</span>
                   <Download className="w-3.5 h-3.5 shrink-0 ml-1" />

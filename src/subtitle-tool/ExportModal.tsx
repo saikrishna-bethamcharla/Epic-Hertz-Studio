@@ -4,7 +4,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { AlertTriangle, Film, Download, Edit2 } from 'lucide-react';
+import { AlertTriangle, Film, Download, Edit2, X } from 'lucide-react';
 import { useModalA11y } from './hooks/useModalA11y';
 import { toSRT, toVTT, downloadText, downloadBlob } from './utils/srt';
 import { downloadFcp7Xml, downloadFcpxml, downloadEdl } from './utils/exportNle';
@@ -433,30 +433,33 @@ export default function ExportModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-2 sm:p-4">
       <motion.div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="export-modal-title"
         tabIndex={-1}
-        className="w-full max-w-4xl rounded-2xl bg-ink-2 border border-white/10 shadow-2xl p-5 md:p-6 flex flex-col text-bone max-h-[92vh]"
+        className="w-full max-w-4xl rounded-xl bg-ink-2 border border-steel shadow-2xl p-5 md:p-6 flex flex-col text-bone max-h-[94dvh]"
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 10 }}
       >
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-white/10">
-          <h2 id="export-modal-title" className="text-sm font-semibold text-bone">
-            Export-{fileName || baseName}
+          <h2
+            id="export-modal-title"
+            className="min-w-0 truncate text-xl font-semibold tracking-tight text-bone"
+          >
+            Export {fileName || baseName}
           </h2>
           <button
             onClick={onClose}
             aria-label="Close export dialog"
             title="Close dialog"
-            className="text-smoke hover:text-bone text-sm p-1 cursor-pointer transition-colors"
+            className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-md text-mist hover:bg-ink-3 hover:text-bone"
           >
-            ✕
+            <X className="size-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -475,7 +478,7 @@ export default function ExportModal({
                 Large export footprint (~
                 {(memoryEstimate.estimatedBytes / 1024 / 1024 / 1024).toFixed(1)} GB)
               </div>
-              <p className="text-[11px] text-amber-200/80 mt-0.5">
+              <p className="text-[12px] text-amber-200/80 mt-0.5">
                 We recommend selecting <strong>1080p</strong> or <strong>720p</strong> for safe
                 browser export.
               </p>
@@ -487,12 +490,12 @@ export default function ExportModal({
         <div className="grid grid-cols-1 md:grid-cols-[260px_1fr] gap-6 mt-4 overflow-y-auto pr-1 flex-1">
           {/* Left Column: Video & Cover Preview */}
           <div className="flex flex-col items-center">
-            <div className="w-full bg-ink border border-white/10 rounded-lg overflow-hidden flex flex-col justify-center items-center relative aspect-[9/16] shadow-inner">
+            <div className="w-full bg-ink border border-white/10 rounded-lg overflow-hidden flex flex-col justify-center items-center relative aspect-[9/16] max-md:max-w-36">
               <button
                 type="button"
                 onClick={handleNextCoverFrame}
                 title="Cycle video frame for cover"
-                className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/60 hover:bg-black/80 backdrop-blur-sm text-white/90 text-[11px] font-medium transition-all cursor-pointer border border-white/10"
+                className="absolute top-2.5 left-2.5 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded bg-black/60 hover:bg-black/80 backdrop-blur-sm text-white/90 text-[12px] font-medium transition-all cursor-pointer border border-white/10"
               >
                 <Edit2 className="w-3 h-3 text-white/80" />
                 <span>Edit cover</span>
@@ -542,7 +545,7 @@ export default function ExportModal({
             </div>
 
             {exportMode === 'transparent' && (
-              <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-[11px] text-amber-300 flex items-center gap-2">
+              <div className="p-2.5 rounded-lg bg-amber-400/10 border border-amber-400/30 text-[12px] text-amber-300 flex items-center gap-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0 shadow-xs" />
                 <span>
                   {desktop ? (
@@ -634,15 +637,15 @@ export default function ExportModal({
               </select>
             </div>
 
-            {/* NLE Timelines, Subtitles & Transcripts */}
+            {/* Timeline, subtitle and text files */}
             <div className="pt-3 border-t border-white/10">
               <div className="flex items-center justify-between mb-2">
                 <span className="text-xs font-semibold text-bone block">
-                  NLE Timelines, Subtitles & Transcripts
+                  Timeline, subtitle and text files
                 </span>
-                <span className="text-[10px] text-smoke">Premiere · DaVinci · Final Cut</span>
+                <span className="text-[11px] text-smoke">Premiere, DaVinci, Final Cut</span>
               </div>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {(
                   [
                     ['xml', 'XML', 'Premiere & DaVinci', true],
@@ -663,11 +666,11 @@ export default function ExportModal({
                         : 'border-white/10 bg-ink-2 hover:border-amber-400/50 hover:bg-ink-3'
                     }`}
                   >
-                    <div className="flex items-center gap-1 font-mono font-bold text-xs uppercase text-bone group-hover:text-amber-300">
+                    <div className="flex items-center gap-1 tabular-nums font-bold text-sm text-bone group-hover:text-amber-300">
                       <span>.{label}</span>
                       <Download className="w-3 h-3 text-smoke group-hover:text-amber-300 transition-colors" />
                     </div>
-                    <span className="text-[9px] text-smoke block mt-0.5 truncate max-w-full">
+                    <span className="text-[10px] text-smoke block mt-0.5 truncate max-w-full">
                       {desc}
                     </span>
                   </button>
@@ -679,10 +682,10 @@ export default function ExportModal({
 
         {/* Footer: Telemetry & Actions */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 mt-4 border-t border-white/10">
-          <div className="flex items-center gap-2 text-xs text-smoke font-mono">
+          <div className="flex items-center gap-2 text-sm text-mist tabular-nums">
             <Film className="w-4 h-4 text-smoke shrink-0" />
             <span>
-              Duration: {durationStr} | Size: about {sizeStr}
+              {durationStr} long, about {sizeStr}
             </span>
           </div>
 
@@ -691,7 +694,7 @@ export default function ExportModal({
               type="button"
               disabled={processing || !canExportVideo}
               onClick={handleExport}
-              className="px-6 py-2 rounded-md bg-amber-400 hover:bg-amber-300 disabled:opacity-40 disabled:cursor-not-allowed active:scale-95 text-black font-semibold text-xs transition-all shadow-md flex items-center gap-1.5 cursor-pointer"
+              className="btn btn-primary"
             >
               <span>
                 {processing
@@ -701,11 +704,7 @@ export default function ExportModal({
                     : 'Export'}
               </span>
             </button>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-5 py-2 rounded-md bg-ink-3 hover:bg-[#2a2a26] border border-white/10 text-bone text-xs font-medium transition-colors cursor-pointer"
-            >
+            <button type="button" onClick={onClose} className="btn">
               Cancel
             </button>
           </div>
