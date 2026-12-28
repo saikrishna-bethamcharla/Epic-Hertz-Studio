@@ -63,7 +63,7 @@ const PreviewTimeDisplay = React.memo(function PreviewTimeDisplay({
   }, []);
 
   return (
-    <div className="font-mono text-mist text-[11px] px-1">
+    <div className="tabular-nums text-mist text-[12px] px-1">
       <span ref={currentSpanRef} className="text-bone font-semibold">
         {formatTimecode(timeStore.getTime(), { decimals: true })}
       </span>
@@ -573,7 +573,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     key={p}
                     type="button"
                     onClick={() => setSafePlatform(p)}
-                    className={`px-1.5 py-0.5 text-[10px] font-semibold rounded capitalize ${
+                    className={`px-1.5 py-0.5 text-[11px] font-semibold rounded capitalize ${
                       safePlatform === p ? 'bg-amber-400 text-black' : 'text-smoke hover:text-bone'
                     }`}
                   >
@@ -652,7 +652,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
           {showSafeZones && (
             <div className="absolute inset-0 pointer-events-none z-25 flex flex-col justify-between p-4 overflow-hidden select-none">
               {/* Top Danger Guideline */}
-              <div className="flex items-center justify-between text-[10px] text-red-400/90 px-2 py-1 border-b border-dashed border-red-500/50 bg-red-950/40 backdrop-blur-xs rounded">
+              <div className="flex items-center justify-between text-[11px] text-red-400/90 px-2 py-1 border-b border-dashed border-red-500/50 bg-red-950/40 backdrop-blur-xs rounded">
                 <span>
                   ✕{' '}
                   {safePlatform === 'tiktok'
@@ -661,7 +661,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                       ? 'Shorts Search & Camera'
                       : 'Header / Search Area'}
                 </span>
-                <span className="font-mono text-[9px] uppercase tracking-wider">
+                <span className="tabular-nums text-[10px]">
                   {safePlatform.toUpperCase()} SAFE ZONE
                 </span>
               </div>
@@ -673,19 +673,19 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Heart className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">182K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">182K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">6.2K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">6.2K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Share2 className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">Share</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">Share</span>
                   </div>
                   <div className="w-7 h-7 rounded-full bg-black/70 border border-white/30 flex items-center justify-center">
                     <Disc3 className="w-4 h-4 text-amber-300 animate-spin" />
@@ -695,32 +695,32 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
               {safePlatform === 'tiktok' && (
                 <div className="absolute right-3 bottom-24 flex flex-col items-center gap-3 text-white/70">
-                  <div className="w-8 h-8 rounded-full bg-rose-500/80 border border-white flex items-center justify-center font-bold text-[10px] text-white">
+                  <div className="w-8 h-8 rounded-full bg-rose-500/80 border border-white flex items-center justify-center font-bold text-[11px] text-white">
                     +
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Heart className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">340K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">340K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">12.4K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">12.4K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Bookmark className="w-4 h-4 text-amber-300" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">48K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">48K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Share2 className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">29K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">29K</span>
                   </div>
                   <div className="w-7 h-7 rounded-full bg-black/80 border border-white/40 flex items-center justify-center">
                     <Disc3 className="w-4 h-4 text-rose-400 animate-spin" />
@@ -734,41 +734,41 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <ThumbsUp className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">95K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">95K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <ThumbsDown className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">Dislike</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">Dislike</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <MessageCircle className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">3.1K</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">3.1K</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Share2 className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">Share</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">Share</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <div className="w-8 h-8 rounded-full bg-black/40 border border-white/20 flex items-center justify-center">
                       <Disc3 className="w-4 h-4 text-white/90" />
                     </div>
-                    <span className="text-[9px] font-mono mt-0.5">Remix</span>
+                    <span className="text-[10px] tabular-nums mt-0.5">Remix</span>
                   </div>
                 </div>
               )}
 
               {/* Bottom Danger Guideline */}
               <div className="w-3/4 space-y-1.5 pb-2 border-t border-dashed border-red-500/50 bg-red-950/40 p-2 rounded backdrop-blur-xs">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold text-white/90">
+                <div className="flex items-center gap-1.5 text-[12px] font-bold text-white/90">
                   <span>@epic_creator</span>
                   <span
-                    className={`px-1.5 py-0.2 rounded text-[9px] font-semibold ${
+                    className={`px-1.5 py-0.2 rounded text-[10px] font-semibold ${
                       safePlatform === 'shorts'
                         ? 'bg-red-600 text-white'
                         : 'bg-amber-400 text-black'
@@ -777,10 +777,10 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     {safePlatform === 'shorts' ? 'Subscribe' : 'Follow'}
                   </span>
                 </div>
-                <p className="text-[10px] text-white/70 line-clamp-1">
+                <p className="text-[11px] text-white/70 line-clamp-1">
                   Social native title & hashtags live in this lower area...
                 </p>
-                <div className="flex items-center gap-1 text-[9px] text-white/50 font-mono">
+                <div className="flex items-center gap-1 text-[10px] text-white/50 tabular-nums">
                   <span>Original Audio · Viral Beat</span>
                 </div>
               </div>
@@ -789,7 +789,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
           {/* Clean Preview Badge when comparing */}
           {(hideCaptions || localHideCaptions) && (
-            <div className="absolute top-3 right-3 z-30 px-2 py-0.5 rounded bg-black/80 border border-amber-400/50 text-amber-300 text-[10px] font-mono tracking-wide flex items-center gap-1 shadow-lg pointer-events-none">
+            <div className="absolute top-3 right-3 z-30 px-2 py-0.5 rounded bg-black/80 border border-amber-400/50 text-amber-300 text-[11px] tabular-nums tracking-wide flex items-center gap-1 shadow-lg pointer-events-none">
               <EyeOff className="w-3 h-3 text-amber-400" />
               <span>Clean Preview (Captions Hidden)</span>
             </div>
@@ -863,7 +863,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
             <div className="absolute inset-0 z-20 flex items-center justify-center bg-black/25 backdrop-blur-xs pointer-events-none animate-in fade-in duration-150">
               <div className="flex flex-col items-center gap-2 px-3.5 py-2 rounded-xl bg-ink-2/90 border border-amber-400/30 shadow-2xl">
                 <div className="w-5 h-5 rounded-full border-2 border-amber-400/30 border-t-amber-400 animate-spin" />
-                <span className="text-[10px] font-mono text-amber-300 font-medium tracking-wide">
+                <span className="text-[11px] tabular-nums text-amber-300 font-medium tracking-wide">
                   Buffering...
                 </span>
               </div>
@@ -892,11 +892,11 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
 
           {/* Floating pill when active caption has a custom 2D position override */}
           {hasCustomPos && activeSeg && (
-            <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 bg-ink-2/90 backdrop-blur-md rounded-xl border border-amber-400/40 text-[11px] text-bone shadow-2xl animate-in fade-in duration-150">
+            <div className="absolute top-3 left-3 z-30 flex items-center gap-2 px-3 py-1.5 bg-ink-2/90 backdrop-blur-md rounded-xl border border-amber-400/40 text-[12px] text-bone shadow-2xl animate-in fade-in duration-150">
               <span className="flex items-center gap-1.5 text-amber-300 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                 <span>Custom Position</span>
-                <span className="text-smoke text-[10px] font-mono">
+                <span className="text-smoke text-[11px] tabular-nums">
                   ({Math.round((activeSeg.styleOverride?.positionX ?? style.layout.x) * 100)}%,{' '}
                   {Math.round((activeSeg.styleOverride?.positionY ?? style.layout.y) * 100)}%)
                 </span>
@@ -922,7 +922,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     });
                   }
                 }}
-                className="px-2 py-0.5 rounded-md bg-amber-400/20 hover:bg-amber-400 text-amber-300 hover:text-black font-semibold text-[10px] transition-colors"
+                className="px-2 py-0.5 rounded-md bg-amber-400/20 hover:bg-amber-400 text-amber-300 hover:text-black font-semibold text-[11px] transition-colors"
                 title="Apply this exact position to all captions across the video"
               >
                 Apply to All
@@ -937,7 +937,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
                     });
                   }
                 }}
-                className="px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-smoke hover:text-bone text-[10px] transition-colors"
+                className="px-1.5 py-0.5 rounded-md bg-white/10 hover:bg-white/20 text-smoke hover:text-bone text-[11px] transition-colors"
                 title="Reset this caption back to default project position"
               >
                 Reset
@@ -974,7 +974,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               }}
               className="p-1 rounded text-smoke hover:text-amber-300 hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <span className="font-mono text-[10px] font-bold">◄</span>
+              <span className="tabular-nums text-[11px] font-bold">◄</span>
             </button>
           </AstryxTooltip>
 
@@ -1012,7 +1012,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               }}
               className="p-1 rounded text-smoke hover:text-amber-300 hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <span className="font-mono text-[10px] font-bold">►</span>
+              <span className="tabular-nums text-[11px] font-bold">►</span>
             </button>
           </AstryxTooltip>
 
@@ -1091,7 +1091,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
               value={isMuted ? 0 : volume}
               onChange={handleVolumeChange}
               aria-label="Video volume"
-              className="w-12 h-1 accent-amber-400 bg-white/20 rounded-lg cursor-pointer"
+              className="hidden sm:block w-12 h-1 accent-amber-400 bg-white/20 rounded-lg cursor-pointer"
             />
           </div>
 
@@ -1100,7 +1100,7 @@ const VideoPreview = forwardRef<VideoPreviewHandle, VideoPreviewProps>(
             <button
               onClick={cyclePlaybackRate}
               aria-label={`Playback speed: ${playbackRate}x`}
-              className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 font-mono text-[10px] font-bold text-amber-200 transition-colors cursor-pointer"
+              className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 tabular-nums text-[11px] font-bold text-amber-200 transition-colors cursor-pointer"
             >
               {playbackRate}x
             </button>

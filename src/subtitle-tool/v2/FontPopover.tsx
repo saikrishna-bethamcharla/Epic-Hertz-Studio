@@ -132,7 +132,7 @@ export default function FontPopover({
             key={grp}
             type="button"
             onClick={() => setActiveGroup(grp)}
-            className={`px-2 py-0.5 rounded-full text-[10px] font-semibold transition-colors shrink-0 ${
+            className={`px-2 py-0.5 rounded-full text-[11px] font-semibold transition-colors shrink-0 ${
               activeGroup === grp
                 ? 'bg-amber-400 text-black'
                 : 'bg-white/5 text-smoke hover:text-bone hover:bg-white/10'
@@ -147,7 +147,7 @@ export default function FontPopover({
       <div className="flex-1 overflow-y-auto space-y-1 pr-1 max-h-64">
         {activeGroup === 'Indic' ? (
           <div className="space-y-1.5">
-            <p className="text-[10px] text-smoke italic px-1">
+            <p className="text-[11px] text-smoke italic px-1">
               Indic script typography auto-activates when subtitles contain Telugu, Hindi, Tamil,
               Kannada, Malayalam, or Bengali characters:
             </p>
@@ -158,7 +158,7 @@ export default function FontPopover({
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
                   <span>{sf.css}</span>
-                  <span className="text-[10px] text-smoke uppercase font-mono">{sf.name}</span>
+                  <span className="text-[11px] text-smoke uppercase tabular-nums">{sf.name}</span>
                 </div>
                 <div className="text-xs text-mist font-normal">
                   నమస్కారం · नमस्ते · வணக்கம் · ನಮಸ್ಕಾರ
@@ -188,7 +188,7 @@ export default function FontPopover({
                   >
                     {fam.label}
                   </span>
-                  <span className="text-[10px] text-smoke">{fam.group}</span>
+                  <span className="text-[11px] text-smoke">{fam.group}</span>
                 </div>
 
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -221,7 +221,7 @@ export default function FontPopover({
             onClose();
             if (onGoToBrand) onGoToBrand();
           }}
-          className="flex items-center gap-1.5 text-[11px] text-amber-300 hover:text-amber-200 transition-colors font-medium"
+          className="flex items-center gap-1.5 text-[12px] text-amber-300 hover:text-amber-200 transition-colors font-medium"
         >
           <Upload className="w-3 h-3" />
           <span>Upload custom font in Brand tab…</span>

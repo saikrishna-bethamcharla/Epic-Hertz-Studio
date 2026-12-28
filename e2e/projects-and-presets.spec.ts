@@ -5,7 +5,7 @@ test.describe('Projects, Presets & Font Management', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('opens Project Manager modal from header', async ({ page }) => {
@@ -46,7 +46,7 @@ test.describe('Projects, Presets & Font Management', () => {
 
     expect(result.errors?.[0] || result.error).toBeTruthy();
     // Verify canvas continues running
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 
   test('custom font selection switches font safely', async ({ page }) => {
@@ -57,6 +57,6 @@ test.describe('Projects, Presets & Font Management', () => {
     if (await fontSelector.isVisible()) {
       await fontSelector.click();
     }
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 });

@@ -651,13 +651,11 @@ function CaptionEditor({
       {/* Header matching ReplixCaptions */}
       <div className="p-4 border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2 mb-1.5">
-          <span className="text-[11px] font-bold text-mist uppercase tracking-widest">
-            Captions
-          </span>
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
+          <span className="text-[12px] font-bold text-mist">Captions</span>
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30">
             {scriptBadgeText}
           </span>
-          <span className="text-smoke text-xs ml-auto font-mono">{segments.length}</span>
+          <span className="text-smoke text-xs ml-auto tabular-nums">{segments.length}</span>
         </div>
 
         <div className="flex items-center justify-between">
@@ -785,10 +783,10 @@ function CaptionEditor({
         />
 
         {/* Caption Pacing & Detailing Toolbar (Astryx Design Pattern) */}
-        <div className="mt-2.5 pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="mt-2.5 pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
           {/* Pacing Density Selector */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-smoke font-medium">Pacing:</span>
+            <span className="text-[11px] text-smoke font-medium">Pacing:</span>
             <AstryxSegmentedGroup<'1-word' | '2-3-words' | 'sentence'>
               options={[
                 {
@@ -819,7 +817,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleTransformCasing('upper')}
-                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-bold tracking-wider transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[11px] font-bold tracking-wider transition-colors cursor-pointer"
               >
                 CAPS
               </button>
@@ -829,7 +827,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleTransformCasing('title')}
-                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-medium transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[11px] font-medium transition-colors cursor-pointer"
               >
                 Aa
               </button>
@@ -839,7 +837,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={handleStripPunctuation}
-                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[10px] font-mono transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-ink-2 hover:bg-white/10 border border-white/10 text-smoke hover:text-bone text-[11px] tabular-nums transition-colors cursor-pointer"
               >
                 No [.,]
               </button>
@@ -849,7 +847,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={handleAutoEmojis}
-                className="px-2 py-1 rounded bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-amber-300 text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-amber-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <span>✨ Emojis</span>
               </button>
@@ -859,7 +857,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={handleCleanPauses}
-                className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[10px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                className="px-2 py-1 rounded bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-[11px] font-semibold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <Scissors className="w-2.5 h-2.5" />
                 <span>Clean Pauses</span>
@@ -878,7 +876,7 @@ function CaptionEditor({
             exit={{ opacity: 0, height: 0 }}
             className="px-3 py-2 bg-gradient-to-r from-amber-500/15 via-ink-3 to-ink-3 border-b border-amber-400/30 flex items-center justify-between gap-2 text-xs shrink-0"
           >
-            <div className="flex items-center gap-2 font-medium text-amber-300 text-[11px]">
+            <div className="flex items-center gap-2 font-medium text-amber-300 text-[12px]">
               <CheckSquare className="w-3.5 h-3.5" />
               <span>{selectedIds.size} captions selected</span>
             </div>
@@ -886,7 +884,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={handleBulkMerge}
-                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[11px] font-medium transition-colors flex items-center gap-1"
+                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[12px] font-medium transition-colors flex items-center gap-1"
                 title="Merge selected captions into one"
               >
                 <Combine className="w-3 h-3 text-amber-400" />
@@ -895,7 +893,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleBulkShiftTime(-0.1)}
-                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[10px] font-mono transition-colors"
+                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[11px] tabular-nums transition-colors"
                 title="Shift selected -0.1s"
               >
                 -0.1s
@@ -903,19 +901,19 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => handleBulkShiftTime(0.1)}
-                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[10px] font-mono transition-colors"
+                className="px-2 py-1 rounded bg-white/10 hover:bg-white/20 text-bone text-[11px] tabular-nums transition-colors"
                 title="Shift selected +0.1s"
               >
                 +0.1s
               </button>
               <div className="flex items-center gap-1 border-l border-white/10 pl-1.5 ml-0.5">
-                <span className="text-[10px] text-smoke font-mono">Speaker:</span>
+                <span className="text-[11px] text-smoke tabular-nums">Speaker:</span>
                 {['S1', 'S2', 'S3'].map((code, i) => (
                   <button
                     key={code}
                     type="button"
                     onClick={() => handleBulkSetSpeaker(`Speaker ${i + 1}`)}
-                    className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-bone text-[10px] font-mono font-bold"
+                    className="px-1.5 py-0.5 rounded bg-white/10 hover:bg-white/20 text-bone text-[11px] tabular-nums font-bold"
                     title={`Set selected to Speaker ${i + 1}`}
                   >
                     {code}
@@ -924,7 +922,7 @@ function CaptionEditor({
                 <button
                   type="button"
                   onClick={() => handleBulkSetSpeaker(undefined)}
-                  className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/10 text-smoke text-[9px]"
+                  className="px-1 py-0.5 rounded bg-white/5 hover:bg-white/10 text-smoke text-[10px]"
                   title="Clear speaker"
                 >
                   ✕
@@ -942,7 +940,7 @@ function CaptionEditor({
               <button
                 type="button"
                 onClick={() => setSelectedIds(new Set())}
-                className="text-smoke hover:text-bone text-[11px] px-1.5 py-0.5"
+                className="text-smoke hover:text-bone text-[12px] px-1.5 py-0.5"
               >
                 Clear
               </button>

@@ -2,6 +2,7 @@ import { loadPreferences, retryPendingPreferences } from './account/preferences'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { hasAuthCallback, phoneRecoveryKey, supabase } from './account/client';
+import { rememberStartPage } from './account/startPage';
 import { initializeWorkspace } from './account/workspace';
 import SubtitleTool from './subtitle-tool/SubtitleTool';
 
@@ -21,6 +22,7 @@ export default function App() {
     } = supabase.auth.onAuthStateChange((event, next) => {
       const id = next?.user.id ?? null;
       if (workspace.current !== undefined && workspace.current !== id) {
+        rememberStartPage(id ? 'studio' : 'home');
         // Give each document a single storage scope, including in-flight work.
         setSwitchingWorkspace(true);
         return;

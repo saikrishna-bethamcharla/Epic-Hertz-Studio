@@ -142,7 +142,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
               setTab('solid');
               if (isGrad) handleSolidChange(solidHex);
             }}
-            className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors ${
+            className={`px-2.5 py-1 rounded text-[12px] font-semibold transition-colors ${
               tab === 'solid' ? 'bg-amber-400 text-black' : 'text-smoke hover:text-bone'
             }`}
           >
@@ -162,7 +162,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
                 });
               }
             }}
-            className={`px-2.5 py-1 rounded text-[11px] font-semibold transition-colors ${
+            className={`px-2.5 py-1 rounded text-[12px] font-semibold transition-colors ${
               tab === 'gradient' ? 'bg-amber-400 text-black' : 'text-smoke hover:text-bone'
             }`}
           >
@@ -195,7 +195,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
               />
             </div>
             <div className="flex-1 min-w-0">
-              <label className="text-[10px] text-smoke block font-mono">HEX CODE</label>
+              <label className="text-[11px] text-smoke block tabular-nums">HEX CODE</label>
               <input
                 type="text"
                 value={hexInput}
@@ -205,7 +205,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
                     onChange(e.target.value);
                   }
                 }}
-                className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-md px-2 py-1 text-xs font-mono text-bone focus:outline-none uppercase"
+                className="w-full bg-ink-2 border border-white/15 focus:border-amber-400 rounded-md px-2 py-1 text-xs tabular-nums text-bone focus:outline-none uppercase"
               />
             </div>
           </div>
@@ -243,9 +243,9 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
 
           {/* Brand Colors Section */}
           <div className="pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between text-[10px] text-smoke uppercase font-semibold mb-1.5">
+            <div className="flex items-center justify-between text-[11px] text-smoke font-semibold mb-1.5">
               <span>Brand Palette</span>
-              <span className="text-[9px] lowercase text-smoke/70">from Brand tab</span>
+              <span className="text-[10px] lowercase text-smoke/70">from Brand tab</span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {brandColors.map((hex, idx) => (
@@ -267,9 +267,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
 
           {/* Recent Colors Section */}
           <div className="pt-2 border-t border-white/10">
-            <div className="text-[10px] text-smoke uppercase font-semibold mb-1.5">
-              Recently Used
-            </div>
+            <div className="text-[11px] text-smoke font-semibold mb-1.5">Recently Used</div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {recentColors.map((hex, idx) => (
                 <button
@@ -287,7 +285,7 @@ export default function ColorPopover({ value, onChange, onClose }: ColorPopoverP
       ) : (
         /* Gradient Tab */
         <div className="space-y-3">
-          <div className="text-[11px] text-smoke">Preset Gradients:</div>
+          <div className="text-[12px] text-smoke">Preset Gradients:</div>
           <div className="grid grid-cols-3 gap-1.5">
             {PRESET_GRADIENTS.map((grad, i) => (
               <button

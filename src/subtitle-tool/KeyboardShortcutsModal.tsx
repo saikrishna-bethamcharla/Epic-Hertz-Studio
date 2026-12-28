@@ -94,7 +94,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
     <AnimatePresence>
       {isOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
           onClick={onClose}
         >
           <motion.div
@@ -103,7 +103,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
             aria-modal="true"
             aria-labelledby="shortcuts-modal-title"
             tabIndex={-1}
-            className="w-full max-w-lg rounded-2xl bg-ink-2 border border-white/10 shadow-2xl p-6 flex flex-col max-h-[85vh] overflow-hidden"
+            className="w-full max-w-lg rounded-xl bg-ink-2 border border-steel shadow-2xl p-6 flex flex-col max-h-[85vh] overflow-hidden"
             initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -136,9 +136,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
             <div className="flex-1 overflow-y-auto py-4 space-y-5">
               {SHORTCUT_CATEGORIES.map((cat) => (
                 <div key={cat.title}>
-                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-amber-400/90 mb-2.5">
-                    {cat.title}
-                  </h3>
+                  <h3 className="text-[12px] font-bold text-amber-400/90 mb-2.5">{cat.title}</h3>
                   <div className="space-y-1.5 bg-ink-2 rounded-xl p-2.5 border border-white/5">
                     {cat.items.map((item, idx) => (
                       <div
@@ -150,7 +148,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
                           {item.keys.map((k, kIdx) => (
                             <kbd
                               key={kIdx}
-                              className="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-bone font-mono text-[11px] font-semibold shadow-sm"
+                              className="px-2 py-0.5 rounded bg-white/10 border border-white/15 text-bone tabular-nums text-[12px] font-semibold shadow-sm"
                             >
                               {k}
                             </kbd>
@@ -167,7 +165,7 @@ export default function KeyboardShortcutsModal({ isOpen, onClose }: KeyboardShor
             <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-smoke shrink-0">
               <span>
                 Press{' '}
-                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-bone font-mono text-[10px]">
+                <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-bone tabular-nums text-[11px]">
                   ?
                 </kbd>{' '}
                 anytime to view

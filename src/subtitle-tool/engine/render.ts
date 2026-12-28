@@ -27,7 +27,7 @@ import {
   type Paint,
   type WordRole,
 } from './spec';
-import { canvasFont, fontsVersion } from './fonts';
+import { canvasFont, fontsVersion, onFontsChange } from './fonts';
 import { clamp01, ease, hash01, lerp, mixColor, spring } from './util';
 import { getSpeakerStyle } from '../utils/speakers';
 
@@ -176,6 +176,12 @@ const layoutKeyCache = new WeakMap<CaptionStyle, string>();
 const textMeasureCache = new Map<string, number>();
 const MAX_MEASURE_CACHE = 1500;
 const fontMetricsCache = new Map<string, { asc: number; desc: number }>();
+
+// Widths measured before a font arrives belong to its fallback, so they space words wrongly.
+onFontsChange(() => {
+  textMeasureCache.clear();
+  fontMetricsCache.clear();
+});
 
 export function measureTextCached(
   ctx: CanvasRenderingContext2D,

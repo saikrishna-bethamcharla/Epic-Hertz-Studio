@@ -57,9 +57,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
       {/* Caption Text (if scope = caption) */}
       {scope === 'caption' && activeSegment && (
         <div className="space-y-1">
-          <label className="text-[11px] font-bold text-amber-400 uppercase tracking-wider block">
-            Caption Text
-          </label>
+          <label className="text-[12px] font-bold text-amber-400 block">Caption Text</label>
           <textarea
             aria-label="Active caption text"
             value={activeSegment.text}
@@ -112,7 +110,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
                   font: { ...s.font, weight: w },
                 }));
               }}
-              className={`flex-1 py-1 rounded text-[10px] font-bold transition-colors cursor-pointer ${
+              className={`flex-1 py-1 rounded text-[11px] font-bold transition-colors cursor-pointer ${
                 effectiveWeight === w
                   ? 'bg-amber-400 text-black'
                   : 'bg-ink-2 text-smoke hover:text-bone border border-white/5'
@@ -253,7 +251,7 @@ export const InspectorTypographySection: React.FC<InspectorTypographySectionProp
               }}
               className="w-4 h-4 rounded-md border border-white/20 shadow-xs"
             />
-            <span className="font-mono text-[11px]">
+            <span className="tabular-nums text-[12px]">
               {typeof effectiveFill === 'string' ? effectiveFill : 'Gradient'}
             </span>
           </button>

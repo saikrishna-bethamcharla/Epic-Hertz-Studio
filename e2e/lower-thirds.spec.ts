@@ -5,7 +5,7 @@ test.describe('Lower Thirds Feature', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('can switch to Lower Third tab and add an overlay', async ({ page }) => {

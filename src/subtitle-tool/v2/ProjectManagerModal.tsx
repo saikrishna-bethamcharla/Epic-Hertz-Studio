@@ -175,14 +175,14 @@ export default function ProjectManagerModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
       <motion.div
         ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="project-manager-title"
         tabIndex={-1}
-        className="w-full max-w-2xl rounded-2xl bg-ink-2 border border-white/10 shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
+        className="w-full max-w-2xl rounded-xl bg-ink-2 border border-steel shadow-2xl flex flex-col max-h-[85vh] overflow-hidden"
         initial={{ opacity: 0, scale: 0.96, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 10 }}
@@ -190,27 +190,28 @@ export default function ProjectManagerModal({
         {/* Header */}
         <div className="p-5 border-b border-white/10 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-amber-400/10 border border-amber-400/20 flex items-center justify-center text-amber-400">
+            <div className="hidden size-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/20 bg-amber-400/10 text-amber-400 sm:flex">
               <FolderOpen className="w-4 h-4" />
             </div>
             <div>
-              <h2 id="project-manager-title" className="text-base font-bold text-bone">
+              <h2
+                id="project-manager-title"
+                className="text-xl font-semibold tracking-tight text-bone"
+              >
                 Your Projects
               </h2>
-              <p className="text-[11px] text-smoke">
-                Switch, duplicate, or manage saved caption workflows
-              </p>
+              <p className="text-sm text-mist">Open, copy, back up or delete a project</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => {
                 onClose();
                 onNewProject();
               }}
-              className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-black font-semibold text-xs transition-all flex items-center gap-1.5 shadow-xs cursor-pointer active:scale-95"
+              className="btn btn-sm btn-primary whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>New Video</span>
@@ -265,7 +266,7 @@ export default function ProjectManagerModal({
               </div>
 
               {storageInfo.usageMB !== undefined && (
-                <div className="flex items-center gap-1.5 text-[11px] text-smoke font-mono shrink-0">
+                <div className="flex items-center gap-1.5 text-[12px] text-smoke tabular-nums shrink-0">
                   <HardDrive className="w-3 h-3 text-smoke/70" />
                   <span>{storageInfo.usageMB} MB stored</span>
                 </div>
@@ -339,7 +340,7 @@ export default function ProjectManagerModal({
                               {proj.name}
                             </span>
                             {isCurrent && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 font-mono shrink-0">
+                              <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-300 tabular-nums shrink-0">
                                 Current
                               </span>
                             )}
@@ -354,7 +355,7 @@ export default function ProjectManagerModal({
                           </div>
                         )}
 
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-smoke font-mono">
+                        <div className="flex items-center gap-2 mt-1 text-[12px] text-smoke tabular-nums">
                           <span className="truncate max-w-[160px] sm:max-w-xs text-smoke/80">
                             {proj.videoName}
                           </span>

@@ -934,6 +934,11 @@ export default function CaptionCanvas({
   }, [hostRef, videoRef]);
 
   return (
-    <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute z-30" />
+    <canvas
+      ref={canvasRef}
+      data-testid="caption-canvas"
+      aria-hidden="true"
+      className="pointer-events-none absolute z-30"
+    />
   );
 }

@@ -29,7 +29,7 @@ export function AstryxSegmentedGroup<T extends string = string>({
   className = '',
   ariaLabel = 'Options',
 }: AstryxSegmentedGroupProps<T>) {
-  const pad = size === 'sm' ? 'px-2 py-1 text-[10px]' : 'px-3 py-1.5 text-xs';
+  const pad = size === 'sm' ? 'px-2 py-1 text-[11px]' : 'px-3 py-1.5 text-xs';
 
   return (
     <div
@@ -64,7 +64,7 @@ export function AstryxSegmentedGroup<T extends string = string>({
             <span>{opt.label}</span>
             {opt.badge && (
               <span
-                className={`text-[9px] px-1 py-0.2 rounded font-mono font-bold leading-none ${
+                className={`text-[10px] px-1 py-0.2 rounded tabular-nums font-bold leading-none ${
                   isSelected ? 'bg-black/20 text-black' : 'bg-white/10 text-mist'
                 }`}
               >

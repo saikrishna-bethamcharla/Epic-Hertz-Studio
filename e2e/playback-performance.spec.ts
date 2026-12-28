@@ -20,7 +20,7 @@ test.describe('Playback Performance & Frame Timing', () => {
     await demoBtn.click();
 
     // Wait for editor to be ready
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 10000 });
 
     // Install frame timing probe in the browser context
     await page.evaluate(() => {
@@ -97,7 +97,7 @@ test.describe('Playback Performance & Frame Timing', () => {
     await expect(demoBtn).toBeVisible();
     await demoBtn.click();
 
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 10000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 10000 });
 
     // If on mobile layout, switch to timeline tab so zoom slider is mounted
     const timelineTab = page.getByRole('tab', { name: /^timeline$/i });

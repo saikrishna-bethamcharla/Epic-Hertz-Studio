@@ -61,7 +61,7 @@ test.describe('Transcription Flow (Mocked & Error Recovery)', () => {
     await uploadSyntheticVideo(page);
 
     // Should transition to editing stage with canvas and text visible
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 30000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 30000 });
     await expect(page.locator('text=Welcome to Epic Hertz Studio').first()).toBeVisible();
   });
 

@@ -43,13 +43,13 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
   return (
     <AnimatePresence>
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75"
         onClick={onClose}
       >
         <motion.div
           role="dialog"
           aria-modal="true"
-          className="w-full max-w-sm rounded-2xl bg-ink-2 border border-white/10 shadow-2xl p-5 flex flex-col gap-4 text-bone text-xs"
+          className="w-full max-w-sm rounded-xl bg-ink-2 border border-steel shadow-2xl p-5 flex flex-col gap-4 text-bone text-xs"
           initial={{ opacity: 0, scale: 0.95, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 10 }}
@@ -63,7 +63,7 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
               </div>
               <div>
                 <h3 className="text-sm font-bold text-bone">Save as Preset</h3>
-                <p className="text-[11px] text-smoke">Store this look in your preset library</p>
+                <p className="text-[12px] text-smoke">Store this look in your preset library</p>
               </div>
             </div>
             <button
@@ -78,9 +78,7 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
           {/* Form */}
           <div className="space-y-3">
             <div>
-              <label className="block text-[11px] font-semibold text-smoke uppercase mb-1">
-                Preset Name
-              </label>
+              <label className="block text-[12px] font-semibold text-mist mb-1">Preset Name</label>
               <input
                 type="text"
                 value={name}
@@ -92,16 +90,14 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-smoke uppercase mb-1">
-                Category
-              </label>
+              <label className="block text-[12px] font-semibold text-mist mb-1">Category</label>
               <div className="grid grid-cols-4 gap-1">
                 {(['Yours', 'Viral', 'Kinetic', 'Clean'] as const).map((cat) => (
                   <button
                     key={cat}
                     type="button"
                     onClick={() => setCategory(cat)}
-                    className={`py-1.5 px-2 rounded-lg text-[10px] font-semibold transition-colors ${
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold transition-colors ${
                       category === cat
                         ? 'bg-amber-400 text-black font-bold'
                         : 'bg-white/5 text-smoke hover:text-bone'
@@ -120,7 +116,7 @@ export default function SavePresetModal({ isOpen, onClose, style, onSaved }: Sav
                 onChange={(e) => setIncludeLayout(e.target.checked)}
                 className="rounded border-white/20 text-amber-400 focus:ring-0 bg-transparent cursor-pointer"
               />
-              <span className="text-[11px] text-mist">
+              <span className="text-[12px] text-mist">
                 Include custom position ({Math.round(style.layout.x * 100)}%,{' '}
                 {Math.round(style.layout.y * 100)}%)
               </span>

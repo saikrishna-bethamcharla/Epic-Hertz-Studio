@@ -87,9 +87,9 @@ export default function SpeakerListModal({
 
         {/* Body */}
         <div className="p-4 flex flex-col gap-3">
-          <p className="text-[11px] text-smoke leading-relaxed">
+          <p className="text-[12px] text-smoke leading-relaxed">
             Paste one speaker per line in format:{' '}
-            <code className="text-amber-300 font-mono">Name | Role | @handle</code>
+            <code className="text-amber-300 tabular-nums">Name | Role | @handle</code>
           </p>
 
           <textarea
@@ -97,11 +97,11 @@ export default function SpeakerListModal({
             onChange={(e) => setInputText(e.target.value)}
             rows={6}
             aria-label="Speaker list input"
-            className="w-full bg-ink-2 border border-white/10 rounded-lg p-2.5 text-xs text-bone font-mono focus:outline-none focus:border-amber-400 resize-none"
+            className="w-full bg-ink-2 border border-white/10 rounded-lg p-2.5 text-xs text-bone tabular-nums focus:outline-none focus:border-amber-400 resize-none"
           />
 
           <div className="grid grid-cols-2 gap-3 text-xs">
-            <label className="flex flex-col gap-1 text-[11px] text-smoke">
+            <label className="flex flex-col gap-1 text-[12px] text-smoke">
               Duration per speaker (s)
               <input
                 type="number"
@@ -113,7 +113,7 @@ export default function SpeakerListModal({
                 className="bg-ink-2 border border-white/10 rounded p-1.5 text-xs text-bone focus:outline-none focus:border-amber-400"
               />
             </label>
-            <label className="flex flex-col gap-1 text-[11px] text-smoke">
+            <label className="flex flex-col gap-1 text-[12px] text-smoke">
               Interval between (s)
               <input
                 type="number"

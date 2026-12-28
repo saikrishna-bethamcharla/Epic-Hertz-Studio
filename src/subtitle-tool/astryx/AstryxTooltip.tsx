@@ -47,11 +47,11 @@ export function AstryxTooltip({
             exit={{ opacity: 0, scale: 0.94 }}
             transition={{ duration: 0.12 }}
             role="tooltip"
-            className={`absolute ${posClasses} z-50 flex items-center gap-1.5 px-2 py-1 rounded-md bg-ink-3 text-bone border border-white/15 text-[10px] font-medium shadow-xl pointer-events-none whitespace-nowrap`}
+            className={`absolute ${posClasses} z-50 flex items-center gap-1.5 px-2 py-1 rounded-md bg-ink-3 text-bone border border-white/15 text-[11px] font-medium shadow-xl pointer-events-none whitespace-nowrap`}
           >
             <span>{content}</span>
             {shortcut && (
-              <kbd className="px-1 py-0.5 rounded bg-white/10 text-[9px] text-smoke font-mono font-semibold">
+              <kbd className="px-1 py-0.5 rounded bg-white/10 text-[10px] text-smoke tabular-nums font-semibold">
                 {shortcut}
               </kbd>
             )}
@@ -84,7 +84,7 @@ export function AstryxBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold border ${variantStyles} ${className}`}
+      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[11px] font-semibold border ${variantStyles} ${className}`}
     >
       {Icon && <Icon className="w-2.5 h-2.5 shrink-0" />}
       <span>{children}</span>

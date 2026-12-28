@@ -37,7 +37,7 @@ export default function ProgressOverlay({
 
   return (
     <motion.div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink/90 backdrop-blur-lg"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-ink/95 px-6 text-center"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -48,7 +48,7 @@ export default function ProgressOverlay({
     >
       {/* Pulsing icon */}
       <motion.div
-        className="w-24 h-24 rounded-3xl bg-white/5 border border-white/10 flex items-center justify-center mb-6 shadow-2xl backdrop-blur-md"
+        className="mb-6 flex size-20 items-center justify-center rounded-xl border border-steel bg-ink-2"
         animate={{ scale: [1, 1.06, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
       >
@@ -61,7 +61,7 @@ export default function ProgressOverlay({
       {/* Spinner (shown when no percentage available) */}
       {!showBar && (
         <motion.div
-          className="mt-6 w-8 h-8 rounded-full border-2 border-white/10 border-t-crimson"
+          className="mt-6 w-8 h-8 rounded-full border-2 border-white/10 border-t-amber-400"
           animate={{ rotate: 360 }}
           transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}
         />
@@ -71,7 +71,7 @@ export default function ProgressOverlay({
       {showBar && (
         <div className="mt-6 w-64 h-2 rounded-full bg-white/10 overflow-hidden">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-crimson to-crimson-2"
+            className="h-full rounded-full bg-amber-400"
             initial={{ width: '0%' }}
             animate={{ width: `${progress}%` }}
             transition={{ duration: 0.3 }}
@@ -82,11 +82,7 @@ export default function ProgressOverlay({
 
       {/* Cancel button during video export */}
       {onCancel && (
-        <button
-          type="button"
-          onClick={onCancel}
-          className="mt-6 px-4 py-1.5 rounded-full border border-white/20 bg-white/5 hover:bg-white/10 text-smoke hover:text-bone text-xs font-medium transition-colors cursor-pointer"
-        >
+        <button type="button" onClick={onCancel} className="mt-6 btn">
           {stage === 'burning' ? 'Cancel Export' : 'Pause transcription'}
         </button>
       )}

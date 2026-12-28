@@ -136,13 +136,13 @@ export const LibraryTitleCardsTab: React.FC<LibraryTitleCardsTabProps> = ({
                 >
                   {item.name}
                 </span>
-                <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-white/5 text-mist font-mono shrink-0">
+                <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/5 text-mist tabular-nums shrink-0">
                   {item.category === 'MOGRT Style' ? 'MOGRT' : item.category.split(' ')[0]}
                 </span>
               </div>
 
               {/* Description line */}
-              <p className="text-[10px] text-smoke line-clamp-1 leading-tight px-0.5">
+              <p className="text-[11px] text-smoke line-clamp-1 leading-tight px-0.5">
                 {item.description}
               </p>
             </div>

@@ -174,7 +174,7 @@ export function CaptionReview({
                   </button>
                 </div>
               </form>
-              <p className="text-[11px] text-mist">
+              <p className="text-[12px] text-mist">
                 Alt + arrow keys moves between flagged words while editing.
               </p>
             </>

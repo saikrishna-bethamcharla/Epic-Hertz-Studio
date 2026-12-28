@@ -308,7 +308,7 @@ export default function LowerThirdInspector({
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-bone">{titleText}</span>
               <span
-                className={`px-1.5 py-0.5 rounded font-mono text-[9px] font-bold border ${
+                className={`px-1.5 py-0.5 rounded tabular-nums text-[10px] font-bold border ${
                   isYouTube || isSocial || isBoldCallout
                     ? 'bg-red-500/15 border-red-500/30 text-red-300'
                     : 'bg-amber-400/15 border-amber-400/30 text-amber-300'
@@ -317,7 +317,7 @@ export default function LowerThirdInspector({
                 {badgeLabel}
               </span>
             </div>
-            <span className="text-[11px] text-smoke">{subTitleText}</span>
+            <span className="text-[12px] text-smoke">{subTitleText}</span>
           </div>
 
           <div className="flex items-center gap-1.5">
@@ -329,7 +329,7 @@ export default function LowerThirdInspector({
               aria-label="Delete this text animation"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span className="text-[11px] font-medium">Delete</span>
+              <span className="text-[12px] font-medium">Delete</span>
             </button>
           </div>
         </div>
@@ -347,7 +347,7 @@ export default function LowerThirdInspector({
               isYouTube || isSocial || isBoldCallout ? 'text-red-400' : 'text-amber-400'
             }`}
           />
-          <div className="text-[11px] leading-relaxed">
+          <div className="text-[12px] leading-relaxed">
             <span
               className={`font-semibold ${
                 isYouTube || isSocial || isBoldCallout ? 'text-red-300' : 'text-amber-300'
@@ -372,7 +372,7 @@ export default function LowerThirdInspector({
         {/* Platform Selector for Social Handle */}
         {isSocial && (
           <div className="space-y-2">
-            <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
               <span>Social Platform</span>
             </label>
             <div className="grid grid-cols-4 gap-1.5">
@@ -398,7 +398,7 @@ export default function LowerThirdInspector({
                     key={plat}
                     type="button"
                     onClick={() => updateSpec({ extra: plat })}
-                    className={`py-1.5 px-1 rounded-lg text-center font-semibold text-[10px] capitalize transition-all cursor-pointer border ${
+                    className={`py-1.5 px-1 rounded-lg text-center font-semibold text-[11px] capitalize transition-all cursor-pointer border ${
                       isActive
                         ? plat === 'instagram'
                           ? 'bg-pink-500/20 border-pink-500 text-pink-300 shadow-sm'
@@ -420,7 +420,7 @@ export default function LowerThirdInspector({
 
         {/* Text Lines Customization */}
         <div className="space-y-3">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
             <Type
               className={`w-3.5 h-3.5 ${isYouTube || isSocial ? 'text-red-400' : 'text-amber-400'}`}
             />
@@ -441,7 +441,7 @@ export default function LowerThirdInspector({
 
           <div className="space-y-2">
             <div>
-              <span className="text-[10px] text-smoke">
+              <span className="text-[11px] text-smoke">
                 {isYouTube
                   ? 'Channel Name'
                   : isSocial
@@ -476,7 +476,7 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <span className="text-[10px] text-smoke">
+              <span className="text-[11px] text-smoke">
                 {isYouTube
                   ? 'Subscriber Count / Handle'
                   : isSocial
@@ -514,21 +514,21 @@ export default function LowerThirdInspector({
 
         {/* Position & Scale */}
         <div className="space-y-3 pt-2 border-t border-white/5">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
             <Layout className="w-3.5 h-3.5 text-amber-400" />
             <span>Position &amp; Scale</span>
           </label>
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] text-smoke">Alignment</span>
+              <span className="text-[11px] text-smoke">Alignment</span>
               <div className="flex items-center gap-1 bg-ink-3 p-0.5 rounded-lg border border-white/10">
                 {(['left', 'center', 'right'] as const).map((align) => (
                   <button
                     key={align}
                     type="button"
                     onClick={() => updatePosition({ align })}
-                    className={`px-2 py-1 rounded text-[10px] capitalize transition-colors cursor-pointer ${
+                    className={`px-2 py-1 rounded text-[11px] capitalize transition-colors cursor-pointer ${
                       (spec.position?.align || 'center') === align
                         ? 'bg-amber-400 text-black font-semibold'
                         : 'text-smoke hover:text-bone'
@@ -541,9 +541,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Horizontal Position (X)</span>
-                <span className="font-mono">{Math.round((spec.position?.x ?? 0.5) * 100)}%</span>
+                <span className="tabular-nums">{Math.round((spec.position?.x ?? 0.5) * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -558,9 +558,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Vertical Position (Y)</span>
-                <span className="font-mono">{Math.round((spec.position?.y ?? 0.5) * 100)}%</span>
+                <span className="tabular-nums">{Math.round((spec.position?.y ?? 0.5) * 100)}%</span>
               </div>
               <input
                 type="range"
@@ -575,9 +575,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Scale</span>
-                <span className="font-mono">{(spec.scale ?? 1.0).toFixed(1)}x</span>
+                <span className="tabular-nums">{(spec.scale ?? 1.0).toFixed(1)}x</span>
               </div>
               <input
                 type="range"
@@ -594,19 +594,19 @@ export default function LowerThirdInspector({
 
         {/* Timeline Timing */}
         <div className="space-y-2 pt-2 border-t border-white/5">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between">
+          <label className="text-[12px] font-semibold text-smoke flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-400" />
               <span>Timeline Timing</span>
             </span>
-            <span className="font-mono text-[10px] text-smoke">
+            <span className="tabular-nums text-[11px] text-smoke">
               {(spec.end - spec.start).toFixed(1)}s duration
             </span>
           </label>
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <span className="text-[10px] text-smoke">Start Time (s)</span>
+              <span className="text-[11px] text-smoke">Start Time (s)</span>
               <input
                 type="number"
                 step={0.1}
@@ -615,12 +615,12 @@ export default function LowerThirdInspector({
                 onChange={(e) =>
                   updateSpec({ start: Math.max(0, parseFloat(e.target.value) || 0) })
                 }
-                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone tabular-nums text-xs focus:border-amber-400 focus:outline-none"
               />
             </div>
 
             <div>
-              <span className="text-[10px] text-smoke">End Time (s)</span>
+              <span className="text-[11px] text-smoke">End Time (s)</span>
               <input
                 type="number"
                 step={0.1}
@@ -632,7 +632,7 @@ export default function LowerThirdInspector({
                     end: Math.max(s + 0.5, parseFloat(e.target.value) || s + 1),
                   });
                 }}
-                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+                className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone tabular-nums text-xs focus:border-amber-400 focus:outline-none"
               />
             </div>
           </div>
@@ -656,7 +656,7 @@ export default function LowerThirdInspector({
                     : 'Lower Third')}
             </span>
             <span
-              className={`px-1.5 py-0.5 rounded font-mono text-[10px] border ${
+              className={`px-1.5 py-0.5 rounded tabular-nums text-[11px] border ${
                 spec.position.y <= 0.25
                   ? 'bg-sky-400/15 border-sky-400/30 text-sky-300'
                   : spec.position.y <= 0.65
@@ -667,7 +667,7 @@ export default function LowerThirdInspector({
               V{spec.variant}
             </span>
           </div>
-          <span className="text-[11px] text-smoke">
+          <span className="text-[12px] text-smoke">
             {VARIANTS.find((v) => v.id === spec.variant)?.name}
           </span>
         </div>
@@ -701,27 +701,27 @@ export default function LowerThirdInspector({
             aria-label="Delete this Lower Third"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span className="text-[11px] font-medium">Delete</span>
+            <span className="text-[12px] font-medium">Delete</span>
           </button>
         </div>
       </div>
 
       {presetSavedToast && (
-        <div className="px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 text-center text-[11px] animate-in fade-in duration-200">
+        <div className="px-3 py-1.5 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 text-center text-[12px] animate-in fade-in duration-200">
           Preset saved to your library
         </div>
       )}
 
       {/* ── 1. Content Section (Name, Role, Handle) ───────────────────────── */}
       <div className="space-y-3">
-        <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+        <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
           <Type className="w-3.5 h-3.5 text-amber-400" />
           <span>Names &amp; Details</span>
         </label>
 
         <div className="space-y-2">
           <div>
-            <span className="text-[10px] text-smoke">Name / Speaker</span>
+            <span className="text-[11px] text-smoke">Name / Speaker</span>
             <input
               type="text"
               value={spec.name}
@@ -732,7 +732,7 @@ export default function LowerThirdInspector({
           </div>
 
           <div>
-            <span className="text-[10px] text-smoke">Role / Title / Subtitle</span>
+            <span className="text-[11px] text-smoke">Role / Title / Subtitle</span>
             <input
               type="text"
               value={spec.role}
@@ -743,7 +743,7 @@ export default function LowerThirdInspector({
           </div>
 
           <div>
-            <span className="text-[10px] text-smoke">Extra Line / Affiliation (Optional)</span>
+            <span className="text-[11px] text-smoke">Extra Line / Affiliation (Optional)</span>
             <input
               type="text"
               value={spec.extra || ''}
@@ -754,7 +754,7 @@ export default function LowerThirdInspector({
           </div>
 
           <div>
-            <span className="text-[10px] text-smoke">Handle / Social / Link (Optional)</span>
+            <span className="text-[11px] text-smoke">Handle / Social / Link (Optional)</span>
             <input
               type="text"
               value={spec.handle || ''}
@@ -768,13 +768,13 @@ export default function LowerThirdInspector({
 
       {/* ── 2. Photo Avatar / Image ───────────────────────────────────────── */}
       <div className="space-y-2 pt-1 border-t border-white/5">
-        <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between">
+        <label className="text-[12px] font-semibold text-smoke flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <User className="w-3.5 h-3.5 text-amber-400" />
             <span>Image / Photo Avatar</span>
           </span>
           {spec.variant === 3 && (
-            <span className="text-[10px] text-amber-400/80 font-normal">Active in V3</span>
+            <span className="text-[11px] text-amber-400/80 font-normal">Active in V3</span>
           )}
         </label>
 
@@ -803,7 +803,7 @@ export default function LowerThirdInspector({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="px-3 py-1.5 rounded-lg bg-[#272621] hover:bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[11px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-[#272621] hover:bg-amber-400/20 text-amber-300 border border-amber-400/30 text-[12px] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Upload className="w-3 h-3" />
               <span>{spec.photoBlobId ? 'Change' : 'Upload'}</span>
@@ -813,7 +813,7 @@ export default function LowerThirdInspector({
               <button
                 type="button"
                 onClick={handleRemovePhoto}
-                className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-[11px] transition-colors cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-[12px] transition-colors cursor-pointer"
               >
                 Remove
               </button>
@@ -824,31 +824,31 @@ export default function LowerThirdInspector({
 
       {/* ── 3. Timeline Timing (Start & End) ──────────────────────────────── */}
       <div className="space-y-2 pt-1 border-t border-white/5">
-        <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between">
+        <label className="text-[12px] font-semibold text-smoke flex items-center justify-between">
           <span className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-amber-400" />
             <span>Timeline Timing</span>
           </span>
-          <span className="font-mono text-[10px] text-smoke">
+          <span className="tabular-nums text-[11px] text-smoke">
             {(spec.end - spec.start).toFixed(1)}s duration
           </span>
         </label>
 
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <span className="text-[10px] text-smoke">Start Time (s)</span>
+            <span className="text-[11px] text-smoke">Start Time (s)</span>
             <input
               type="number"
               step={0.1}
               min={0}
               value={spec.start}
               onChange={(e) => updateSpec({ start: Math.max(0, parseFloat(e.target.value) || 0) })}
-              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone tabular-nums text-xs focus:border-amber-400 focus:outline-none"
             />
           </div>
 
           <div>
-            <span className="text-[10px] text-smoke">End Time (s)</span>
+            <span className="text-[11px] text-smoke">End Time (s)</span>
             <input
               type="number"
               step={0.1}
@@ -860,7 +860,7 @@ export default function LowerThirdInspector({
                   end: Math.max(s + 0.5, parseFloat(e.target.value) || s + 1),
                 });
               }}
-              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone font-mono text-xs focus:border-amber-400 focus:outline-none"
+              className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 text-bone tabular-nums text-xs focus:border-amber-400 focus:outline-none"
             />
           </div>
         </div>
@@ -868,7 +868,7 @@ export default function LowerThirdInspector({
 
       {/* ── 4. Optional Advanced Styling & Overrides (Collapsible) ─────────── */}
       <details className="group pt-2 border-t border-white/10 space-y-4">
-        <summary className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between cursor-pointer list-none py-1 hover:text-bone select-none">
+        <summary className="text-[12px] font-semibold text-smoke flex items-center justify-between cursor-pointer list-none py-1 hover:text-bone select-none">
           <span className="flex items-center gap-1.5">
             <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
             <span>Advanced Overrides (Colors, Fonts, Layout)</span>
@@ -878,7 +878,7 @@ export default function LowerThirdInspector({
 
         {/* Variant Picker (Thumbnail Grid) */}
         <div className="space-y-2 pt-2">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
             <Layout className="w-3.5 h-3.5 text-amber-400" />
             <span>Design Variant</span>
           </label>
@@ -897,10 +897,10 @@ export default function LowerThirdInspector({
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
-                    <span className="font-semibold text-[11px] truncate">{v.name}</span>
-                    <span className="text-[9px] font-mono opacity-60">#{v.id}</span>
+                    <span className="font-semibold text-[12px] truncate">{v.name}</span>
+                    <span className="text-[10px] tabular-nums opacity-60">#{v.id}</span>
                   </div>
-                  <div className="text-[10px] line-clamp-1 opacity-70">{v.desc}</div>
+                  <div className="text-[11px] line-clamp-1 opacity-70">{v.desc}</div>
                 </button>
               );
             })}
@@ -910,12 +910,12 @@ export default function LowerThirdInspector({
         {/* Colors */}
         <div className="space-y-2 pt-2 border-t border-white/5">
           <div className="flex items-center justify-between">
-            <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+            <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
               <Palette className="w-3.5 h-3.5 text-amber-400" />
               <span>Colors</span>
             </label>
             {primaryTextContrast < 4.5 && (
-              <span className="text-[10px] text-amber-300 flex items-center gap-1">
+              <span className="text-[11px] text-amber-300 flex items-center gap-1">
                 <AlertTriangle className="w-3 h-3 text-amber-400" />
                 <span>Low contrast ({primaryTextContrast.toFixed(1)}:1)</span>
               </span>
@@ -925,7 +925,7 @@ export default function LowerThirdInspector({
           <div className="grid grid-cols-2 gap-2">
             {/* Primary Accent */}
             <div className="relative">
-              <span className="text-[10px] text-smoke block mb-1">Primary Accent</span>
+              <span className="text-[11px] text-smoke block mb-1">Primary Accent</span>
               <button
                 type="button"
                 onClick={() =>
@@ -937,7 +937,7 @@ export default function LowerThirdInspector({
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
                   style={{ backgroundColor: spec.colors.primary }}
                 />
-                <span className="font-mono text-[10px] truncate">{spec.colors.primary}</span>
+                <span className="tabular-nums text-[11px] truncate">{spec.colors.primary}</span>
               </button>
               {activeColorTarget === 'primary' && (
                 <div className="absolute top-12 left-0 z-50">
@@ -954,7 +954,7 @@ export default function LowerThirdInspector({
 
             {/* Secondary Plate */}
             <div className="relative">
-              <span className="text-[10px] text-smoke block mb-1">Plate / Secondary</span>
+              <span className="text-[11px] text-smoke block mb-1">Plate / Secondary</span>
               <button
                 type="button"
                 onClick={() =>
@@ -966,7 +966,7 @@ export default function LowerThirdInspector({
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
                   style={{ backgroundColor: spec.colors.secondary || '#18181b' }}
                 />
-                <span className="font-mono text-[10px] truncate">
+                <span className="tabular-nums text-[11px] truncate">
                   {spec.colors.secondary || '#18181b'}
                 </span>
               </button>
@@ -985,7 +985,7 @@ export default function LowerThirdInspector({
 
             {/* Name Text */}
             <div className="relative">
-              <span className="text-[10px] text-smoke block mb-1">Name Text</span>
+              <span className="text-[11px] text-smoke block mb-1">Name Text</span>
               <button
                 type="button"
                 onClick={() =>
@@ -997,7 +997,7 @@ export default function LowerThirdInspector({
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
                   style={{ backgroundColor: spec.colors.textPrimary }}
                 />
-                <span className="font-mono text-[10px] truncate">{spec.colors.textPrimary}</span>
+                <span className="tabular-nums text-[11px] truncate">{spec.colors.textPrimary}</span>
               </button>
               {activeColorTarget === 'textPrimary' && (
                 <div className="absolute top-12 left-0 z-50">
@@ -1014,7 +1014,7 @@ export default function LowerThirdInspector({
 
             {/* Role Text */}
             <div className="relative">
-              <span className="text-[10px] text-smoke block mb-1">Role Text</span>
+              <span className="text-[11px] text-smoke block mb-1">Role Text</span>
               <button
                 type="button"
                 onClick={() =>
@@ -1028,7 +1028,9 @@ export default function LowerThirdInspector({
                   className="w-4 h-4 rounded-full border border-white/30 shrink-0"
                   style={{ backgroundColor: spec.colors.textSecondary }}
                 />
-                <span className="font-mono text-[10px] truncate">{spec.colors.textSecondary}</span>
+                <span className="tabular-nums text-[11px] truncate">
+                  {spec.colors.textSecondary}
+                </span>
               </button>
               {activeColorTarget === 'textSecondary' && (
                 <div className="absolute top-12 left-0 z-50">
@@ -1046,7 +1048,7 @@ export default function LowerThirdInspector({
 
           {/* Quick Brand Colors */}
           <div className="flex items-center gap-1.5 pt-1">
-            <span className="text-[10px] text-smoke mr-1">Brand:</span>
+            <span className="text-[11px] text-smoke mr-1">Brand:</span>
             {brandColors.slice(0, 6).map((c) => (
               <button
                 key={c}
@@ -1062,14 +1064,14 @@ export default function LowerThirdInspector({
 
         {/* Typography & Scale */}
         <div className="space-y-2 pt-2 border-t border-white/5">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center gap-1.5">
+          <label className="text-[12px] font-semibold text-smoke flex items-center gap-1.5">
             <Type className="w-3.5 h-3.5 text-amber-400" />
             <span>Typography &amp; Scale</span>
           </label>
 
           <div className="space-y-2">
             <div>
-              <span className="text-[10px] text-smoke">Font Family</span>
+              <span className="text-[11px] text-smoke">Font Family</span>
               <select
                 value={spec.font.family}
                 onChange={(e) => updateFont({ family: e.target.value })}
@@ -1085,11 +1087,11 @@ export default function LowerThirdInspector({
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <span className="text-[10px] text-smoke">Weight</span>
+                <span className="text-[11px] text-smoke">Weight</span>
                 <select
                   value={spec.font.weight}
                   onChange={(e) => updateFont({ weight: Number(e.target.value) })}
-                  className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone font-mono text-xs"
+                  className="mt-1 w-full px-2 py-1.5 rounded-lg bg-ink-3 border border-white/10 focus:border-amber-400 focus:outline-none text-bone tabular-nums text-xs"
                 >
                   <option value={600}>SemiBold (600)</option>
                   <option value={700}>Bold (700)</option>
@@ -1100,8 +1102,8 @@ export default function LowerThirdInspector({
 
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-smoke">Scale</span>
-                  <span className="font-mono text-[10px] text-amber-300">
+                  <span className="text-[11px] text-smoke">Scale</span>
+                  <span className="tabular-nums text-[11px] text-amber-300">
                     {spec.scale.toFixed(2)}x
                   </span>
                 </div>
@@ -1122,12 +1124,12 @@ export default function LowerThirdInspector({
 
         {/* Position */}
         <div className="space-y-2 pt-2 border-t border-white/5">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between">
+          <label className="text-[12px] font-semibold text-smoke flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Layout className="w-3.5 h-3.5 text-amber-400" />
               <span>Position &amp; Alignment</span>
             </span>
-            <span className="font-mono text-[10px] text-smoke">
+            <span className="tabular-nums text-[11px] text-smoke">
               {Math.round(spec.position.x * 100)}%, {Math.round(spec.position.y * 100)}%
             </span>
           </label>
@@ -1144,7 +1146,7 @@ export default function LowerThirdInspector({
                     x: 0.5,
                   })
                 }
-                className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
+                className={`py-1 px-2 rounded-lg border text-center text-[11px] font-semibold transition-all cursor-pointer ${
                   spec.position.y <= 0.25
                     ? 'bg-sky-400/20 border-sky-400/50 text-sky-300'
                     : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
@@ -1161,7 +1163,7 @@ export default function LowerThirdInspector({
                     x: 0.5,
                   })
                 }
-                className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
+                className={`py-1 px-2 rounded-lg border text-center text-[11px] font-semibold transition-all cursor-pointer ${
                   spec.position.y > 0.25 && spec.position.y <= 0.65
                     ? 'bg-purple-400/20 border-purple-400/50 text-purple-300'
                     : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
@@ -1178,7 +1180,7 @@ export default function LowerThirdInspector({
                     x: spec.position.align === 'center' ? 0.5 : 0.08,
                   })
                 }
-                className={`py-1 px-2 rounded-lg border text-center text-[10px] font-semibold transition-all cursor-pointer ${
+                className={`py-1 px-2 rounded-lg border text-center text-[11px] font-semibold transition-all cursor-pointer ${
                   spec.position.y > 0.65
                     ? 'bg-amber-400/20 border-amber-400/50 text-amber-300'
                     : 'bg-ink-3 border-white/10 text-smoke hover:text-bone hover:border-white/20'
@@ -1202,7 +1204,7 @@ export default function LowerThirdInspector({
                         x: align === 'center' ? 0.5 : align === 'right' ? 0.85 : 0.08,
                       })
                     }
-                    className={`flex-1 py-1 rounded text-center text-[10px] font-medium transition-colors cursor-pointer ${
+                    className={`flex-1 py-1 rounded text-center text-[11px] font-medium transition-colors cursor-pointer ${
                       isSel
                         ? 'bg-amber-400/20 text-amber-300 font-semibold'
                         : 'text-smoke hover:text-bone'
@@ -1217,9 +1219,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Horizontal Position (X)</span>
-                <span className="font-mono text-amber-300">
+                <span className="tabular-nums text-amber-300">
                   {Math.round((spec.position.x ?? 0.5) * 100)}%
                 </span>
               </div>
@@ -1236,9 +1238,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Vertical Position (Y)</span>
-                <span className="font-mono text-amber-300">
+                <span className="tabular-nums text-amber-300">
                   {Math.round(spec.position.y * 100)}%
                 </span>
               </div>
@@ -1258,7 +1260,7 @@ export default function LowerThirdInspector({
 
         {/* Wipe Animation Durations */}
         <div className="space-y-2 pt-2 border-t border-white/5">
-          <label className="text-[11px] font-semibold text-smoke uppercase tracking-wider flex items-center justify-between">
+          <label className="text-[12px] font-semibold text-smoke flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-amber-400" />
               <span>Animation Wipe Speeds</span>
@@ -1267,9 +1269,9 @@ export default function LowerThirdInspector({
 
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Intro Wipe</span>
-                <span className="font-mono text-amber-300">
+                <span className="tabular-nums text-amber-300">
                   {(spec.introDuration ?? 0.7).toFixed(1)}s
                 </span>
               </div>
@@ -1286,9 +1288,9 @@ export default function LowerThirdInspector({
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[10px] text-smoke">
+              <div className="flex items-center justify-between text-[11px] text-smoke">
                 <span>Outro Wipe</span>
-                <span className="font-mono text-amber-300">
+                <span className="tabular-nums text-amber-300">
                   {(spec.outroDuration ?? 0.6).toFixed(1)}s
                 </span>
               </div>

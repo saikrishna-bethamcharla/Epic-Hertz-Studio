@@ -5,7 +5,7 @@ test.describe('Timeline Operations (Split, Delete, Undo, Redo)', () => {
     await page.goto('/');
     const demoBtn = page.getByRole('button', { name: /try demo/i });
     await demoBtn.click();
-    await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+    await expect(page.getByTestId('caption-canvas')).toBeVisible({ timeout: 20000 });
   });
 
   test('split caption at playhead and undo/redo', async ({ page }) => {
@@ -43,7 +43,7 @@ test.describe('Timeline Operations (Split, Delete, Undo, Redo)', () => {
     await page.keyboard.press(`${modifier}+Shift+z`);
     await page.waitForTimeout(300);
 
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 
   test('delete active caption and undo', async ({ page }) => {
@@ -68,6 +68,6 @@ test.describe('Timeline Operations (Split, Delete, Undo, Redo)', () => {
     await page.keyboard.press(`${modifier}+z`);
 
     await expect(page.locator('textarea')).toHaveCount(initialCount);
-    await expect(page.locator('canvas').first()).toBeVisible();
+    await expect(page.getByTestId('caption-canvas')).toBeVisible();
   });
 });
