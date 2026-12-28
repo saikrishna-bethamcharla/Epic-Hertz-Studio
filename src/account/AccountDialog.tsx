@@ -9,6 +9,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import type { User, UserIdentity } from '@supabase/supabase-js';
 import { BookA, Database, KeyRound, X } from 'lucide-react';
 import googleLogo from './google-g.png';
+import BrandLogo from '../BrandLogo';
 import { accountProviders, supabase } from './client';
 import { getAssetUrl } from '../subtitle-tool/utils/assetUrl';
 import { useModalA11y } from '../subtitle-tool/hooks/useModalA11y';
@@ -459,7 +460,7 @@ export default function AccountDialog({
               </ul>
             </aside>
             <div className="mx-auto flex w-full max-w-[480px] flex-1 flex-col justify-center px-6 py-10 sm:px-10 lg:max-w-none lg:px-14">
-              <p className="mb-6 text-lg font-bold tracking-tight text-amber-400">Epic Hertz</p>
+              <BrandLogo className="mb-7 h-8 self-start" />
               <h2
                 ref={initialFocusRef}
                 tabIndex={-1}

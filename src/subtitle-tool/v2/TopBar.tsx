@@ -16,6 +16,7 @@ import {
   FileVideo,
   FolderOpen,
 } from 'lucide-react';
+import BrandLogo from '../../BrandLogo';
 import { AstryxTooltip } from '../astryx';
 
 interface TopBarProps {
@@ -110,21 +111,11 @@ export default function TopBar({
             className="hidden sm:flex items-center gap-2 shrink-0 text-left hover:opacity-90 transition-opacity cursor-pointer group"
             title={`Epic Hertz Studio — Back to ${homeLabel}`}
           >
-            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[11px] tracking-wider shrink-0">
-              EH
-            </div>
-            <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
-              Epic Hertz <span className="text-mist font-normal">Studio</span>
-            </span>
+            <BrandLogo className="h-6" />
           </button>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-7 h-7 rounded-md border border-amber-400/45 bg-ink text-amber-400 flex items-center justify-center font-bold text-[11px] tracking-wider shrink-0">
-              EH
-            </div>
-            <span className="text-xs font-semibold text-bone tracking-tight hidden sm:inline">
-              Epic Hertz <span className="text-mist font-normal">Studio</span>
-            </span>
+            <BrandLogo className="h-6" />
           </div>
         )}
 

@@ -1,267 +1,72 @@
-import fs from 'fs';
-import path from 'path';
-import { spawnSync } from 'child_process';
+// Renders the link-preview images and the PNG copies of the logo from public/brand.
+// Usage: node scripts/build-og.mjs   (needs Google Chrome, or set CHROME_PATH)
+import fs from 'node:fs';
+import { chromium } from '@playwright/test';
 
-const reelImgBase64 = fs.readFileSync('public/assets/landing-hero-reel.jpg').toString('base64');
+const dataUrl = (file, type) => `data:${type};base64,${fs.readFileSync(file).toString('base64')}`;
+const fonts = 'node_modules/@fontsource-variable/anek-latin/files';
+const font = dataUrl(`${fonts}/anek-latin-latin-standard-normal.woff2`, 'font/woff2');
+const reel = dataUrl('public/assets/demo-reel-poster.jpg', 'image/jpeg');
+const logo = dataUrl('public/brand/epic-hertz-logo.svg', 'image/svg+xml');
+const icon = fs.readFileSync('public/brand/epic-hertz-icon.svg', 'utf8');
 
-const html = `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body {
-      width: 1200px;
-      height: 630px;
-      overflow: hidden;
-      background: #0c0c0b;
-      color: #f4f1ec;
-      font-family: 'Inter', -apple-system, sans-serif;
-    }
-    body {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 75px 0 85px;
-      position: relative;
-    }
-    .bg-glow {
-      position: absolute;
-      width: 650px;
-      height: 650px;
-      right: 30px;
-      top: -10px;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.05) 50%, transparent 72%);
-      pointer-events: none;
-    }
-    .bg-glow-left {
-      position: absolute;
-      width: 500px;
-      height: 500px;
-      left: -120px;
-      bottom: -120px;
-      background: radial-gradient(circle, rgba(245, 158, 11, 0.10) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .left-content {
-      max-width: 620px;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-    .pill-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 16px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      border-radius: 999px;
-      color: #fbbf24;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      width: fit-content;
-    }
-    .pill-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #fbbf24;
-      box-shadow: 0 0 10px #fbbf24;
-    }
-    .title {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 64px;
-      font-weight: 900;
-      line-height: 1.04;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-    .title span {
-      color: #fbbf24;
-    }
-    .desc {
-      font-size: 21px;
-      line-height: 1.45;
-      color: #c7c6cf;
-      font-weight: 500;
-    }
-    .desc strong {
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .lang-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-    .lang-pill {
-      padding: 7px 15px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      font-size: 13px;
-      font-weight: 600;
-      color: #e4e4e7;
-    }
-    .lang-pill.active {
-      background: rgba(245, 158, 11, 0.22);
-      border-color: rgba(245, 158, 11, 0.55);
-      color: #fef08a;
-    }
-    .footer-bar {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 13px;
-      color: #9ca3af;
-      margin-top: 6px;
-      font-family: 'Inter', monospace;
-    }
-    .phone-mockup {
-      width: 320px;
-      height: 540px;
-      background: #18181b;
-      border-radius: 42px;
-      border: 5px solid #2e2e32;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85), 0 0 45px rgba(245, 158, 11, 0.25);
-      position: relative;
-      overflow: hidden;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-    }
-    .phone-bg {
-      position: absolute;
-      inset: 0;
-      background-image: url('data:image/jpeg;base64,${reelImgBase64}');
-      background-size: cover;
-      background-position: center 22%;
-    }
-    .phone-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.05) 45%, rgba(0,0,0,0.85) 88%);
-    }
-    .caption-box {
-      position: relative;
-      z-index: 3;
-      padding: 24px 16px 36px 16px;
-      text-align: center;
-    }
-    .caption-text {
-      font-family: 'Montserrat', sans-serif;
-      font-size: 22px;
-      font-weight: 900;
-      line-height: 1.35;
-      text-transform: uppercase;
-      color: #ffffff;
-      text-shadow: 0 3px 12px rgba(0,0,0,0.95);
-      letter-spacing: 0.02em;
-    }
-    .highlight-word {
-      display: inline-block;
-      background: #ffe600;
-      color: #000000;
-      padding: 2px 9px;
-      border-radius: 6px;
-      transform: scale(1.08);
-      box-shadow: 0 4px 16px rgba(255, 230, 0, 0.45);
-      margin: 0 4px;
-      text-shadow: none;
-    }
-    .phone-notch {
-      position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 95px;
-      height: 22px;
-      background: #000000;
-      border-radius: 14px;
-      z-index: 4;
-    }
-  </style>
-</head>
-<body>
-  <div class="bg-glow"></div>
-  <div class="bg-glow-left"></div>
+const page = (body, css) => `<!doctype html><meta charset="utf-8"><style>
+  @font-face { font-family: Anek; src: url(${font}); font-weight: 100 800; font-stretch: 75% 125%; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #101114; color: #f4f1e9; font-family: Anek, sans-serif; overflow: hidden; }
+  .reel { position: relative; overflow: hidden; border: 1px solid #343842; background: url(${reel}) center / cover; }
+  .caption { position: absolute; inset-inline: 0; text-align: center; font-weight: 750; white-space: nowrap; }
+  .caption b { background: #e9c77d; color: #101114; border-radius: 0.14em; padding: 0.02em 0.18em; font-weight: inherit; }
+  ${css}</style>${body}`;
+const reelHtml = '<div class="reel"><p class="caption">Ee deevi <b>okappudu</b></p></div>';
 
-  <div class="left-content">
-    <div class="pill-tag">
-      <div class="pill-dot"></div>
-      AI Auto-Caption Studio
-    </div>
-    <div class="title">
-      EPIC HERTZ<br>
-      <span>STUDIO</span>
-    </div>
-    <div class="desc">
-      <strong>Viral auto-captions for Reels, Shorts &amp; TikTok.</strong><br>
-      Word-level sync in Tanglish, Hinglish &amp; Native Indic scripts.
-    </div>
-    <div class="lang-row">
-      <div class="lang-pill active">Telugu (తెలుగు)</div>
-      <div class="lang-pill active">Hindi (हिंदी)</div>
-      <div class="lang-pill">Tamil</div>
-      <div class="lang-pill">Kannada</div>
-      <div class="lang-pill">Malayalam</div>
-      <div class="lang-pill">English</div>
-    </div>
-    <div class="footer-bar">
-      <span>Zero-Lag Word Sync</span>
-      <span>·</span>
-      <span>Animated Burn Export</span>
-      <span>·</span>
-      <span>SRT / VTT</span>
-    </div>
-  </div>
+const wide = page(
+  `<main><img src="${logo}"><h1>Captions that match every word you say</h1>
+   <p>Telugu, Hindi and Tamil video captions, in native script or English letters.</p></main>${reelHtml}`,
+  `body { width: 1200px; height: 630px; display: flex; align-items: center; justify-content: space-between; padding: 0 84px; }
+   main { width: 640px; } img { height: 66px; display: block; }
+   h1 { font-size: 68px; line-height: 1.04; font-weight: 700; letter-spacing: -0.025em; margin: 58px 0 24px; }
+   main p { font-size: 28px; line-height: 1.4; color: #adb2bc; }
+   .reel { width: 315px; height: 560px; border-radius: 20px; } .caption { font-size: 31px; bottom: 96px; }`,
+);
+const square = page(
+  `<img src="${logo}">${reelHtml}`,
+  `body { width: 600px; height: 600px; display: flex; flex-direction: column; align-items: center; padding-top: 52px; }
+   img { height: 76px; margin-bottom: 44px; }
+   .reel { width: 400px; height: 480px; border-radius: 20px 20px 0 0; background-position: center 64%; }
+   .caption { font-size: 42px; bottom: 70px; }`,
+);
+const picture = (svg, width) => `<!doctype html><style>body { margin: 0; }
+  svg { display: block; width: ${width}px; }</style>${svg}`;
 
-  <div class="phone-mockup">
-    <div class="phone-notch"></div>
-    <div class="phone-bg"></div>
-    <div class="phone-overlay"></div>
-    <div class="caption-box">
-      <div class="caption-text">
-        PRATHI <span class="highlight-word">FRAME</span> LO OKA KATHA
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
+const browser = await chromium.launch(
+  process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' },
+);
+const shoot = async (html, width, height, options) => {
+  const tab = await browser.newPage({ viewport: { width, height } });
+  await tab.setContent(html);
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot(options);
+  await tab.close();
+};
+const png = { type: 'png', omitBackground: true };
+const jpeg = { type: 'jpeg', quality: 90 };
 
-const tempHtmlPath = path.resolve('temp-og.html');
-fs.writeFileSync(tempHtmlPath, html, 'utf8');
-
-const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const outputPath = path.resolve('public/assets/og-epic-hertz.png');
-
-console.log('Rendering OG banner via headless Chrome...');
-const res = spawnSync(chromePath, [
-  '--headless',
-  '--disable-gpu',
-  '--hide-scrollbars',
-  '--window-size=1200,630',
-  `--screenshot=${outputPath}`,
-  `file:///${tempHtmlPath.replace(/\\/g, '/')}`,
-]);
-
-if (fs.existsSync(outputPath)) {
-  const stat = fs.statSync(outputPath);
-  console.log(`Successfully generated ${outputPath} (${stat.size} bytes)`);
-  // Also copy to og-epic-hertz.jpg for universal compatibility
-  fs.copyFileSync(outputPath, path.resolve('public/assets/og-epic-hertz.jpg'));
-  console.log('Copied to og-epic-hertz.jpg');
-} else {
-  console.error('Screenshot failed:', res.stderr?.toString());
+await shoot(wide, 1200, 630, { ...jpeg, path: 'public/assets/og-epic-hertz.jpg' });
+await shoot(square, 600, 600, { ...jpeg, path: 'public/assets/og-epic-hertz-square.jpg' });
+for (const name of ['epic-hertz-logo', 'epic-hertz-logo-on-light']) {
+  const svg = fs.readFileSync(`public/brand/${name}.svg`, 'utf8');
+  const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/);
+  await shoot(picture(svg, 1600), 1600, Math.round((1600 * h) / w), {
+    ...png,
+    path: `public/brand/${name}.png`,
+  });
 }
-
-if (fs.existsSync(tempHtmlPath)) {
-  fs.unlinkSync(tempHtmlPath);
-}
+await shoot(picture(icon, 512), 512, 512, { ...png, path: 'public/brand/epic-hertz-icon.png' });
+await shoot(picture(icon, 512), 512, 512, { ...png, path: 'desktop/build/icon.png' });
+// Phones round the corners themselves, so this one is a full square.
+await shoot(picture(icon.replace('rx="14"', 'rx="0"'), 180), 180, 180, {
+  ...png,
+  path: 'public/brand/apple-touch-icon.png',
+});
+await browser.close();

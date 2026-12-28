@@ -38,6 +38,7 @@ import Timeline from './Timeline';
 import PrepareMediaModal from './PrepareMediaModal';
 import ProgressOverlay from './ProgressOverlay';
 
+import BrandLogo from '../BrandLogo';
 import TopBar from './v2/TopBar';
 import ResizeHandle from './v2/ResizeHandle';
 import LibraryPanel, { type LibraryTab } from './v2/LibraryPanel';
@@ -926,14 +927,12 @@ export default function SubtitleTool({
                 type="button"
                 onClick={() => goToPage('home')}
                 aria-label="Epic Hertz homepage"
-                className="cursor-pointer whitespace-nowrap rounded text-xl font-bold tracking-tight text-amber-400 hover:text-amber-300"
+                className="cursor-pointer rounded hover:opacity-90"
               >
-                Epic Hertz
+                <BrandLogo className="h-7 sm:h-8" />
               </button>
             ) : (
-              <span className="whitespace-nowrap text-xl font-bold tracking-tight text-amber-400">
-                Epic Hertz
-              </span>
+              <BrandLogo className="h-7 sm:h-8" />
             )}
             {!showStudio && stage === 'idle' && (
               <nav aria-label="Homepage sections" className="mr-auto hidden gap-1 pl-6 lg:flex">
