@@ -1,7 +1,7 @@
 {
   "name": "epic-hertz-studio-desktop",
   "productName": "Epic Hertz Studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Epic Hertz Studio for Windows, with ProRes 4444 export for Premiere",
   "author": "Sai Krishna Bethamcharla",
